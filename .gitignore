@@ -1,0 +1,5 @@
+node_modules/
+.firebase/
+*.log
+ios/
+.DS_Store

@@ -1,0 +1,36 @@
+{
+  "rules": {
+    "rooms": {
+      "$room": {
+        "peers": {
+          ".read": "auth != null",
+          "$peer": {
+            ".write": "auth != null && $peer.length <= 24 && (!data.exists() || data.child('by').val() === auth.uid) && (!newData.exists() || newData.child('by').val() === auth.uid)",
+            ".validate": "!newData.exists() || (newData.hasChildren(['by','t']) && newData.child('t').isNumber())",
+            "by": {".validate": "newData.val() === auth.uid"},
+            "t": {".validate": "newData.isNumber()"},
+            "p": {}
+          }
+        }
+      }
+    },
+    "users": {
+      "$uid": {
+        ".read": "auth != null",
+        ".write": "auth != null && auth.uid === $uid",
+        "name": {".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 18"},
+        "$other": {".validate": false}
+      }
+    },
+    "store": {
+      "data": {
+        "users": {
+          "$uid": {
+            ".read": "auth != null && auth.uid === $uid",
+            ".write": "auth != null && auth.uid === $uid"
+          }
+        }
+      }
+    }
+  }
+}

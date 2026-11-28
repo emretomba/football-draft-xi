@@ -1,0 +1,22 @@
+# main dalina her push'ta siteyi ve veritabani kurallarini Firebase'e yayinlar.
+# Gerekli secret: FIREBASE_SERVICE_ACCOUNT (Firebase > Proje ayarlari > Hizmet hesaplari > Yeni ozel anahtar olustur; JSON'un tamami)
+name: Deploy
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 20}
+      - name: Firebase'e yayinla
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -z "$SA" ]; then echo "FIREBASE_SERVICE_ACCOUNT secret yok, yayin atlandi"; exit 0; fi
+          printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          npx --yes firebase-tools@13 deploy --only hosting,database --non-interactive

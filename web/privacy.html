@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gizlilik politikası · Draft XI</title>
+<meta name="theme-color" content="#0b1914">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+:root{--bg:#0b1914;--surface:#13281f;--chalk:#e8efe9;--muted:#9fb3a8;--line:rgba(232,239,233,.12);--gold:#F2B33D}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--chalk);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:32px 16px}
+main{max-width:720px;margin:0 auto}
+h1{font-size:34px;line-height:1.1;margin:0 0 4px}
+h2{font-size:19px;margin:32px 0 8px}
+p,li{color:var(--muted)}
+b{color:var(--chalk)}
+a{color:var(--gold)}
+.meta{font-size:14px}
+hr{border:0;border-top:1px solid var(--line);margin:40px 0}
+</style>
+</head>
+<body>
+<main>
+<p><a href="./">← Draft XI</a></p>
+<h1>Gizlilik politikası</h1>
+<p class="meta">Son güncelleme: 28 Kasım 2026</p>
+
+<p>Draft XI ücretsiz bir taraftar oyunudur. Reklam göstermez, analiz/izleme aracı kullanmaz ve hiçbir veriyi satmaz ya da paylaşmaz. Bot ve aynı ekran modları hiçbir veri göndermez.</p>
+
+<h2>Online oynarken saklanan veriler</h2>
+<ul>
+<li><b>Anonim kullanıcı kimliği:</b> online modları açtığında Firebase Authentication rastgele bir kimlik oluşturur. Adın ya da e-postan istenmez.</li>
+<li><b>Takma ad:</b> girdiğin oyuncu adı diğer oyunculara gösterilmek için saklanır.</li>
+<li><b>Google hesabı (isteğe bağlı):</b> "Google ile bağla" dersen Google hesabının adı ve e-posta adresi Firebase Authentication'da tutulur. Bu, arkadaş listenin her cihazda gelmesi içindir; e-postan diğer oyunculara gösterilmez.</li>
+<li><b>Arkadaş listesi:</b> eklediğin oyuncuların kullanıcı kimlikleri. Yalnızca sen okuyabilirsin.</li>
+<li><b>Geçici oda bilgisi:</b> çevrimiçi durumun, takma adın ve maç sırasındaki hamlelerin (seçtiğin kartlar, formasyon, penaltı yönü). Oyunu kapattığında ya da bağlantın koptuğunda kendiliğinden silinir.</li>
+</ul>
+
+<h2>Verilerin nerede tutulur</h2>
+<p>Veriler Google'ın Firebase hizmetinde (Realtime Database ve Authentication) tutulur; veritabanı Avrupa Birliği'ndeki (Belçika, europe-west1) sunucudadır. Google'ın veri işleme koşulları için: <a href="https://firebase.google.com/support/privacy" target="_blank" rel="noopener">firebase.google.com/support/privacy</a>.</p>
+
+<h2>Verilerini silme</h2>
+<p>Oyunda <b>Hakkında → Verilerimi sil</b> ile takma adın, arkadaş listen ve hesabın kalıcı olarak silinir. Bunu yapamıyorsan aşağıdaki adrese yazman yeterli.</p>
+
+<h2>Çocuklar</h2>
+<p>Oyun 13 yaşından küçük çocuklara yönelik değildir. Takma ad olarak gerçek adını kullanmak zorunda değilsin.</p>
+
+<h2>İletişim</h2>
+<p>Sorular ve silme talepleri için: <a href="mailto:{{CONTACT_EMAIL}}">{{CONTACT_EMAIL}}</a></p>
+
+<hr>
+
+<h1 lang="en">Privacy policy (English)</h1>
+<div lang="en">
+<p>Draft XI is a free fan game. It shows no ads, uses no analytics or tracking, and never sells or shares data. Bot and same-screen modes send no data at all.</p>
+<p><b>When you play online</b> we store: an anonymous Firebase user ID; the nickname you choose; optionally, if you link Google, your Google name and email (kept in Firebase Authentication, never shown to other players); your friends list (user IDs, readable only by you); and temporary room data (online status, nickname and in-match moves), which is deleted automatically when you close the game or disconnect.</p>
+<p><b>Where:</b> Google Firebase (Realtime Database and Authentication), database hosted in the EU (Belgium, europe-west1).</p>
+<p><b>Deletion:</b> use <b>About → Delete my data</b> in the game, or email <a href="mailto:{{CONTACT_EMAIL}}">{{CONTACT_EMAIL}}</a>.</p>
+<p>Draft XI is unofficial and not affiliated with, or endorsed by, any player, club, league or football organisation. Player names appear as text for identification only.</p>
+</div>
+</main>
+</body>
+</html>

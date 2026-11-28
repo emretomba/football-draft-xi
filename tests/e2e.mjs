@@ -1,0 +1,129 @@
+// Draft XI uctan uca testleri: npm test
+// Gercek Firebase yerine tests/fake-firebase kullanilir; iki tarayici sekmesi birbirine karsi oynar
+// ve iki ekranda skor, kadro, dizilis ve mac olaylarinin birebir ayni oldugu dogrulanir.
+import http from 'node:http';
+import {readFile} from 'node:fs/promises';
+import {extname,join,dirname,normalize} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {chromium} from 'playwright';
+
+const ROOT=join(dirname(fileURLToPath(import.meta.url)),'..');
+const WEB=join(ROOT,'web'),FAKE=join(ROOT,'tests','fake-firebase');
+const TYPES={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.png':'image/png','.woff2':'font/woff2','.webmanifest':'application/manifest+json'};
+const FAKE_CFG="window.FIREBASE_CONFIG={apiKey:'t',authDomain:'t',databaseURL:'https://t',projectId:'t',appId:'t'};window.SITE_URL='https://draft-xi.test/';";
+
+function serve(online){
+  return new Promise(res=>{
+    const srv=http.createServer(async(req,resp)=>{
+      let path=decodeURIComponent(new URL(req.url,'http://x').pathname);if(path.endsWith('/'))path+='index.html';
+      try{
+        let body,file;
+        if(path==='/firebase-config.js'&&online)body=FAKE_CFG;
+        else if(path==='/sw.js')body='';                                   // testte service worker yok
+        else if(path.startsWith('/vendor/')&&online)file=join(FAKE,path.slice(8));
+        else file=join(WEB,normalize(path).replace(/^([/\\])+/,''));
+        if(file&&!file.startsWith(online&&path.startsWith('/vendor/')?FAKE:WEB))throw 0;
+        body=body??await readFile(file);
+        resp.writeHead(200,{'content-type':TYPES[extname(path)]||'application/octet-stream'});resp.end(body);
+      }catch{resp.writeHead(404);resp.end()}
+    }).listen(0,()=>res(srv));
+  });
+}
+
+const FAST="(()=>{const _nm=newMatch;newMatch=function(o){_nm(o);G.fast=true;G.aiDelay=0}})()";
+// insan yerine rastgele ama gecerli tiklamalar
+const STEP=`(()=>{if(document.querySelector('.ovl'))return;const k=G.ui&&G.ui.kind;const R=n=>Math.floor(Math.random()*n);
+ if(G.veil){document.querySelector('[data-act=ready]').click();return}
+ if(k==='pshot'||k==='pdive'){document.querySelectorAll('[data-act=pz]')[R(6)].click();document.querySelector('[data-act=plock]').click()}
+ else if(k==='formation')document.querySelector('[data-act=fm]:not([disabled])')?.click();
+ else if(k==='manager')document.querySelector('[data-act=mgr]:not([disabled])')?.click();
+ else if(k==='pick'){if(!document.querySelector('.crow.sel')){const b=[...document.querySelectorAll('.crow:not(.dis) .selbtn')];b[R(b.length)]?.click();return}
+   (document.querySelector('.slot.tgt.good')||document.querySelector('.slot.tgt.near')||document.querySelector('.slot.tgt.bad'))?.click()}
+ else if(k==='arrange'){const s=[...document.querySelectorAll('[data-act=slot]')];if(s.length>3&&Math.random()<.5){s[1].click();s[3].click()}document.querySelectorAll('[data-act=arrready]').forEach(b=>b.click())}
+})()`;
+const SUM=`G.result?JSON.stringify({g:[G.result.gA,G.result.gB],T:[G.result.TA.total,G.result.TB.total],w:G.result.winner,
+ sq:[G.sq.A.map(c=>c.id),G.sq.B.map(c=>c.id)],lu:[G.lineup.A.map(c=>c.id),G.lineup.B.map(c=>c.id)],fm:G.fm,mg:[G.mgr.A.id,G.mgr.B.id],
+ ev:G.result.events.map(e=>e.min+':'+e.scorer.id)}):null`;
+
+let failed=0;const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);if(!c)failed++};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+async function open(ctx,base,errs){
+  const pg=await ctx.newPage();
+  pg.on('pageerror',e=>errs.push(String(e)));
+  await pg.goto(base);await pg.waitForFunction("NET.st!=='wait'",null,{timeout:20000});
+  await pg.evaluate(FAST);return pg;
+}
+async function play(pages,errs,until='result',max=5000){
+  for(let i=0;i<max;i++){
+    const st=await Promise.all(pages.map(p=>p.evaluate('G.screen')));
+    if(st.every(s=>s===until)||errs.length)return st;
+    await Promise.all(pages.map(p=>p.evaluate(STEP)));await sleep(25);
+  }
+  return 'timeout';
+}
+async function same(p1,p2,label){
+  const [a,b]=await Promise.all([p1.evaluate(SUM),p2.evaluate(SUM)]);
+  ok(a&&a===b,`${label}: iki ekran ayni (${a?JSON.parse(a).g.join('-'):'sonuc yok'})`);
+}
+
+const browser=await chromium.launch();
+try{
+  // 1) internetsiz/ayarsiz: bot ve ayni ekran
+  {
+    const srv=await serve(false),base=`http://localhost:${srv.address().port}/`;
+    const ctx=await browser.newContext();const errs=[];
+    console.log('Çevrimdışı modlar');
+    for(const [mode,setup] of [['bot zor',"MENU.mode='bot';MENU.diff='zor'"],['aynı ekran',"MENU.mode='friend';MENU.fmode='hot'"],['turnuva (bot)',"MENU.mode='tour';MENU.tmode='bot'"]]){
+      const pg=await open(ctx,base,errs);
+      ok(await pg.evaluate("NET.st")==='off','online kapalı görünüyor');
+      await pg.evaluate(setup+";render();document.querySelector('[data-act=start]').click()");
+      const r=await play([pg],errs);ok(r[0]==='result'&&!errs.length,`${mode} maçı bitti ${errs[0]||''}`);
+      await pg.close();
+    }
+    await ctx.close();srv.close();
+  }
+  // 2) online (sahte Firebase)
+  {
+    const srv=await serve(true),base=`http://localhost:${srv.address().port}/`;
+    const ctx=await browser.newContext();const errs=[];
+    console.log('Online');
+    let p1=await open(ctx,base,errs),p2=await open(ctx,base,errs);
+    ok(await p1.evaluate("NET.st")==='on','bağlandı');
+    for(const p of[p1,p2])await p.evaluate("MENU.mode='quick';render();document.querySelector('[data-act=start]').click()");
+    await play([p1,p2],errs);await same(p1,p2,'hızlı maç');
+    for(const p of[p1,p2])await p.evaluate("document.querySelector('[data-act=rematch]').click()");
+    await sleep(400);await play([p1,p2],errs);await same(p1,p2,'rövanş');
+    await p1.close();await p2.close();
+
+    p1=await open(ctx,base,errs);p2=await open(ctx,base,errs);
+    await p1.evaluate("MENU.mode='friend';MENU.fmode='online';render();document.querySelector('[data-act=start]').click()");
+    await p1.waitForFunction("NET.lob&&NET.lob.code");
+    const code=await p1.evaluate("NET.lob.code");
+    ok((await p1.evaluate("document.getElementById('lnk').value")).endsWith('#oda-'+code),'oda linki doğru');
+    await p2.evaluate(`MENU.mode='friend';MENU.fmode='online';render();document.getElementById('code').value='${code.toUpperCase()}';readMenu();document.querySelector('[data-act=fjoin]').click()`);
+    await play([p1,p2],errs);await same(p1,p2,'oda koduyla maç');
+    await p1.evaluate("document.querySelector('[data-act=fadd]')?.click()");await sleep(200);
+    ok(await p1.evaluate("NET.friends.length")===1,'arkadaş eklendi');
+    await p1.close();await p2.close();
+
+    p1=await open(ctx,base,errs);p2=await open(ctx,base,errs);
+    await p1.evaluate("MENU.mode='friend';MENU.fmode='online';render()");await sleep(300);
+    await p1.evaluate("document.querySelector('[data-act=invite]').click()");
+    await p2.waitForSelector('[data-act=iacc]',{timeout:5000});await p2.click('[data-act=iacc]');
+    await play([p1,p2],errs);await same(p1,p2,'davetle maç');
+    await p1.close();await p2.close();
+
+    p1=await open(ctx,base,errs);p2=await open(ctx,base,errs);
+    for(const p of[p1,p2])await p.evaluate("MENU.mode='quick';render();document.querySelector('[data-act=start]').click()");
+    for(let i=0;i<600&&!(await p1.evaluate("G.round>=5"));i++){await Promise.all([p1,p2].map(p=>p.evaluate(STEP)));await sleep(25)}
+    await p2.close();
+    const r=await play([p1],errs);
+    ok(r[0]==='result'&&(await p1.evaluate("Object.values(G.names).some(n=>/YZ/.test(n))")),'rakip çıkınca yapay zekâ devraldı ve maç bitti');
+    await p1.close();
+    ok(!errs.length,'sayfa hatası yok '+(errs[0]||''));
+    await ctx.close();srv.close();
+  }
+}finally{await browser.close()}
+console.log(failed?`\n${failed} test başarısız`:'\nTüm testler geçti');
+process.exit(failed?1:0);

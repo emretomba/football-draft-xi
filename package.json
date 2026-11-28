@@ -1,0 +1,27 @@
+{
+  "name": "draft-xi",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Draft XI — iki kişilik futbol draft oyunu (web + Capacitor)",
+  "scripts": {
+    "serve": "npx --yes http-server web -p 8080 -c-1",
+    "configure": "node scripts/configure.mjs",
+    "test": "node tests/e2e.mjs",
+    "deploy": "npx --yes firebase-tools deploy",
+    "deploy:rules": "npx --yes firebase-tools deploy --only database",
+    "sync": "npx cap sync",
+    "android": "npx cap sync android && npx cap open android",
+    "android:apk": "npx cap sync android && cd android && ./gradlew assembleDebug",
+    "ios": "npx cap sync ios && npx cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/ios": "^6.1.2",
+    "@capacitor/share": "^6.0.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2",
+    "playwright": "^1.49.1"
+  }
+}

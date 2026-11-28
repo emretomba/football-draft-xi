@@ -1,0 +1,8 @@
+{
+  "appId": "com.emretomba.draftxi",
+  "appName": "Draft XI",
+  "webDir": "web",
+  "backgroundColor": "#0b1914",
+  "android": {"allowMixedContent": false},
+  "server": {"androidScheme": "https"}
+}
