@@ -856,18 +856,32 @@ function posChips(c,cls=''){
 }
 function cardName(n){const p=n.trim().split(/\s+/);if(p.length<2)return n;return p[0][0]+'. '+p.slice(1).join(' ')}
 /* retro albüm karti: o.size s|m|l, o.cls ek siniflar, o.attrs, o.extra (ic katman) */
+const NF_CACHE={};let NF_CTX=null;
+function nameFit(n){
+  const k=n.toUpperCase();if(NF_CACHE[k])return NF_CACHE[k];
+  const ready=!document.fonts||document.fonts.check('100px "Alfa Slab One"');
+  let mw;
+  if(ready){NF_CTX=NF_CTX||document.createElement('canvas').getContext('2d');NF_CTX.font='100px "Alfa Slab One"';mw=t=>NF_CTX.measureText(t).width}
+  else mw=t=>t.length*95;
+  const parts=k.split(/(?<=-)|\s+/).filter(Boolean),sp=mw(' ');
+  const lines=C=>{let n=1,cur=0;for(const p of parts){const w=mw(p),add=cur?(cur+(/-$/.test(prevP)?0:sp)+w):w;prevP=p;if(add<=C)cur=add;else{n++;cur=w;if(w>C)return 9}}return n};
+  let prevP='',v=.13;
+  while(v>.05){prevP='';if(lines(69/v)<=2)break;v-=.004}
+  v=v.toFixed(4);
+  if(ready)NF_CACHE[k]=v;return v;
+}
 function rcHTML(c,o={}){
-  const tc=tierCls(c.stars),nm=cardName(c.name);
-  const tag=o.tag||'div',lbl=T('tier_'+tc);
+  const tc=tierCls(c.stars),nm=c.name.length>20?cardName(c.name):c.name;
+  const tag=o.tag||'div';
   return`<${tag} class="rc ${o.size||'m'} ${tc} ${o.cls||''}" ${o.attrs||''} style="${o.style||''}" title="${esc(c.name)} · ${esc(natName(c.nat))} · ${esc(lgName(c.lg))} ${ERA[c.era]}">
     <div class="rc-in">
       <div class="rc-band"><span>${ERA_UP[c.era]}</span><i class="sp"></i>${lgFlag(c.lg)}<span>${lgAbbr(c.lg)}</span></div>
       <div class="rc-body">
-        <div class="rc-row"><span class="rc-num ol">${fmtS(c.stars)}</span><span class="rc-pos">${c.pos[0]}</span></div>
-        <div class="rc-row" style="align-items:flex-start">${starsHTML(c.stars)}${c.pos.length>1?`<span class="rc-alt">${c.pos.slice(1).map(p=>`<span>${p}</span>`).join('')}</span>`:''}</div>
-        <div class="rc-nm ol">${esc(nm)}</div>
+        <div class="rc-top"><div class="rc-val"><span class="rc-num ol">${fmtS(c.stars)}</span>${starsHTML(c.stars)}</div>
+          <div class="rc-pos">${c.pos.map((p,i)=>`<span class="${i?'':'p1'}">${p}</span>`).join('')}</div></div>
+        <div class="rc-nm ol" style="--nf:${nameFit(nm)}">${esc(nm)}</div>
       </div>
-      <div class="rc-foot">${flag(c.nat)}<span>${esc(natName(c.nat))}</span>${o.size!=='s'&&lbl?`<i class="sp"></i><span class="tl">${lbl}</span>`:''}</div>
+      <div class="rc-foot">${flag(c.nat)}<span>${esc(natName(c.nat))}</span></div>
     </div>${o.extra||''}</${tag}>`;
 }
 function cardHTML(c,o={}){return rcHTML(c,{size:o.size||'m',cls:'static',style:o.style})}
