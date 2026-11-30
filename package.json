@@ -1,6 +1,6 @@
 {
   "name": "draft-xi",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Draft XI — iki kişilik futbol draft oyunu (web + Capacitor)",
   "scripts": {
@@ -18,7 +18,8 @@
     "@capacitor/android": "^6.1.2",
     "@capacitor/core": "^6.1.2",
     "@capacitor/ios": "^6.1.2",
-    "@capacitor/share": "^6.0.3"
+    "@capacitor/share": "^6.0.3",
+    "@capacitor/haptics": "^6.0.2"
   },
   "devDependencies": {
     "@capacitor/cli": "^6.1.2",

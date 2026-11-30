@@ -9,7 +9,7 @@ import {chromium} from 'playwright';
 
 const ROOT=join(dirname(fileURLToPath(import.meta.url)),'..');
 const WEB=join(ROOT,'web'),FAKE=join(ROOT,'tests','fake-firebase');
-const TYPES={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.png':'image/png','.woff2':'font/woff2','.webmanifest':'application/manifest+json'};
+const TYPES={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.png':'image/png','.svg':'image/svg+xml','.woff2':'font/woff2','.webmanifest':'application/manifest+json'};
 const FAKE_CFG="window.FIREBASE_CONFIG={apiKey:'t',authDomain:'t',databaseURL:'https://t',projectId:'t',appId:'t'};window.SITE_URL='https://draft-xi.test/';";
 
 function serve(online){
@@ -37,7 +37,7 @@ const STEP=`(()=>{if(document.querySelector('.ovl'))return;const k=G.ui&&G.ui.ki
  if(k==='pshot'||k==='pdive'){document.querySelectorAll('[data-act=pz]')[R(6)].click();document.querySelector('[data-act=plock]').click()}
  else if(k==='formation')document.querySelector('[data-act=fm]:not([disabled])')?.click();
  else if(k==='manager')document.querySelector('[data-act=mgr]:not([disabled])')?.click();
- else if(k==='pick'){if(!document.querySelector('.crow.sel')){const b=[...document.querySelectorAll('.crow:not(.dis) .selbtn')];b[R(b.length)]?.click();return}
+ else if(k==='pick'){if(!document.querySelector('.rc.sel')){const b=[...document.querySelectorAll('.rc[data-act=card][aria-disabled=false]')];b[R(b.length)]?.click();return}
    (document.querySelector('.slot.tgt.good')||document.querySelector('.slot.tgt.near')||document.querySelector('.slot.tgt.bad'))?.click()}
  else if(k==='arrange'){const s=[...document.querySelectorAll('[data-act=slot]')];if(s.length>3&&Math.random()<.5){s[1].click();s[3].click()}document.querySelectorAll('[data-act=arrready]').forEach(b=>b.click())}
 })()`;
