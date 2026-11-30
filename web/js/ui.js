@@ -35,7 +35,7 @@ function modalHTML(){
       [T('Modlar'),T('Hızlı maç online rakip arar. Bota karşı zorluğu sen seçersin. Turnuvada online oyuncularla ya da tur tur sertleşen botlarla oynarsın. Arkadaşla oyna: oda linki, davet ya da aynı ekran.')],
       [T('Süre'),T('Oyuncu seçimi 20 sn, diziliş 30 sn, formasyon ve direktör 12 sn, penaltı 15 sn. Süre dolarsa en iyi seçenek otomatik seçilir.')],
       [T('Penaltı'),T('Ani ölüm, en çok 5 tur. Kazanan formasyonu ilk seçer ve 1, 3, 5, 7, 9, 11. turlarda ilk seçer; rakibi 2, 4, 6, 8, 10. turlarda ve teknik direktörde ilk seçer.')],
-      [T('Formasyon'),T('14 formasyondan dört seçenek gelir. Seçilen masadan kalkar.')],
+      [T('Formasyon'),T('12 formasyondan dört seçenek gelir. Seçilen masadan kalkar.')],
       [T('11 tur'),T('Her tur rastgele bir dönem-lig XI\'inden 6 kart gelir. İlk seçen bir kart alır, ikinci kalan beşten alır. Aynı dönem-lig iki kez gelmez.')],
       [T('Kaptan'),T('İlk aldığın oyuncu kaptanın. Onunla aynı uyruktaki her oyuncu ayrıca +0.5 kimya getirir.')],
       [T('Kimya'),T('Aynı uyruktan her ek oyuncu +0.5, aynı ligden her ek oyuncu +0.5. Teknik direktör: uyruğundan her oyuncu +0.25, liginden her oyuncu +0.25. Puan = yıldız + kimya.')],

@@ -189,7 +189,7 @@ function hungarian(a){
 /* ================== PUANLAMA ================== */
 const NEAR={};
 [['ST','CAM'],['ST','LW'],['ST','RW'],['LW','LM'],['RW','RM'],['CAM','CM'],['CM','CDM'],['CM','LM'],['CM','RM'],
- ['CDM','CB'],['LM','LBW'],['RM','RBW'],['LBW','LB'],['RBW','RB'],['LB','CB'],['RB','CB']]
+ ['CDM','CB'],['LB','CB'],['RB','CB']]
  .forEach(([a,b])=>{(NEAR[a]=NEAR[a]||new Set()).add(b);(NEAR[b]=NEAR[b]||new Set()).add(a)});
 function nearPos(c,s){return!isGK(c)&&s!=='GK'&&!c.pos.includes(s)&&c.pos.some(p=>NEAR[p]&&NEAR[p].has(s))}
 function eff(c,s){

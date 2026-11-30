@@ -309,7 +309,7 @@ const EN={
   "Süre":"Timer",
   "Oyuncu seçimi 20 sn, diziliş 30 sn, formasyon ve direktör 12 sn, penaltı 15 sn. Süre dolarsa en iyi seçenek otomatik seçilir.":"Player pick 20 s, line-up 30 s, formation and manager 12 s, penalty 15 s. When time runs out the best option is picked automatically.",
   "Ani ölüm, en çok 5 tur. Kazanan formasyonu ilk seçer ve 1, 3, 5, 7, 9, 11. turlarda ilk seçer; rakibi 2, 4, 6, 8, 10. turlarda ve teknik direktörde ilk seçer.":"Sudden death, max 5 rounds. The winner picks the formation first and picks first in rounds 1, 3, 5, 7, 9, 11; the opponent picks first in rounds 2, 4, 6, 8, 10 and for the manager.",
-  "14 formasyondan dört seçenek gelir. Seçilen masadan kalkar.":"Four of 14 formations are offered. A picked one leaves the table.",
+  "12 formasyondan dört seçenek gelir. Seçilen masadan kalkar.":"Four of 12 formations are offered. A picked one leaves the table.",
   "11 tur":"11 rounds",
   "Her tur rastgele bir dönem-lig XI'inden 6 kart gelir. İlk seçen bir kart alır, ikinci kalan beşten alır. Aynı dönem-lig iki kez gelmez.":"Each round deals 6 cards from a random era-league XI. The first picker takes one, the second picks from the remaining five. No era-league comes up twice.",
   "İlk aldığın oyuncu kaptanın. Onunla aynı uyruktaki her oyuncu ayrıca +0.5 kimya getirir.":"Your first pick is your captain. Every player sharing their nationality adds an extra +0.5 chemistry.",
