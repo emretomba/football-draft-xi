@@ -15,8 +15,8 @@ const KEYS_TR={
   col_green:'Yeşil',col_yellow:'Sarı',col_red:'Kırmızı',col_navy:'Lacivert',col_sky:'Gök mavisi',col_purple:'Mor',col_orange:'Turuncu',col_black:'Siyah',col_white:'Beyaz',col_maroon:'Bordo',
   res_w:'G',res_d:'B',res_l:'M',
   tier_t30:'NANE',tier_t35:'MERCAN',tier_t40:'HARDAL',tier_t45:'YALDIZ',tier_t50:'EFSANE',tier_tlo:'',
-  era_80s:"80'ler",era_90s:"90'lar",era_00s:"2000'ler",era_10s:"2010'lar",era_20s:"2020'ler",
-  eras_80s:"80'LER",eras_90s:"90'LAR",eras_00s:"2000'LER",eras_10s:"2010'LAR",eras_20s:"2020'LER"
+  era_80s:"80'ler",era_90s:"90'lar",era_00s:"00'lar",era_10s:"10'lar",era_20s:"20'ler",
+  eras_80s:"80'LER",eras_90s:"90'LAR",eras_00s:"00'LAR",eras_10s:"10'LAR",eras_20s:"20'LER"
 };
 const KEYS_EN={
   arm_shield:'Shield',arm_round:'Round',arm_classic:'Classic shield',arm_diamond:'Diamond',
@@ -24,8 +24,8 @@ const KEYS_EN={
   col_green:'Green',col_yellow:'Yellow',col_red:'Red',col_navy:'Navy',col_sky:'Sky blue',col_purple:'Purple',col_orange:'Orange',col_black:'Black',col_white:'White',col_maroon:'Maroon',
   res_w:'W',res_d:'D',res_l:'L',
   tier_t30:'MINT',tier_t35:'CORAL',tier_t40:'MUSTARD',tier_t45:'GILT',tier_t50:'LEGEND',tier_tlo:'',
-  era_80s:'80s',era_90s:'90s',era_00s:'2000s',era_10s:'2010s',era_20s:'2020s',
-  eras_80s:'80S',eras_90s:'90S',eras_00s:'2000S',eras_10s:'2010S',eras_20s:'2020S'
+  era_80s:'80s',era_90s:'90s',era_00s:'00s',era_10s:'10s',era_20s:'20s',
+  eras_80s:'80S',eras_90s:'90S',eras_00s:'00S',eras_10s:'10S',eras_20s:'20S'
 };
 const EN={
   "Buraya koy":"Place here",
@@ -319,7 +319,7 @@ const EN={
   "Ani ölüm, en çok 5 tur. Kazanan formasyonu ilk seçer ve 1, 3, 5, 7, 9, 11. turlarda ilk seçer; rakibi 2, 4, 6, 8, 10. turlarda ve teknik direktörde ilk seçer.":"Sudden death, max 5 rounds. The winner picks the formation first and picks first in rounds 1, 3, 5, 7, 9, 11; the opponent picks first in rounds 2, 4, 6, 8, 10 and for the manager.",
   "12 formasyondan dört seçenek gelir. Seçilen masadan kalkar. Kanat orta sahalı dört formasyon (4-4-2, 4-5-1, 4-4-1-1, 4-1-2-1-2 geniş) +0.5 puan bonus alır.":"Four of 12 formations are offered. A picked one leaves the table. The four formations with wide midfielders (4-4-2, 4-5-1, 4-4-1-1, 4-1-2-1-2 wide) get a +0.5 point bonus.",
   "11 tur":"11 rounds",
-  "Her tur rastgele bir dönem-lig XI'inden 6 kart gelir. İlk seçen bir kart alır, ikinci kalan beşten alır. Aynı dönem-lig iki kez gelmez.":"Each round deals 6 cards from a random era-league XI. The first picker takes one, the second picks from the remaining five. No era-league comes up twice.",
+  "Her tur rastgele bir dönem-lig XI'inden 6 kart gelir. İlk seçen bir kart alır, ikinci kalan beşten alır. Aynı dönem-lig bir maçta bir kez gelir; zarla atlanıp kart alınmayan XI sonraki turlarda tekrar gelebilir.":"Each round deals 6 cards from a random era-league XI. The first picker takes one, the second picks from the remaining five. Each era-league is dealt once per match; an XI skipped with a die before any card was taken can come back in a later round.",
   "İlk aldığın oyuncu kaptanın. Onunla aynı uyruktaki her oyuncu ayrıca +0.5 kimya getirir.":"Your first pick is your captain. Every player sharing their nationality adds an extra +0.5 chemistry.",
   "Aynı uyruktan her ek oyuncu +0.5, aynı ligden her ek oyuncu +0.5. Teknik direktör: uyruğundan her oyuncu +0.25, liginden her oyuncu +0.25. Puan = yıldız + kimya.":"Each extra player of the same nationality +0.5, each extra player from the same league +0.5. Manager: each player of their nationality +0.25, each from their league +0.25. Score = stars + chemistry.",
   "Mevki":"Position",

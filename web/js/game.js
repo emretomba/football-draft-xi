@@ -291,8 +291,9 @@ function diceOptions(){
   if(G.phase==='manager')return{manager:true};
   const live=liveTable(),pool=avail(G.j).filter(c=>!live.includes(c));
   const cur=XIM[G.j];
-  const era=unseen().filter(j=>XIM[j].lg===cur.lg&&XIM[j].era!==cur.era&&avail(j).length>=5);
-  const league=unseen().filter(j=>XIM[j].era===cur.era&&XIM[j].lg!==cur.lg&&avail(j).length>=5);
+  const sk=G.skipRd||new Set(),un=unseen().filter(j=>!sk.has(j));
+  const era=un.filter(j=>XIM[j].lg===cur.lg&&XIM[j].era!==cur.era&&avail(j).length>=5);
+  const league=un.filter(j=>XIM[j].era===cur.era&&XIM[j].lg!==cur.lg&&avail(j).length>=5);
   return{shuffle:pool.length>0,era,league};
 }
 function applyDice(t,kind,k){
@@ -306,7 +307,9 @@ function applyDice(t,kind,k){
     G.mgrOffer=offerMgr([...G.mgrOffer,G.mexcl].filter(Boolean));feed(t,T('zar attı — yeni teknik direktör adayları'));return;
   }
   if(kind==='shuffle'){reshuffleTable();feed(t,T('zar attı — masa karıştırıldı'));return}
-  const o=diceOptions()[kind];const j=choice(o);G.j=j;G.seen.add(j);
+  const o=diceOptions()[kind];const j=choice(o),prev=G.j,had=G.taken.length>0;G.j=j;G.seen.add(j);
+  // zarla atlanan ve kart alinmamis XI ileriki turlarda tekrar gelebilir (bu tur icinde geri donulmez)
+  if(!had&&prev!=null){G.seen.delete(prev);(G.skipRd=G.skipRd||new Set()).add(prev)}
   G.table=compose(avail(j),k,last);G.taken=[];
   feed(t,`${kind==='era'?T('zar attı — dönem değişti:'):T('zar attı — lig değişti:')} <b>${lgName(XIM[j].orig)} · ${ERA[XIM[j].era]}</b>`);
 }
@@ -525,7 +528,7 @@ async function playMatch(){
   await formationPhase();
   G.phase='draft';
   for(let rd=1;rd<=ROUNDS;rd++){
-    G.round=rd;G.taken=[];
+    G.round=rd;G.taken=[];G.skipRd=new Set();
     const un=unseen(),rich=un.filter(x=>avail(x).length>=6);const j=choice(rich.length?rich:un);G.j=j;G.seen.add(j);G.table=compose(avail(j),0,rd===ROUNDS);
     if(rd===1)await banner('captain');
     if(rd===HIDDEN_ROUND){G.phase='hidden';await banner('hidden')}
