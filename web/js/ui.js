@@ -114,7 +114,7 @@ function resultActions(){
 }
 function renderMenu(){
   const M=MENU;
-  const fan=[XI[0]&&XI[0].find(c=>c.stars===3)||XI[1][0],XI.flat().find(c=>c.stars===4&&c.name.length<12),XI.flat().find(c=>c.stars===4.5&&c.name.length<10),XI.flat().find(c=>c.stars===5&&c.name.length<10)].filter(Boolean);
+  const ALL=XI.flat(),fan=['pepe_pr00','verratti_l110','viniciusjr_ll20','maradona_sa80'].map(id=>ALL.find(c=>c.id===id)).filter(Boolean);   // kapak kartlari
   const modes=[['quick',T('Hızlı maç'),T('Online rakip ara')],['bot',T('Bota karşı'),T('Kolay · Normal · Zor')],['tour',T('Turnuva'),T('Online ya da botlarla')],['friend',T('Arkadaşla oyna'),T('Link, davet, aynı ekran')]];
   const net=NET.st==='on';
   const seg=(act,cur,opts)=>`<div class="seg">${opts.map(([k,l])=>`<button data-act="${act}" data-v="${k}" aria-pressed="${cur===k}">${l}</button>`).join('')}</div>`;

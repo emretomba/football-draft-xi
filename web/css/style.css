@@ -202,8 +202,8 @@ button.rc,div.rc[role=button]{border:0}
 .wdie{display:inline-flex;align-items:center;gap:8px;height:56px;padding:0 14px;border-radius:var(--r);border:2px solid var(--ink);background:var(--paper2);cursor:pointer;font-family:var(--f-ui);font-weight:700;font-size:14px;color:var(--ink);box-shadow:3px 3px 0 var(--sh)}
 .wsub .wdie{height:auto;min-height:44px;padding:6px 12px}
 .wdie svg{width:20px;height:20px}
-.wdie:hover:not(:disabled){background:var(--mustard);color:#1d2a4d}
-.wdie:disabled{opacity:.35;cursor:not-allowed;box-shadow:none;border-style:dashed}
+.wdie:hover:not(:disabled):not(.off){background:var(--mustard);color:#1d2a4d}
+.wdie:disabled,.wdie.off{opacity:.35;cursor:not-allowed;box-shadow:none;border-style:dashed}
 .reelbox{display:flex;flex-direction:column;align-items:center;gap:4px}
 .reel{height:56px;overflow:hidden;border-radius:var(--r);border:2px solid var(--ink);background:var(--paper);min-width:180px;position:relative}
 .reel.lg{min-width:min(330px,80vw)}

@@ -328,6 +328,13 @@ function reshuffleTable(){
   if(fresh.length<n)fresh.push(...sample(live.filter(c=>!isGK(c)),n-fresh.length));
   G.table=[...G.taken.map(x=>x.card),...shuffle([...keep,...fresh])];
 }
+function diceWhy(t,kind,ctx){   // zar butonu neden kapali: butonun ipucunda gorunur
+  if(G.dice[t]<=0)return T('Zar kalmadı');
+  if(kind==='shuffle'&&ctx&&ctx.used&&ctx.used.has('shuffle:'+G.j))return T('Bu XI zaten karıştırıldı');
+  if(kind==='era')return T('Bu ligin gelmemiş başka dönemi kalmadı');
+  if(kind==='league')return T('Bu dönemin gelmemiş başka ligi kalmadı');
+  return T('Masada karıştırılacak kart kalmadı');
+}
 function diceAllowed(t,kind,ctx){
   if(G.dice[t]<=0)return false;
   if(kind==='shuffle'&&ctx&&ctx.used&&ctx.used.has('shuffle:'+G.j))return false;
@@ -1063,7 +1070,7 @@ function promptHTML(){
   else txt=G.revealing?`<span class="think">${T('Masa hazırlanıyor…')}</span>`:'<span class="think">…</span>';
   const timer=u.kind&&!['ai','wait'].includes(u.kind)?`<div class="timer t${t}"><i></i></div>`:'';
   let pd='';
-  if(u.kind==='pick'&&G.human[t]&&!G.revealing){const die=(k,l)=>`<button class="wdie" data-act="dice" data-kind="${k}" ${diceAllowed(t,k,u.ctx)?'':'disabled'} aria-label="${l}" title="${l}">${DIE_SVG}</button>`;
+  if(u.kind==='pick'&&G.human[t]&&!G.revealing){const die=(k,l)=>{const ok=diceAllowed(t,k,u.ctx),tip=ok?l:l+' · '+diceWhy(t,k,u.ctx);return`<button class="wdie ${ok?'':'off'}" data-act="dice" data-kind="${k}" ${ok?'':'aria-disabled="true"'} aria-label="${tip}" title="${tip}">${DIE_SVG}</button>`};
     pd=`<span class="pdice">${die('era',T('Dönemi çevir'))}${die('league',T('Ligi çevir'))}${die('shuffle',T('Masayı karıştır'))}</span>`}
   return`<div class="prompt t${t}"><span class="dot"></span><span>${txt}</span>${pd}</div>${timer}`;
 }
@@ -1088,7 +1095,7 @@ function topHTML(){
   if(G.j===null||G.j===undefined)return'';
   const m=XIM[G.j],u=G.ui,t=u.t;
   const mine=u.kind==='pick'&&G.human[t]&&!G.revealing;
-  const die=(k,label)=>`<button class="wdie t${t}" data-act="dice" data-kind="${k}" ${mine&&diceAllowed(t,k,u.ctx)?'':'disabled'} aria-label="${label}" title="${label}">${DIE_SVG}<span>${label}</span></button>`;
+  const die=(k,label)=>{const ok=mine&&diceAllowed(t,k,u.ctx),tip=ok||!mine?label:label+' · '+diceWhy(t,k,u.ctx);return`<button class="wdie t${t} ${ok?'':'off'}" data-act="dice" data-kind="${k}" ${ok?'':mine?'aria-disabled="true"':'disabled'} aria-label="${tip}" title="${tip}">${DIE_SVG}<span>${label}</span></button>`};
   const eraT=ERA[m.era],lgT=lgLine(m.orig);
   const stat=(id,label,html,cls)=>`<div class="reelbox"><span class="label">${label}</span><div class="reel ${cls}" id="${id}"><div class="strip"><div class="ri">${html}</div></div></div></div>`;
   let era,lg;
@@ -1103,7 +1110,7 @@ function topHTML(){
   const shuffleNote=u.ctx&&u.ctx.used&&u.ctx.used.has&&u.ctx.used.has('shuffle:'+G.j)?`<span class="note">${T('Bu XI karıştırıldı')}</span>`:'';
   return`<div class="wheels ${sp}" ${R?'data-act="skip"':''}>${seal}
     <div class="wrow"><div class="wpair">${die('era',T('Dönemi çevir'))}${era}</div><span class="x">×</span><div class="wpair">${lg}${die('league',T('Ligi çevir'))}</div></div>
-    <div class="wsub">${R?`<span class="label">${T('Atlamak için dokun')}</span>`:`${die('shuffle',T('Masayı karıştır'))}${shuffleNote}${mine&&G.dice[t]<=0?`<span class="note">${T('Zarın kalmadı')}</span>`:''}`}</div>
+    <div class="wsub">${R?`<span class="label">${T('Atlamak için dokun')}</span>`:`${die('shuffle',T('Masayı karıştır'))}${shuffleNote}${mine&&G.dice[t]<=0?`<span class="note">${T('Zarın kalmadı')}</span>`:''}${mine&&G.dice[t]>0?['era','league'].filter(k=>!diceAllowed(t,k,u.ctx)).map(k=>`<span class="note">${diceWhy(t,k,u.ctx)}</span>`).join(''):''}`}</div>
   </div>`;
 }
 /* orta sutun */
@@ -1569,7 +1576,7 @@ document.addEventListener('click',e=>{
     const i=+el.dataset.slot;if(G.lineup[u.t]&&(i<0||G.lineup[u.t][i]))return;
     u.resolve({card:c,slot:i});return;
   }
-  if(a==='dice'){if(u.kind==='pick'&&diceAllowed(u.t,el.dataset.kind,u.ctx))u.resolve({dice:el.dataset.kind});return}
+  if(a==='dice'){if(u.kind!=='pick'||!G.human[u.t])return;if(diceAllowed(u.t,el.dataset.kind,u.ctx))u.resolve({dice:el.dataset.kind});else toast(diceWhy(u.t,el.dataset.kind,u.ctx));return}
   if(a==='req'){if(['formation','manager'].includes(u.kind)&&u.ctx&&canReroll(u.t))u.resolve({reroll:true});return}
   if(a==='pz'&&(u.kind==='pshot'||u.kind==='pdive')){G.penSel=+el.dataset.z;render();return}
   if(a==='plock'&&(u.kind==='pshot'||u.kind==='pdive')){if(G.penSel!=null){const z=G.penSel;G.penSel=null;u.resolve({z})}return}
