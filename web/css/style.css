@@ -476,6 +476,19 @@ button.zbtn:hover{background:rgba(251,246,234,.45)}
 .ms-wp .bar{display:flex;height:26px;border-radius:6px;overflow:hidden;border:2px solid #f3ead7;font-weight:700;font-size:12px}
 .ms-wp .bar i{display:flex;align-items:center;font-style:normal;padding:0 8px;background:var(--team);color:var(--team-on);transition:width .2s}
 .ms-wp .bar i+i{justify-content:flex-end}
+.pens{display:flex;flex-direction:column;gap:8px;align-items:center;margin:2px auto}
+.pn-row{display:grid;grid-template-columns:minmax(80px,150px) auto 26px;align-items:center;gap:12px}
+.pn-row b{justify-self:end;font-family:var(--f-ui);font-weight:700;font-size:14px;color:var(--team);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:150px}
+.mshow .pn-row b{color:#f3ead7}
+.pn-dots{display:flex;gap:10px}
+.pn-dots i{width:26px;height:26px;border-radius:50%;border:2.5px solid #c9bfa6;background:rgba(243,234,215,.08);transition:background .2s,transform .2s}
+.pn-dots i.cur{border-color:#e2b33c;animation:pnPulse .7s ease-in-out infinite alternate}
+.pn-dots i.g{background:#2e9e5b;border-color:#bfe8cd;transform:scale(1.08)}
+.pn-dots i.m{background:#c8322b;border-color:#f3c0b9}
+.pn-row em{font-family:var(--f-disp);font-style:normal;font-size:22px;color:#e2b33c;text-align:center}
+.box2 .pens{align-items:flex-start;margin-top:8px}.box2 .pn-dots i{width:16px;height:16px;border-color:var(--ink);background:transparent}.box2 .pn-dots i.g{background:#2e9e5b;border-color:#1f7a45}.box2 .pn-dots i.m{background:#c8322b;border-color:#8f2019}
+.box2 .pn-row{grid-template-columns:110px auto 20px;gap:8px}.box2 .pn-row b{font-size:12px;justify-self:start;color:var(--ink)}.box2 .pn-row em{font-size:16px;color:var(--ink)}
+@keyframes pnPulse{from{transform:scale(1);box-shadow:0 0 0 0 rgba(226,179,60,.6)}to{transform:scale(1.15);box-shadow:0 0 0 6px rgba(226,179,60,0)}}
 .ms-kick{font-family:var(--f-disp);font-size:22px;text-align:center;color:#e2b33c;min-height:30px}
 
 /* ---------- SONUC ---------- */
@@ -701,6 +714,7 @@ table.brk tr.tot td{font-family:var(--f-disp);font-size:28px;color:var(--ink);bo
   .lobby{min-height:calc(100dvh - 20px);padding:0}
   .lbox{max-height:calc(100dvh - 20px);overflow:auto;padding:14px;gap:10px}
   .lbox h2{font-size:32px}
+  .pn-dots i{width:16px;height:16px}.pn-row b{font-size:12px}.pn-row em{font-size:17px}.pens{gap:4px}
   .ms-box{gap:8px}.ms-score{font-size:46px}.ms-low{grid-template-columns:minmax(0,1fr) 190px}.ms-ev{max-height:26vh}
   .ms-team b{font-size:14px}.mshow{padding:8px 16px}
   .bnr h2{font-size:44px}.bnr .sig{width:64px;height:64px;font-size:28px}

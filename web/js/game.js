@@ -16,7 +16,6 @@ const ASSIST={CAM:8,RW:7,LW:7,RM:6,LM:6,CM:5,ST:4,RBW:4.5,LBW:4.5,RB:3,LB:3,CDM:
 const BACKLINE=new Set(['GK','CB','RB','LB','RBW','LBW']);
 const TABLE=[[0,[[1,1],[2,2],[1,1],[0,0]]],[0.5,[[1,0],[2,1]]],[1,[[1,0],[2,1],[1,0]]],[2,[[2,0],[2,1],[3,1]]],
              [3,[[3,0],[3,1],[2,0]]],[4.5,[[4,1],[3,0],[4,0]]],[99,[[5,1],[4,0],[5,0]]]];
-const PENS=[[5,4],[4,3],[5,3],[3,2]];
 const UPSET=[[1,0],[2,1],[1,0],[2,1],[3,2],[1,1],[0,0],[2,2]];
 const WP_STEP=10,WP_MIN=2,WP_HID=.25;   // her 0.25 fark %2.5; gosterilen ve oynanan yuzde tam sayi, 50'ye dogru yuvarlanir; en az %2
 function winEdge(TA,TB){return(TA.total-TB.total)+WP_HID*(TA.hid-TB.hid)/11}
@@ -741,7 +740,7 @@ async function finish(){
   const gA=winner==='A'?gw:gl,gB=winner==='A'?gl:gw;
   const sides=shuffle([...Array(gA).fill('A'),...Array(gB).fill('B')]);
   const events=minutes(gA+gB).map((m,i)=>{const s=sides[i],lu=s==='A'?LA:LB;const sc=weighted(lu,SCORER);const as=weighted(lu.filter(x=>x!==sc),ASSIST);return{min:m,side:s,scorer:sc[0],assist:as[0]}});
-  const pens=gA===gB?{side:winner,score:choice(PENS)}:null;
+  const pens=gA===gB?{side:winner,...shootout(winner)}:null;
   G.result={TA,TB,gA,gB,events,pens,winner,decided,pA,LA,LB};
   if(TOUR)tourRecord();
   await matchShow(G.result);
@@ -752,6 +751,25 @@ async function finish(){
 
 
 /* ================== CANLI MAC ================== */
+/* penalti serisi: en fazla 5'er atis, matematiksel olarak bitince durur, kazanan maci kazanan taraf (RNG ortak: online iki tarafta ayni) */
+function shootout(winner){
+  for(let g=0;g<300;g++){
+    const first=RNG()<.5?'A':'B',sec=other(first),k={A:[],B:[]},gl=t=>k[t].filter(Boolean).length;let done=false;
+    for(let i=0;i<5&&!done;i++)for(const t of[first,sec]){
+      k[t].push(RNG()<.76);
+      if(gl('A')+5-k.A.length<gl('B')||gl('B')+5-k.B.length<gl('A')){done=true;break}
+    }
+    const a=gl('A'),b=gl('B');if(a===b||(a>b?'A':'B')!==winner)continue;
+    return{first,kicks:k,score:[Math.max(a,b),Math.min(a,b)]};
+  }
+  const k={A:[true,true,true,true,true],B:[true,true,true,true,false]};if(winner==='B')[k.A,k.B]=[k.B,k.A];
+  return{first:'A',kicks:k,score:[5,4]};
+}
+function pensDotsHTML(r,live){
+  if(!r.pens||!r.pens.kicks)return'';const[L,Rr]=LR();
+  const row=t=>`<div class="pn-row t${t}"><b>${esc(G.names[t])}</b><span class="pn-dots">${[0,1,2,3,4].map(i=>{const v=r.pens.kicks[t][i];return`<i class="${live||v===undefined?'':v?'g':'m'}" data-k="${t}${i}"></i>`}).join('')}</span><em data-pc="${t}">${live?0:r.pens.kicks[t].filter(Boolean).length}</em></div>`;
+  return`<div class="pens">${row(L)}${row(Rr)}</div>`;
+}
 async function matchShow(r){
   if(G.fast)return;
   const[L,Rr]=LR();const TT={A:r.TA,B:r.TB},PW={A:r.pA,B:1-r.pA};
@@ -799,8 +817,24 @@ async function matchShow(r){
   $('msL').textContent=r[L==='A'?'gA':'gB'];$('msR').textContent=r[L==='A'?'gB':'gA'];
   clock.textContent=T('MS');prog.style.width='100%';
   $('msKick').textContent=T('Maç bitti');sfx('whistle');
-  if(r.pens){const w=r.pens.side;skip||await sleep(700);$('msKick').innerHTML=T('Penaltılar · {n} {a}-{b}',{n:esc(G.names[w]),a:r.pens.score[0],b:r.pens.score[1]})}
-  skip=false;await wait(1000);
+  if(r.pens&&r.pens.kicks){
+    const w=r.pens.side,P=r.pens,cnt={A:0,B:0};skip||await sleep(900);
+    $('msKick').textContent=T('Penaltılar');
+    d.querySelector('.ms-low').insertAdjacentHTML('beforebegin',pensDotsHTML(r,true));
+    const box=d.querySelector('.pens'),sec=other(P.first);
+    for(let i=0;i<5;i++)for(const t of[P.first,sec]){
+      const v=P.kicks[t][i];if(v===undefined)continue;
+      const dot=box.querySelector(`[data-k="${t}${i}"]`);
+      if(!skip){dot.classList.add('cur');await wait(700)}
+      dot.classList.remove('cur');dot.classList.add(v?'g':'m');
+      if(v){cnt[t]++;box.querySelector(`[data-pc="${t}"]`).textContent=cnt[t]}
+      if(!skip){sfx(v?'goal':'save');haptic(v?'goal':'light');await wait(v?650:800)}
+    }
+    $('msKick').innerHTML=T('Penaltılar · {n} {a}-{b}',{n:esc(G.names[w]),a:P.score[0],b:P.score[1]});
+    if(!skip){burstAt(box.querySelector('.pn-row.t'+w));sfx('stamp')}
+    skip=false;await wait(1800);
+  }else if(r.pens){const w=r.pens.side;skip||await sleep(700);$('msKick').innerHTML=T('Penaltılar · {n} {a}-{b}',{n:esc(G.names[w]),a:r.pens.score[0],b:r.pens.score[1]});skip=false;await wait(1000)}
+  else{skip=false;await wait(1000)}
   d.classList.add('out');await sleep(280);d.remove();
 }
 function burstAt(el){
@@ -1198,7 +1232,7 @@ function renderResult(){
     ${verdict?`<div class="verdict">${verdict}</div>`:''}<div class="whyline">${why}</div>
     ${tourBlock}
     <div class="twocol">
-      <div class="box2"><h3>${T('Maç raporu')}</h3><div class="events">${ev}</div>${r.pens?`<p class="small" style="margin-top:10px">${T('Uzatmalar da yetmedi. Penaltılarda {n} {a}-{b} kazandı.',{n:esc(wn),a:r.pens.score[0],b:r.pens.score[1]})}</p>`:''}</div>
+      <div class="box2"><h3>${T('Maç raporu')}</h3><div class="events">${ev}</div>${r.pens?`<p class="small" style="margin-top:10px">${T('Uzatmalar da yetmedi. Penaltılarda {n} {a}-{b} kazandı.',{n:esc(wn),a:r.pens.score[0],b:r.pens.score[1]})}</p>${pensDotsHTML(r,false)}`:''}</div>
       <div class="box2 mvp"><h3>${T('Maçın yıldızı')}</h3>${rcHTML(mv.c,{size:'m',cls:'static'})}<span class="small">${[mv.g?T('{n} gol',{n:mv.g}):'',mv.a?T('{n} asist',{n:mv.a}):''].filter(Boolean).join(' · ')||T('Sahanın en iyisi')}</span></div>
       <div class="box2"><h3>${T('Puan dökümü')}</h3><table class="brk"><tr><th></th><th class="${cc(L)}">${esc(shortName(G.names[L]))}</th><th class="${cc(Rr)}">${esc(shortName(G.names[Rr]))}</th></tr>
         ${row(T('Yıldız'),'stars')}${row(T('Kimya'),'chem','big k')}
