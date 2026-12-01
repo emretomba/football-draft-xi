@@ -17,8 +17,8 @@ const BACKLINE=new Set(['GK','CB','RB','LB','RBW','LBW']);
 const TABLE=[[0,[[1,1],[2,2],[1,1],[0,0]]],[0.5,[[1,0],[2,1]]],[1,[[1,0],[2,1],[1,0]]],[2,[[2,0],[2,1],[3,1]]],
              [3,[[3,0],[3,1],[2,0]]],[4.5,[[4,1],[3,0],[4,0]]],[99,[[5,1],[4,0],[5,0]]]];
 const UPSET=[[1,0],[2,1],[1,0],[2,1],[3,2],[1,1],[0,0],[2,2]];
-const WP_STEP=10,WP_MIN=2,WP_HID=.25;   // her 0.25 fark %2.5; gosterilen ve oynanan yuzde tam sayi, 50'ye dogru yuvarlanir; en az %2
-function winEdge(TA,TB){return(TA.total-TB.total)+WP_HID*(TA.hid-TB.hid)/11}
+const WP_STEP=10,WP_MIN=2;   // her 0.25 puan fark %2.5; gosterilen ve oynanan yuzde tam sayi, 50'ye dogru yuvarlanir; en az %2
+function winEdge(TA,TB){return TA.total-TB.total}   // sadece puan farki (yildiz + kimya)
 function winProb(TA,TB){const z=winEdge(TA,TB),fav=Math.min(100-WP_MIN,Math.floor(50+WP_STEP*Math.abs(z)+1e-9))/100;return z>0?fav:z<0?1-fav:.5}
 
 const LGFAM = {english_first:'premier'}; // 80'lerin First Division'i Premier League ile ayni lig sayilir
@@ -192,10 +192,10 @@ const NEAR={};
  .forEach(([a,b])=>{(NEAR[a]=NEAR[a]||new Set()).add(b);(NEAR[b]=NEAR[b]||new Set()).add(a)});
 function nearPos(c,s){return!isGK(c)&&s!=='GK'&&!c.pos.includes(s)&&c.pos.some(p=>NEAR[p]&&NEAR[p].has(s))}
 function eff(c,s){
-  if(s==='GK')return isGK(c)?[c.stars,c.hid]:[1.5,40];   // kaleye gecen saha oyuncusu
-  if(c.pos.includes(s))return[c.stars,c.hid];            // kendi mevkisi
-  if(nearPos(c,s))return[c.stars-1,c.hid-8];             // yakin mevki: -1 yildiz
-  return[2,46];                                           // uzak mevki
+  if(s==='GK')return isGK(c)?[c.stars,0]:[1.5,0];   // kaleye gecen saha oyuncusu
+  if(c.pos.includes(s))return[c.stars,0];            // kendi mevkisi
+  if(nearPos(c,s))return[c.stars-1,0];             // yakin mevki: -1 yildiz
+  return[2,0];                                            // uzak mevki (ikinci deger eskiden gizli ratingdi, artik kullanilmiyor)
 }
 const MEMO=new Map();
 function best(sq,fm){
@@ -349,7 +349,7 @@ function mgrGain(t,c){ // gorunen direktor adaylarindan beklenen ek bonus
 }
 function rankFor(t,cards){
   const P=G.ai[t]||AIP.normal;
-  return cards.filter(c=>!disabledFor(t,c)).map(c=>{const e=evalCard(t,c)||{gain:0,chem:0};return{c,e,score:e.gain+P.wchem*e.chem+(P.mgrw?P.mgrw*mgrGain(t,c):0)+c.hid*1e-4}}).sort((a,b)=>b.score-a.score);
+  return cards.filter(c=>!disabledFor(t,c)).map(c=>{const e=evalCard(t,c)||{gain:0,chem:0};return{c,e,score:e.gain+P.wchem*e.chem+(P.mgrw?P.mgrw*mgrGain(t,c):0)}}).sort((a,b)=>b.score-a.score);
 }
 function bestCard(t,cards,noise,deny){
   let r=rankFor(t,cards);if(!r.length)return cards.find(c=>!G.taken.some(x=>x.card===c));
@@ -470,7 +470,7 @@ function goalHTML({act='',sel=null,cover=null,ball=null,anim=false}={}){
   return`<div class="goal"><div class="zones">${z}</div>${b}</div>`;
 }
 function LR(){const L=G.me==='B'?'B':'A';return[L,other(L)]}
-function wpBar(pl,L,Rr){const a=Math.round(pl*100),pc=x=>x<1&&x>=0?(x===0&&pl>0||x===0&&pl<1?'<1':'0'):x>99?'>99':x;const lA=pl<.005?'<1':pl>.995?'>99':a,lB=pl>.995?'<1':pl<.005?'>99':100-a;return`<div class="wpbar"><span class="t${L}">${esc(shortName(G.names[L]))} ${pct(lA)}</span><div class="wpt"><i class="t${L}" style="width:${a}%"></i><i class="t${Rr}" style="width:${100-a}%"></i></div><span class="t${Rr}">${pct(lB)} ${esc(shortName(G.names[Rr]))}</span></div><div class="wpnote">${T('Kazanma şansı · puan farkı + gizli ratingler')}</div>`}
+function wpBar(pl,L,Rr){const a=Math.round(pl*100),pc=x=>x<1&&x>=0?(x===0&&pl>0||x===0&&pl<1?'<1':'0'):x>99?'>99':x;const lA=pl<.005?'<1':pl>.995?'>99':a,lB=pl>.995?'<1':pl<.005?'>99':100-a;return`<div class="wpbar"><span class="t${L}">${esc(shortName(G.names[L]))} ${pct(lA)}</span><div class="wpt"><i class="t${L}" style="width:${a}%"></i><i class="t${Rr}" style="width:${100-a}%"></i></div><span class="t${Rr}">${pct(lB)} ${esc(shortName(G.names[Rr]))}</span></div><div class="wpnote">${T('Kazanma şansı · puan farkına göre')}</div>`}
 function swapSides(){for(const k of['names','human','ai','remote','arms']){const o=G[k]||{};G[k]={A:o.B,B:o.A}}if(G.me)G.me=other(G.me)}
 const PEN_MAX=5;
 async function penaltyPhase(){

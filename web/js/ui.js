@@ -42,7 +42,7 @@ function modalHTML(){
       [T('Mevki'),T('Kendi mevkisinde tam yıldız, yakın mevkide 1 yıldız eksik, uzak mevkide 2 yıldız. Kaleye geçen saha oyuncusu 1.5 yıldız.')],
       [T('3 zar'),T('Kendi seçiminde dönemi ya da ligi değiştirebilir, aynı XI\'i bir kez karıştırabilirsin. Zarlar herkese açık.')],
       [T('Kart renkleri'),T('3.0 nane, 3.5 mercan (tarama), 4.0 hardal (nokta), 4.5 lacivert yaldız, 5.0 kırmızı çizgili efsane.')],
-      [T('Kazanan'),T('Puanı yüksek olanın şansı büyüktür ama garanti değildir. Her 0.25 puan fark düşük puanlının şansını %2.5 azaltır (en az %2). Gizli ratingler şansı biraz kaydırır.')]];
+      [T('Kazanan'),T('Puanı yüksek olanın şansı büyüktür ama garanti değildir. Her 0.25 puan fark düşük puanlının şansını %2.5 azaltır (en az %2).')]];
     return`<div class="veil sheetwrap" data-act="aboutx"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="rlt">
       <div class="sheethead"><h3 id="rlt">${T('Nasıl oynanır')}</h3><button class="ghost sm" data-act="aboutx">${T('Kapat')}</button></div>
       <ul>${R.map(([a,b])=>`<li><b>${a}:</b> ${b}</li>`).join('')}</ul>
