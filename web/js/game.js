@@ -27,6 +27,8 @@ const XI = DB.xis.map(([era,lg,cs],x)=>cs.map(([id,rid,name,nat,stars,hid,pos])=
 const XIM = DB.xis.map(([era,lg])=>({era,lg:fam(lg),orig:lg}));
 const MGR_EN={michels:"Architect of Total Football — 1971 European Cup, 1988 European champion",cruyff:"Barcelona Dream Team, 1992 European Cup",vangaal:"1995 Champions League with Ajax",hiddink:"1988 European Cup with PSV",klopp:"2019 Champions League with Liverpool",tuchel:"2021 Champions League with Chelsea",heynckes:"2013 treble with Bayern, 1998 Champions League",hitzfeld:"Champions League with two clubs — Dortmund 1997, Bayern 2001",zidane:"3 Champions Leagues in a row with Real Madrid",deschamps:"2018 World Cup with France",wenger:"Arsenal's unbeaten 2004 season, 3 Premier Leagues",mourinho:"Champions League with Porto and Inter",fsantos:"Euro 2016 with Portugal",jjesus:"2019 Libertadores with Flamengo",scolari:"2002 World Cup with Brazil",ancelotti:"5 Champions Leagues — Milan and Real Madrid",sacchi:"Back-to-back European Cups with Milan, 1989-90",conte:"6 league titles in 3 countries",guardiola:"3 Champions Leagues with Barcelona and City",delbosque:"Spain: 2010 World Cup and Euro 2012",luisenrique:"Trebles with Barcelona 2015 and PSG 2025",simeone:"2 La Liga titles and 2 Europa Leagues with Atlético",bilardo:"1986 World Cup with Argentina",lippi:"1996 Champions League with Juventus, 2006 World Cup with Italy",benitez:"2005 Champions League with Liverpool, 2 La Liga titles with Valencia",bobbyrobson:"1997 Cup Winners' Cup with Barcelona, doubles at PSV and Porto",avb:"2011 Europa League and an unbeaten league season with Porto",parreira:"1994 World Cup with Brazil"};
 const MGRS = DB.mgr.map(([id,name,nat,leagues,prid,cred])=>({id,name,nat,leagues:[...new Set(leagues.map(fam))].filter(l=>DB.leagues[l]),prid,cred:LANG==='en'&&MGR_EN[id]?MGR_EN[id]:cred}));
+const FM_BONUS={'4-4-2':.5,'4-5-1':.5,'4-4-1-1':.5,'4-1-2-1-2 (geniş)':.5};   // kanat orta sahali dortlu savunmalar havuzda zayif kaldigi icin denge bonusu
+const fmBonus=f=>FM_BONUS[f]||0;
 const fmDraw=(excl=[])=>sample(DB.order.filter(f=>!excl.includes(f)),4);   // 12 formasyondan esit olasilikla 4; zar atilinca dordu de degisir
 const BYNAT = {}; MGRS.forEach(m=>(BYNAT[m.nat]=BYNAT[m.nat]||[]).push(m));
 const CARD_COUNT = XI.reduce((a,x)=>a+x.length,0);
@@ -239,7 +241,8 @@ function totals(t){
   const ch=chemParts(sq,G.capNat[t]);
   const mv=G.mgr[t]?mgrValue(G.mgr[t],sq):null;
   const mg=mv?mv.total:0;
-  return{stars,hid,nat:ch.nat,lg:ch.lg,cap:ch.cap,mgr:mg,chem:ch.total+mg,total:stars+ch.total+mg};
+  const fb=fm?fmBonus(fm):0;
+  return{stars,hid,nat:ch.nat,lg:ch.lg,cap:ch.cap,mgr:mg,chem:ch.total+mg,fb,total:stars+ch.total+mg+fb};
 }
 function evalCard(t,c){
   const sq=G.sq[t],fm=G.fm[t];
@@ -1118,7 +1121,7 @@ function midHTML(){
     return`${promptHTML()}<div class="choices">${G.fmOffer.map((f,k)=>{
       const ex=G.fexcl===f;
       return`<button class="choice ${G.dealFresh?'deal':''}" style="--i:${k}" data-act="fm" data-fm="${f}" ${humanTurn&&u.kind==='formation'&&!ex?'':'disabled'}>
-        <h3>${fmN(f)}</h3>${miniPitch(f)}${ex?`<span class="val z">${esc(T('{n} aldı',{n:shortName(G.names.A)}))}</span>`:''}</button>`}).join('')}</div>
+        <h3>${fmN(f)}</h3>${miniPitch(f)}${fmBonus(f)?`<span class="fbb">${T('+{n} puan bonus',{n:fmt(fmBonus(f))})}</span>`:''}${ex?`<span class="val z">${esc(T('{n} aldı',{n:shortName(G.names.A)}))}</span>`:''}</button>`}).join('')}</div>
       ${humanTurn&&u.kind==='formation'?reqBar(T('Formasyonları yenile · 1 zar')):''}${mstrip()}`;
   }
   if(G.phase==='manager'){
@@ -1170,7 +1173,7 @@ function sideHTML(t,opt={}){
   const arr=!opt.static&&u.kind==='arrange'&&G.human[t];
   return`<div class="sqd t${t} ${mode?'active':''}" id="side${t}"><header><span class="tn">${armaSVG(G.arms&&G.arms[t],20,G.names[t])}<span>${esc(G.names[t])}</span></span><span class="label">${fmN(G.fm[t])}${G.mgr[t]?' · '+esc(G.mgr[t].name):''}</span></header>
     ${G.fm[t]?pitchHTML(t,{mode}):'<div class="pitch"><span class="hw"></span><span class="circ"></span></div>'}${pitchListHTML(t,mode)}
-    <div class="sumrow"><div class="st"><span>${T('Yıldız')}</span><b>${fmt(TT.stars)}</b></div><i>+</i><div class="st k" title="${T('Uyruk')} +${fmt(TT.nat)} · ${T('Kaptan')} +${fmt(TT.cap)} · ${T('Lig')} +${fmt(TT.lg)}${G.mgr[t]?' · '+T('Direktör')+' +'+fmt(TT.mgr):''}"><span>${T('Kimya')}</span><b>${fmt(TT.chem)}</b></div><i>=</i><div class="st t"><span>${T('Puan')}</span><b>${fmt(TT.total)}</b></div></div>
+    <div class="sumrow"><div class="st"><span>${T('Yıldız')}</span><b>${fmt(TT.stars)}</b></div><i>+</i><div class="st k" title="${T('Uyruk')} +${fmt(TT.nat)} · ${T('Kaptan')} +${fmt(TT.cap)} · ${T('Lig')} +${fmt(TT.lg)}${G.mgr[t]?' · '+T('Direktör')+' +'+fmt(TT.mgr):''}"><span>${T('Kimya')}</span><b>${fmt(TT.chem)}</b></div>${TT.fb?`<i>+</i><div class="st f" title="${T('Formasyon bonusu')}"><span>${T('Formasyon')}</span><b>${fmt(TT.fb)}</b></div>`:''}<i>=</i><div class="st t"><span>${T('Puan')}</span><b>${fmt(TT.total)}</b></div></div>
     ${arr?`<div class="arrbar">${G.ready[t]?`<span class="okc">${T('Hazır')} ✓</span>`:`<button class="ghost" data-act="reset" data-t="${t}">${T('En iyi diziliş')}</button><button class="go t${t}" data-act="arrready" data-t="${t}">${T('Hazırım')}</button>`}</div>`:''}
   </div>`;
 }
@@ -1237,6 +1240,7 @@ function renderResult(){
       <div class="box2"><h3>${T('Puan dökümü')}</h3><table class="brk"><tr><th></th><th class="${cc(L)}">${esc(shortName(G.names[L]))}</th><th class="${cc(Rr)}">${esc(shortName(G.names[Rr]))}</th></tr>
         ${row(T('Yıldız'),'stars')}${row(T('Kimya'),'chem','big k')}
         <tr class="sub"><td>${T('uyruk · kaptan · lig · direktör')}</td><td class="${cc(L)}">${[TT[L].nat,TT[L].cap,TT[L].lg,TT[L].mgr].map(fmt).join(' · ')}</td><td class="${cc(Rr)}">${[TT[Rr].nat,TT[Rr].cap,TT[Rr].lg,TT[Rr].mgr].map(fmt).join(' · ')}</td></tr>
+        ${TT[L].fb||TT[Rr].fb?row(T('Formasyon bonusu'),'fb'):''}
         <tr class="tot"><td>${T('Puan')}</td><td class="${cc(L)}">${fmt(TT[L].total)}</td><td class="${cc(Rr)}">${fmt(TT[Rr].total)}</td></tr></table></div>
     </div>
     <div class="squads">${[L,Rr].map(squadHTML).join('')}</div>

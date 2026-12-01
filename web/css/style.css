@@ -332,6 +332,8 @@ button.pl-row{cursor:pointer}
 .pl-row.tgt .pl-tg{font-weight:700;font-size:9.5px}
 .pl-row.tgt.good{background:#d8ecd9;color:#1f7a45}.pl-row.tgt.near{background:#f6e2c4;color:#b25e0c}.pl-row.tgt.bad{background:#f6d6d0;color:#c8322b}.pl-row.tgt.armed{background:#c8322b;color:#fbf6ea}
 .plist.placing .pl-row.full{opacity:.55}
+.choice .fbb{display:inline-block;margin-top:4px;padding:1px 8px;border-radius:999px;background:var(--mustard);color:#1d2a4d;font-family:var(--f-ui);font-weight:700;font-size:11px;border:1.5px solid #1d2a4d}
+.sumrow .st.f b{color:#b8860b}
 @keyframes slotPop{0%{transform:scale(1.9)}55%{transform:scale(.94)}100%{transform:none}}
 .pitch.mini{aspect-ratio:68/80}
 .pitch.mini .slot .disc{width:11px;height:11px;min-width:0;padding:0;border-radius:50%;background:var(--red);border:0}

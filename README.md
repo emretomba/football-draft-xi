@@ -5,7 +5,7 @@
 ![Draft XI ana menü](docs/screenshots/menu.png)
 
 ## Özellikler
-- **319 kart, 29 dönem-lig XI'i, 28 teknik direktör, 12 formasyon.** Her kart o dönemdeki o ligdeki performansına göre ayrı puanlanır.
+- **297 kart, 27 dönem-lig XI'i, 28 teknik direktör, 12 formasyon.** Her kart o dönemdeki o ligdeki performansına göre ayrı puanlanır.
 - **Draft:** penaltı atışlarıyla başlayan ABAB seçim sırası, formasyon ve teknik direktör seçimi, üç zar (dönem/lig değiştir, masayı karıştır), mevki uyumu ve kimya (uyruk, lig, kaptan, teknik direktör).
 - **Maç:** puan farkına göre kazanma olasılığı, gol dakikaları ve asistlerle maç raporu.
 - **Modlar:** hızlı maç (online eşleşme), bota karşı (Kolay / Normal / Zor), turnuva (online ya da tur tur sertleşen botlar), arkadaşla oyna (oda linki, kod, çevrimiçi listeden davet, aynı ekran).
