@@ -28,7 +28,7 @@ const XI = DB.xis.map(([era,lg,cs],x)=>cs.map(([id,rid,name,nat,stars,hid,pos])=
 const XIM = DB.xis.map(([era,lg])=>({era,lg:fam(lg),orig:lg}));
 const MGR_EN={michels:"Architect of Total Football — 1971 European Cup, 1988 European champion",cruyff:"Barcelona Dream Team, 1992 European Cup",vangaal:"1995 Champions League with Ajax",hiddink:"1988 European Cup with PSV",klopp:"2019 Champions League with Liverpool",tuchel:"2021 Champions League with Chelsea",heynckes:"2013 treble with Bayern, 1998 Champions League",hitzfeld:"Champions League with two clubs — Dortmund 1997, Bayern 2001",zidane:"3 Champions Leagues in a row with Real Madrid",deschamps:"2018 World Cup with France",wenger:"Arsenal's unbeaten 2004 season, 3 Premier Leagues",mourinho:"Champions League with Porto and Inter",fsantos:"Euro 2016 with Portugal",jjesus:"2019 Libertadores with Flamengo",scolari:"2002 World Cup with Brazil",ancelotti:"5 Champions Leagues — Milan and Real Madrid",sacchi:"Back-to-back European Cups with Milan, 1989-90",conte:"6 league titles in 3 countries",guardiola:"3 Champions Leagues with Barcelona and City",delbosque:"Spain: 2010 World Cup and Euro 2012",luisenrique:"Trebles with Barcelona 2015 and PSG 2025",simeone:"2 La Liga titles and 2 Europa Leagues with Atlético",bilardo:"1986 World Cup with Argentina",lippi:"1996 Champions League with Juventus, 2006 World Cup with Italy",benitez:"2005 Champions League with Liverpool, 2 La Liga titles with Valencia",bobbyrobson:"1997 Cup Winners' Cup with Barcelona, doubles at PSV and Porto",avb:"2011 Europa League and an unbeaten league season with Porto",parreira:"1994 World Cup with Brazil"};
 const MGRS = DB.mgr.map(([id,name,nat,leagues,prid,cred])=>({id,name,nat,leagues:[...new Set(leagues.map(fam))].filter(l=>DB.leagues[l]),prid,cred:LANG==='en'&&MGR_EN[id]?MGR_EN[id]:cred}));
-const fmDraw=()=>[...choice(DB.windows)];   // guc sirasinda yan yana 4 formasyon
+const fmDraw=(excl=[])=>sample(DB.order.filter(f=>!excl.includes(f)),4);   // 12 formasyondan esit olasilikla 4; zar atilinca dordu de degisir
 const BYNAT = {}; MGRS.forEach(m=>(BYNAT[m.nat]=BYNAT[m.nat]||[]).push(m));
 const CARD_COUNT = XI.reduce((a,x)=>a+x.length,0);
 
@@ -280,15 +280,8 @@ function compose(pool,k2,last){
   out.push(...sample(rest,size-out.length));
   return shuffle(out).slice(0,size);
 }
-function offerMgr(exclude=[]){
+function offerMgr(exclude=[]){   // uygun direktorlerden esit olasilikla 4; zar atilinca dordu de degisir
   exclude=[...exclude,...MGRS.filter(m=>mgrOwner(m))];
-  for(let tries=0;tries<40;tries++){
-    let pool=Object.keys(BYNAT);const out=[];
-    for(let i=0;i<MGR_OFFER&&pool.length;i++){
-      const n=pickW(pool,pool.map(x=>BYNAT[x].length));pool=pool.filter(x=>x!==n);out.push(choice(BYNAT[n]));
-    }
-    if(!out.some(m=>exclude.includes(m)))return out;
-  }
   return sample(MGRS.filter(m=>!exclude.includes(m)),MGR_OFFER);
 }
 function diceOptions(){
@@ -304,11 +297,11 @@ function applyDice(t,kind,k){
   G.dice[t]--;if(!G.fast)sfx('dice');
   const nm=G.names[t];const last=G.round===ROUNDS;
   if(kind==='formation'){
-    const cur=G.fmOffer;let w;do{w=fmDraw()}while(w.join()===cur.join());
+    const w=fmDraw([...G.fmOffer,G.fexcl].filter(Boolean));
     G.fmOffer=w;feed(t,`${T('zar attı — yeni formasyonlar:')} ${w.map(fmN).join(', ')}`);return;
   }
   if(kind==='manager'){
-    const old=G.mgrOffer;G.mgrOffer=offerMgr(old);feed(t,T('zar attı — yeni teknik direktör adayları'));return;
+    G.mgrOffer=offerMgr([...G.mgrOffer,G.mexcl].filter(Boolean));feed(t,T('zar attı — yeni teknik direktör adayları'));return;
   }
   if(kind==='shuffle'){reshuffleTable();feed(t,T('zar attı — masa karıştırıldı'));return}
   const o=diceOptions()[kind];const j=choice(o);G.j=j;G.seen.add(j);
@@ -555,8 +548,8 @@ async function orderedRound(rd){
 function canReroll(t){return!G.hrr&&G.dice[t]>0&&(G.phase!=='hidden'||diceOptions().shuffle)}
 async function doReroll(t,kind,out){
   G.dice[t]--;G.hrr=true;let what;
-  if(kind==='formation'){const cur=G.fmOffer;let w;do{w=fmDraw()}while(w.join()===cur.join());G.fmOffer=w;what=T('yeni dört formasyon geldi')}
-  else if(kind==='manager'){G.mgrOffer=offerMgr(G.mgrOffer);what=T('yeni dört teknik direktör adayı geldi')}
+  if(kind==='formation'){G.fmOffer=fmDraw([...G.fmOffer,G.fexcl].filter(Boolean));what=T('yeni dört formasyon geldi')}
+  else if(kind==='manager'){G.mgrOffer=offerMgr([...G.mgrOffer,G.mexcl].filter(Boolean));what=T('yeni dört teknik direktör adayı geldi')}
   else{reshuffleTable();what=T('masa karıştırıldı')}
   const o=other(t),cancelled=!!out[o];
   feed(t,`${T('zar attı —')} ${what}`);
@@ -619,8 +612,8 @@ async function rerollBoth(kind,res){
   const wa=!!res.A.req,wb=!!res.B.req;
   if(wa&&wb&&G.dice.A>0&&G.dice.B>0&&(kind!=='hidden'||diceOptions().shuffle)){
     G.dice.A--;G.dice.B--;let what;
-    if(kind==='formation'){const cur=G.fmOffer;let w;do{w=fmDraw()}while(w.join()===cur.join());G.fmOffer=w;what=T('yeni formasyonlar geldi')}
-    else if(kind==='manager'){G.mgrOffer=offerMgr(G.mgrOffer);what=T('yeni direktör adayları geldi')}
+    if(kind==='formation'){G.fmOffer=fmDraw([...G.fmOffer,G.fexcl].filter(Boolean));what=T('yeni formasyonlar geldi')}
+    else if(kind==='manager'){G.mgrOffer=offerMgr([...G.mgrOffer,G.mexcl].filter(Boolean));what=T('yeni direktör adayları geldi')}
     else{reshuffleTable();what=T('masa karıştırıldı')}
     feed('A',`${T('ve {n} birlikte zar attı —',{n:esc(G.names.B)})} ${what}`);
     render();await rerollOverlay(kind,true);
@@ -659,8 +652,8 @@ async function formationPhase(){
       const r=await act(t,'formation',{canReq:canReroll(t),second:t==='B'});
       if(r.reroll){
         if(!canReroll(t))continue;
-        G.dice[t]--;G.hrr=true;const cur=G.fmOffer;let w;do{w=fmDraw()}while(w.join()===cur.join());
-        G.fmOffer=w.filter(f=>f!==G.fexcl);feed(t,T('zar attı — yeni formasyonlar geldi'));render();await deal(G.fmOffer.length);
+        G.dice[t]--;G.hrr=true;
+        G.fmOffer=fmDraw([...G.fmOffer,G.fexcl].filter(Boolean));feed(t,T('zar attı — yeni formasyonlar geldi'));render();await deal(G.fmOffer.length);
         await rerollNote(t,T('Yeni formasyonlar geldi'));continue;
       }
       G.fm[t]=r.fm;if(t==='A')G.fexcl=r.fm;feed(t,`${T('formasyonu seçti:')} <b>${fmN(r.fm)}</b>`);render();await pause(600);break;
@@ -675,21 +668,21 @@ async function managerPhase(){
   const gone=G.mgrOffer.filter(m=>mgrOwner(m));
   if(gone.length){
     const keep=G.mgrOffer.filter(m=>!mgrOwner(m)),pool=MGRS.filter(m=>!mgrOwner(m)&&!G.mgrOffer.includes(m));
-    const add=sample(pool.filter(m=>!keep.some(k=>k.nat===m.nat)),gone.length);G.mgrOffer=[...keep,...add];
+    const add=sample(pool,gone.length);G.mgrOffer=[...keep,...add];
     render();
     await overlay(`<div class="rr"><span class="sig ok">TD</span><h3>${T('Aday değişti')}</h3><p>${gone.map(m=>T('{m} {n} kadrosunda oyuncu',{m:`<b>${esc(m.name)}</b>`,n:esc(G.names[mgrOwner(m)])})).join('<br>')}<br>${T('Yerine:')} ${add.map(m=>`<b>${esc(m.name)}</b>`).join(', ')}</p></div>`,'rr-ovl',3200);
   }
   await banner('manager');await deal(4);
   for(const t of['B','A']){
     if(!G.human[t]&&!G.remote[t]&&aiWantsReroll(t,'manager')){
-      G.dice[t]--;G.hrr=true;G.mgrOffer=offerMgr(G.mgrOffer).filter(m=>m!==G.mexcl);feed(t,T('zar attı — yeni adaylar geldi'));render();await deal(G.mgrOffer.length);
+      G.dice[t]--;G.hrr=true;G.mgrOffer=offerMgr([...G.mgrOffer,G.mexcl].filter(Boolean));feed(t,T('zar attı — yeni adaylar geldi'));render();await deal(G.mgrOffer.length);
       await rerollNote(t,T('Yeni teknik direktör adayları geldi'));
     }
     while(true){
       const r=await act(t,'manager',{canReq:canReroll(t),second:t==='A'});
       if(r.reroll){
         if(!canReroll(t))continue;
-        G.dice[t]--;G.hrr=true;G.mgrOffer=offerMgr(G.mgrOffer).filter(m=>m!==G.mexcl);feed(t,T('zar attı — yeni adaylar geldi'));render();await deal(G.mgrOffer.length);
+        G.dice[t]--;G.hrr=true;G.mgrOffer=offerMgr([...G.mgrOffer,G.mexcl].filter(Boolean));feed(t,T('zar attı — yeni adaylar geldi'));render();await deal(G.mgrOffer.length);
         await rerollNote(t,T('Yeni teknik direktör adayları geldi'));continue;
       }
       G.mgr[t]=r.mgr;if(t==='B')G.mexcl=r.mgr;feed(t,`${T('teknik direktör:')} <b>${esc(r.mgr.name)}</b>`);render();await pause(600);break;
