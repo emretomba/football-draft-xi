@@ -911,9 +911,47 @@ function slotXY(fm){
     const n=cnt[s],i=(idx[s]=(idx[s]??-1)+1),gap=s==='CB'?23:26;return[50+(i-(n-1)/2)*gap,Y[s]];
   });
 }
+/* uzun isimde yazi kuculur, yine de sigmazsa ikinci satira gecer: lig ve donem satiri her zaman gorunur */
+function nmK(n){   // isim (+bayrak) saha genisliginin ~%29'una tek satirda sigsin: font = min(11px, k*cqw)
+  const key='k|'+n;if(NF_CACHE[key])return NF_CACHE[key];
+  const ready=!document.fonts||document.fonts.check('700 100px "Work Sans"');
+  NF_CTX=NF_CTX||document.createElement('canvas').getContext('2d');NF_CTX.font='700 100px "Work Sans"';
+  const W=(ready?NF_CTX.measureText(n).width:n.length*62)+150,k=(2850/W).toFixed(2);
+  if(ready)NF_CACHE[key]=k;return k;
+}
+function nmKL(n){   // telefon listesi: isim kolonu ~%33 genislige tek satirda
+  const key='kl|'+n;if(NF_CACHE[key])return NF_CACHE[key];
+  const ready=!document.fonts||document.fonts.check('700 100px "Work Sans"');
+  NF_CTX=NF_CTX||document.createElement('canvas').getContext('2d');NF_CTX.font='700 100px "Work Sans"';
+  const W=(ready?NF_CTX.measureText(n).width:n.length*62)+8,k=(100/W).toFixed(4);
+  if(ready)NF_CACHE[key]=k;return k;
+}
 function lastName(n){const p=n.split(' ');return p.length>1&&n.length>11?p.slice(1).join(' '):n}
 function natural(c,s){return s==='GK'?isGK(c):c.pos.includes(s)}
 /* saha: mode 'place' (secili karti koy), 'arrange' (yer degistir), '' (sadece goster) */
+/* telefon (yatay) icin dizilis listesi: 11 satir, mevki · kart rengi + yildiz · bayrak · isim · lig-donem */
+function pitchListHTML(t,mode){
+  const fm=G.fm[t];if(!fm)return'';
+  const slots=DB.fms[fm],lu=G.lineup[t]||lineupOf(t);
+  const pickC=mode==='place'&&G.pickSel?G.table.find(x=>x.id===G.pickSel):null;
+  const asel=mode==='arrange'?G.asel[t]:null,selC=asel!==null&&asel!==undefined?lu[asel]:null;
+  return`<div class="plist ${pickC?'placing':''}">${slots.map((s,i)=>{
+    const c=lu[i];
+    if(!c){
+      if(pickC){
+        const good=natural(pickC,s),nr=nearPos(pickC,s),[v]=eff(pickC,s),armed=G.oopArm==='s'+i;
+        const cls=good?'good':nr?'near':'bad',lbl=good?T('Buraya koy'):nr?T('yakın')+' · −1★':(armed?T('Emin misin?'):(s==='GK'?T('kale'):T('uzak'))+' · +'+fmtS(v));
+        return`<button class="pl-row empty tgt ${cls} ${armed?'armed':''}" data-act="put" data-i="${i}"><span class="pl-pos">${s}</span><span class="pl-tg">${good||nr?'+'+fmtS(v)+' · ':''}${lbl}</span></button>`;
+      }
+      return`<div class="pl-row empty"><span class="pl-pos">${s}</span><span class="pl-nm muted">—</span></div>`;
+    }
+    const[ev]=eff(c,s),half=ev<c.stars,tag=mode==='arrange'?'button':'div';
+    const can=selC&&i!==asel&&natural(selC,s),cnr=selC&&i!==asel&&!can&&nearPos(selC,s);
+    const act=mode==='arrange'?`data-act="slot" data-t="${t}" data-i="${i}"`:`data-act="peek" data-id="${c.id}" data-ev="${ev}" data-s="${s}"`;
+    const nm=lastName(c.name);
+    return`<${tag} class="pl-row full ${tierCls(ev)} ${half?'hv':''} ${asel===i?'sel':''} ${can?'canplay':''} ${cnr?'cannear':''}" ${act}><span class="pl-pos">${s}</span>${flag(c.nat)}<span class="pl-nm ol" style="--k:${nmKL(nm)}">${esc(nm)}</span>${c.id===G.capId[t]?'<b class="pl-c">C</b>':''}<span class="pl-el">${lgFlag(c.lg)}${lgAbbr(c.lg)} ${ERA_SHORT[c.era]}</span>${starsHTML(ev)}</${tag}>`;
+  }).join('')}</div>`;
+}
 function pitchHTML(t,{size='',mode=''}={}){
   const fm=G.fm[t];if(!fm)return'';
   const slots=DB.fms[fm],xy=slotXY(fm),lu=G.lineup[t]||lineupOf(t);
@@ -935,9 +973,16 @@ function pitchHTML(t,{size='',mode=''}={}){
     const tag=mode==='arrange'?'button':'div';
     const can=selC&&i!==asel&&natural(selC,s),cnr=selC&&i!==asel&&!can&&nearPos(selC,s);
     const fresh=G.lastPut&&G.lastPut.id===c.id&&performance.now()-G.lastPut.at<1300;
-    return`<${tag} class="slot ${fresh?'pop':''} ${c.id===G.capId[t]?'capt':''} ${asel===i?'sel':''} ${can?'canplay':''} ${cnr?'cannear':''}" style="${pos}" ${mode==='arrange'?`data-act="slot" data-t="${t}" data-i="${i}"`:''} title="${esc(c.name)} — ${s}">
-      <span class="sp">${s}</span><span class="disc ${tierCls(ev)} ${half?'hv':''}"><span class="v">${fmtS(ev)}</span>${starsHTML(ev)}${c.id===G.capId[t]?'<span class="cb" title="Kaptan">C</span>':''}</span><span class="sn">${flag(c.nat)} ${esc(lastName(c.name))},<em>${lgAbbr(c.lg)} ${ERA_SHORT[c.era]}</em></span></${tag}>`;
+    return`<${tag} class="slot ${fresh?'pop':''} ${c.id===G.capId[t]?'capt':''} ${asel===i?'sel':''} ${can?'canplay':''} ${cnr?'cannear':''}" style="${pos}" ${mode==='arrange'?`data-act="slot" data-t="${t}" data-i="${i}"`:`data-act="peek" data-id="${c.id}" data-ev="${ev}" data-s="${s}"`} title="${esc(c.name)} — ${s}">
+      <span class="sp">${s}</span><span class="disc ${tierCls(ev)} ${half?'hv':''}"><span class="v">${fmtS(ev)}</span>${starsHTML(ev)}${c.id===G.capId[t]?'<span class="cb" title="Kaptan">C</span>':''}</span><span class="sn"><span class="nm" style="--k:${nmK(lastName(c.name))}">${flag(c.nat)} ${esc(lastName(c.name))}</span><em>${lgAbbr(c.lg)} ${ERA_SHORT[c.era]}</em></span></${tag}>`;
   }).join('')}</div>`;
+}
+function peekCard(el){
+  const c=XI.flat().find(x=>x.id===el.dataset.id);if(!c)return;
+  document.querySelectorAll('.peek').forEach(x=>x.remove());
+  const ev=+el.dataset.ev,s=el.dataset.s,d=document.createElement('div');d.className='peek';
+  d.innerHTML=`<div class="pk">${rcHTML(c,{size:'l',cls:'static'})}<span class="lbl">${s} · ${fmtS(ev)}★${ev<c.stars?` (−${fmtS(c.stars-ev)}★)`:''}</span></div>`;
+  document.body.appendChild(d);sfx('tick');
 }
 function miniPitch(fm){
   const xy=slotXY(fm);
@@ -1090,7 +1135,7 @@ function sideHTML(t,opt={}){
   }
   const arr=!opt.static&&u.kind==='arrange'&&G.human[t];
   return`<div class="sqd t${t} ${mode?'active':''}" id="side${t}"><header><span class="tn">${armaSVG(G.arms&&G.arms[t],20,G.names[t])}<span>${esc(G.names[t])}</span></span><span class="label">${fmN(G.fm[t])}${G.mgr[t]?' · '+esc(G.mgr[t].name):''}</span></header>
-    ${G.fm[t]?pitchHTML(t,{mode}):'<div class="pitch"><span class="hw"></span><span class="circ"></span></div>'}
+    ${G.fm[t]?pitchHTML(t,{mode}):'<div class="pitch"><span class="hw"></span><span class="circ"></span></div>'}${pitchListHTML(t,mode)}
     <div class="sumrow"><div class="st"><span>${T('Yıldız')}</span><b>${fmt(TT.stars)}</b></div><i>+</i><div class="st k" title="${T('Uyruk')} +${fmt(TT.nat)} · ${T('Kaptan')} +${fmt(TT.cap)} · ${T('Lig')} +${fmt(TT.lg)}${G.mgr[t]?' · '+T('Direktör')+' +'+fmt(TT.mgr):''}"><span>${T('Kimya')}</span><b>${fmt(TT.chem)}</b></div><i>=</i><div class="st t"><span>${T('Puan')}</span><b>${fmt(TT.total)}</b></div></div>
     ${arr?`<div class="arrbar">${G.ready[t]?`<span class="okc">${T('Hazır')} ✓</span>`:`<button class="ghost" data-act="reset" data-t="${t}">${T('En iyi diziliş')}</button><button class="go t${t}" data-act="arrready" data-t="${t}">${T('Hazırım')}</button>`}</div>`:''}
   </div>`;
@@ -1416,6 +1461,7 @@ document.addEventListener('keydown',e=>{const el=e.target.closest&&e.target.clos
 document.addEventListener('input',e=>{if(['n1','n2','code'].includes(e.target.id))readMenu()});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='code'){e.preventDefault();document.querySelector('[data-act=fjoin]')?.click()}});
 document.addEventListener('click',e=>{
+  const pk=e.target.closest('.peek');if(pk){pk.remove();return}
   const el=e.target.closest('[data-act]');if(!el)return;
   const a=el.dataset.act,u=G.ui||{};
   if(el.tagName==='A'&&el.getAttribute('href')==='#')e.preventDefault();
@@ -1459,6 +1505,7 @@ document.addEventListener('click',e=>{
   if(a==='tour'){const on=!!(TOUR&&TOUR.online);leaveGame();TOUR=newTour(on);startTourMatch();return}
   if(a==='ready'&&G.veil){G.veil.resolve();return}
   if(a==='skip'){skipAnims();return}
+  if(a==='peek'){peekCard(el);return}
   if(!u.resolve)return;
   if((a==='card'||a==='sel')&&(u.kind==='pick'||u.kind==='hidden')){
     const c=G.table.find(x=>x.id===el.dataset.id);if(!c||disabledFor(u.t,c)||G.taken.some(x=>x.card===c))return;
@@ -1499,3 +1546,4 @@ document.addEventListener('click',e=>{
     render();return;
   }
 });
+addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.peek').forEach(x=>x.remove())});

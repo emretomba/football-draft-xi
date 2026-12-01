@@ -28,6 +28,8 @@ const KEYS_EN={
   eras_80s:'80S',eras_90s:'90S',eras_00s:'2000S',eras_10s:'2010S',eras_20s:'2020S'
 };
 const EN={
+  "Buraya koy":"Place here",
+  "Emin misin?":"Sure?",
   "Kolay":"Easy",
   "Normal":"Normal",
   "Zor":"Hard",

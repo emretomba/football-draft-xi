@@ -26,7 +26,7 @@ function tutEnd(skipped){
   if(skipped)toast(T('Öğretici kapatıldı. İstediğin zaman Nasıl oynanır → Öğretici maçı oyna.'));
 }
 function tutNext(){if(!TUT)return;TUT.cur=null;tutClear()}
-function tutTarget(st){const s=typeof st.sel==='function'?st.sel():st.sel;return document.querySelector(s)}
+function tutTarget(st){let s=typeof st.sel==='function'?st.sel():st.sel;s=s.replace(/ \.pitch$/,' .pitch, '+s.replace(/\.pitch$/,'.plist'));return[...document.querySelectorAll(s)].find(e=>e.offsetParent)||null}
 function tutAfterRender(){
   if(!TUT||!TUT.on)return;
   if(!G.tut){if(G.screen!=='game'){TUT=null;tutClear()}return}
