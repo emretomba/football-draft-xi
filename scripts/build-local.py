@@ -9,6 +9,7 @@ os.chdir(ROOT)
 b64=lambda p:base64.b64encode(open(p,'rb').read()).decode()
 fc=re.sub(r"url\(\./([^)]+\.woff2)\)",lambda m:f"url(data:font/woff2;base64,{b64('fonts/'+m.group(1))})",open('fonts/fonts.css').read())
 css=open('css/style.css').read()
+sounds={f[:-4]:'data:audio/ogg;base64,'+b64('sounds/'+f) for f in sorted(os.listdir('sounds')) if f.endswith('.ogg')}
 flags={f[:-4]:'data:image/svg+xml;base64,'+b64('flags/'+f) for f in sorted(os.listdir('flags')) if f.endswith('.svg')}
 js=[]
 for f in ['data','profile','i18n','audio','game','ui','tutorial','main']:
@@ -42,6 +43,7 @@ html=f'''<!doctype html>
 <div class="wrap" id="app"></div>
 <script>
 const FLAG_DATA={json.dumps(flags)};
+window.SOUND_DATA={json.dumps(sounds)};
 {chr(10).join(js)}
 </script>
 </body>

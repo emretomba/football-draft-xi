@@ -1,7 +1,19 @@
 /* ================== SES · MUZIK · TITRESIM ==================
-   Butun sesler tarayicinin ses motoruyla uretilir: dosya yok, telif yok.
-   Efektler + tribun ambiyansi "efekt" dugmesine, menu muzigi "muzik" dugmesine bagli. */
-const AUD={ctx:null,out:null,fx:null,mus:null,crowd:null,crowdG:null,noise:null,musicOn:false,musT:null,step:0,next:0,want:'menu'};
+   Efektlerin cogu sounds/ klasorundeki kisa dosyalar (Kenney, CC0); yuklenemezse ayni ses tarayicida uretilir.
+   Duduk, gol, kurtaris ve menu muzigi Web Audio API ile uretilir. Efektler "efekt", menu muzigi "muzik" dugmesine bagli. */
+const AUD={ctx:null,out:null,fx:null,mus:null,noise:null,buf:{},musicOn:false,musT:null,step:0,next:0,want:'menu'};
+const SOUND_FILES=['tick','place','deal','legend','stamp','dice','warn','win','lose'];
+const SOUND_VOL={tick:.7,place:.8,deal:.55,legend:.8,stamp:.85,dice:.75,warn:.6,win:.9,lose:.9};
+function loadSounds(){   // yerel tek dosya surumunde window.SOUND_DATA icinde gomulu gelir
+  SOUND_FILES.forEach(n=>{
+    const url=(window.SOUND_DATA&&window.SOUND_DATA[n])||('sounds/'+n+'.ogg');
+    fetch(url).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>new Promise((ok,no)=>AUD.ctx.decodeAudioData(a,ok,no))).then(b=>{AUD.buf[n]=b}).catch(()=>{});
+  });
+}
+function playBuf(n){
+  const b=AUD.buf[n];if(!b)return false;
+  const s=AUD.ctx.createBufferSource(),g=AUD.ctx.createGain();s.buffer=b;g.gain.value=SOUND_VOL[n]||.8;s.connect(g);g.connect(AUD.fx);s.start();return true;
+}
 function audioInit(){
   if(AUD.ctx)return true;
   const C=window.AudioContext||window.webkitAudioContext;if(!C)return false;
@@ -12,7 +24,7 @@ function audioInit(){
     AUD.mus=ctx.createGain();AUD.mus.gain.value=0;AUD.mus.connect(AUD.out);
     const len=ctx.sampleRate*2,buf=ctx.createBuffer(1,len,ctx.sampleRate),d=buf.getChannelData(0);
     let b0=0,b1=0,b2=0;for(let i=0;i<len;i++){const w=Math.random()*2-1;b0=.997*b0+w*.03;b1=.985*b1+w*.06;b2=.95*b2+w*.15;d[i]=(b0+b1+b2+w*.05)*.5}
-    AUD.noise=buf;
+    AUD.noise=buf;loadSounds();
   }catch(e){AUD.ctx=null;return false}
   return true;
 }
@@ -36,6 +48,7 @@ function noise(dur,{f=1200,q=1,vol=.3,at=0,type='bandpass',a=.005,dest=null}={})
 }
 function sfx(name){
   if(!PROFILE.sfx||!AUD.ctx||AUD.ctx.state!=='running')return;
+  if(SOUND_FILES.includes(name)&&playBuf(name))return;
   try{switch(name){
     case'tick':tone(1250,.04,{type:'square',vol:.06});break;
     case'warn':tone(880,.07,{type:'square',vol:.09});break;
@@ -48,25 +61,14 @@ function sfx(name){
       g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.16,t+.03);g.gain.setValueAtTime(.16,t+.42);g.gain.exponentialRampToValueAtTime(.0001,t+.55);
       o.connect(g);g.connect(AUD.fx);o.start(t);l.start(t);o.stop(t+.6);l.stop(t+.6);break}
     case'goal':noise(2.2,{f:700,q:.5,vol:.5,a:.25,type:'lowpass'});noise(1.6,{f:2200,q:.6,vol:.12,a:.2});
-      [523,659,784].forEach((f,i)=>tone(f,.5,{type:'sawtooth',vol:.06,at:.05+i*.02}));crowdSwell(.5,2.5);break;
+      [523,659,784].forEach((f,i)=>tone(f,.5,{type:'sawtooth',vol:.06,at:.05+i*.02}));break;
     case'save':noise(.9,{f:420,q:1.2,vol:.3,a:.1});break;
     case'legend':[1320,1760,2217,2637].forEach((f,i)=>tone(f,.35,{type:'sine',vol:.13,at:i*.07}));noise(.4,{f:6000,q:.5,vol:.06});break;
-    case'win':[523,659,784,1047].forEach((f,i)=>tone(f,i===3?.6:.18,{type:'triangle',vol:.26,at:i*.15}));crowdSwell(.45,3);break;
+    case'win':[523,659,784,1047].forEach((f,i)=>tone(f,i===3?.6:.18,{type:'triangle',vol:.26,at:i*.15}));break;
     case'lose':[392,330,262].forEach((f,i)=>tone(f,.3,{type:'triangle',vol:.2,at:i*.22}));break;
     case'stamp':tone(120,.12,{vol:.45,slide:50});noise(.06,{f:900,vol:.2});break;
   }}catch(e){}
 }
-/* ---- tribun ---- */
-function crowdStart(){
-  if(AUD.crowd||!AUD.ctx)return;
-  const c=AUD.ctx,s=c.createBufferSource(),f=c.createBiquadFilter(),f2=c.createBiquadFilter(),g=c.createGain(),lfo=c.createOscillator(),lg=c.createGain();
-  s.buffer=AUD.noise;s.loop=true;f.type='bandpass';f.frequency.value=650;f.Q.value=.6;f2.type='lowpass';f2.frequency.value=1800;
-  g.gain.value=0;lfo.frequency.value=.13;lg.gain.value=.012;lfo.connect(lg);lg.connect(g.gain);
-  s.connect(f);f.connect(f2);f2.connect(g);g.connect(AUD.fx);s.start();lfo.start();
-  AUD.crowd={s,lfo};AUD.crowdG=g;
-}
-function crowdLevel(v,sec=1.2){if(!AUD.crowdG)return;const t=now();AUD.crowdG.gain.cancelScheduledValues(t);AUD.crowdG.gain.setTargetAtTime(v,t,sec/3)}
-function crowdSwell(peak,sec){if(!AUD.crowdG||!PROFILE.sfx)return;const t=now(),g=AUD.crowdG.gain;g.cancelScheduledValues(t);g.setTargetAtTime(peak*.35,t,.15);g.setTargetAtTime(.05,t+sec*.6,sec/3)}
 /* ---- menu muzigi: sakin retro dongu ---- */
 const MUS={bpm:92,chords:[[48,55,64],[45,52,60],[41,48,57],[43,50,59]],mel:[76,74,72,74,76,79,76,74,72,71,72,74,72,69,67,69]};
 const mtof=m=>440*Math.pow(2,(m-69)/12);
@@ -93,14 +95,12 @@ function musicOn(on){
     if(AUD.musicOn){setTimeout(()=>{if(AUD.mus.gain.value<.02){AUD.musicOn=false;clearInterval(AUD.musT)}},1500)}
   }
 }
-/* sahne: menu (muzik) / game (tribun) */
+/* sahne: menu (muzik) / game (sessiz arka plan) */
 function setScene(sc){
   AUD.want=sc;if(!AUD.ctx||AUD.ctx.state!=='running')return;
-  crowdStart();
-  if(sc==='game'){musicOn(false);crowdLevel(PROFILE.sfx?.05:0)}
-  else{crowdLevel(0);musicOn(true)}
+  musicOn(sc!=='game');
 }
-function toggleSfx(){PROFILE.sfx=!PROFILE.sfx;saveProfile();audioUnlock();if(!PROFILE.sfx)crowdLevel(0,.3);else{setScene(AUD.want);sfx('select')}render()}
+function toggleSfx(){PROFILE.sfx=!PROFILE.sfx;saveProfile();audioUnlock();if(PROFILE.sfx)sfx('select');render()}
 function toggleMusic(){PROFILE.music=!PROFILE.music;saveProfile();audioUnlock();musicOn(AUD.want!=='game');render()}
 /* ---- titresim ---- */
 function haptic(kind='light'){

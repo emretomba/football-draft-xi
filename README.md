@@ -13,11 +13,11 @@
 
 ## Gameplay
 - **297 cards across 27 era-league XIs** (80s to 20s, seven leagues), 28 managers and 12 formations.
-- **Draft:** a penalty shootout decides who picks first, then alternating picks over 11 rounds. Each round deals 6 cards from a random era-league XI.
+- **Draft:** rock-paper-scissors decides who picks first, then alternating picks over 11 rounds. Each round deals 6 cards from a random era-league XI.
 - **Formations and managers:** each player chooses a formation and a manager from four offers. Everything is offered with equal probability, and a die re-rolls all four.
-- **Three dice:** change the era or the league of the table, or shuffle it.
+- **Three dice:** change the era or the league of the table, re-roll the formation or manager offers (each can be used again while you have dice left), or shuffle the table (once per XI).
 - **Scoring:** stars depend on position fit. A player in his own position gets full stars, a nearby position −1★, and a far position counts as 2★. Chemistry comes from nationality, league, captain and manager. A formation bonus balances the formations that use wide midfielders.
-- **Match:** the win probability follows the score gap. The result plays out as a ~15-second live feed with scorers and assists. A drawn match goes to a kick-by-kick shootout (up to five each).
+- **Match:** the win probability follows the score gap. The result plays out as a ~15-second live feed with scorers and assists. A draw after 90 minutes goes to extra time up to 120, then to a kick-by-kick shootout (up to five each).
 - **Modes:** quick match (online matchmaking), vs bot (Easy / Normal / Hard), tournament (online or escalating bots), play a friend (room link, code, invite, same screen).
 
 | Draft | Live score | Result |
@@ -44,7 +44,7 @@ On phones the game is landscape-only and the pitch becomes an 11-row line-up lis
 - **Mobile:**
   - PWA with a manifest, a service worker and an offline shell.
   - Capacitor 6 Android project, landscape-locked, using `@capacitor/share` and `@capacitor/haptics`.
-- **Audio:** sound effects, music and crowd noise are synthesized with the Web Audio API (no audio files). Haptics on phones.
+- **Audio:** short CC0 sound effects (Kenney) with Web Audio API fallbacks; whistle, goal sounds and menu music are synthesized. Haptics on phones.
 - **i18n:** Turkish and English through a small custom translation layer.
 - **Testing:**
   - `npm test` runs Playwright end-to-end tests. Two browser tabs play each other over a fake Firebase (quick match, rematch, room code, invites, friends, opponent leaving), and the tests assert both screens end with identical scores, squads, line-ups and match events. Offline modes are covered too.
@@ -80,7 +80,7 @@ web/js/game.js          game logic, AI, lockstep sync, in-game screens
 web/js/ui.js            menu, lobby, top bar, dialogs
 web/js/profile.js       profile, crest drawing, stats
 web/js/i18n.js          Turkish / English strings
-web/js/audio.js         synthesized sound, music, crowd, haptics
+web/js/audio.js         sound effects, music, haptics
 web/js/tutorial.js      interactive tutorial match
 web/net-firebase.js     online layer
 android/                Capacitor Android project

@@ -11,7 +11,7 @@ function topbarHTML(){
   const nm=PROFILE.name||NET.myName||T('Profil');
   return`<div class="topbar"><a class="logo" href="#" data-act="menu" aria-label="Football Draft XI"><span class="rz">XI</span><span class="lt"><small>FOOTBALL</small><span>DRAFT <b>XI</b></span></span></a>
     <div class="tools">
-      <button class="iconbtn ${PROFILE.sfx?'':'off'}" data-act="sfx" aria-pressed="${PROFILE.sfx}" aria-label="${T('Efekt sesleri ve tribün')}" title="${T('Efekt sesleri ve tribün')}">${PROFILE.sfx?ICON.sound:ICON.mute}</button>
+      <button class="iconbtn ${PROFILE.sfx?'':'off'}" data-act="sfx" aria-pressed="${PROFILE.sfx}" aria-label="${T('Efekt sesleri')}" title="${T('Efekt sesleri')}">${PROFILE.sfx?ICON.sound:ICON.mute}</button>
       <button class="iconbtn ${PROFILE.music?'':'off'}" data-act="music" aria-pressed="${PROFILE.music}" aria-label="${T('Müzik')}" title="${T('Müzik')}">${PROFILE.music?ICON.music:ICON.musicoff}</button>
       <button class="iconbtn" data-act="lang" aria-label="${LANG==='tr'?'Switch to English':'Türkçeye geç'}" style="font-family:var(--f-ui);font-weight:700;font-size:13px">${LANG==='tr'?'EN':'TR'}</button>
       <button class="chip" data-act="profile" aria-label="${T('Profil ve arma')}">${armaSVG(myArm(),26)}<span>${esc(nm)}</span></button>
@@ -25,7 +25,7 @@ function modalHTML(){
       <p>${T('Football Draft XI, iki kişinin aynı masadan sırayla futbolcu seçip en güçlü on biri kurmaya çalıştığı ücretsiz bir taraftar oyunudur. Reklam, satın alma ya da veri satışı yoktur.')}</p>
       <p><b>${T('Resmî değildir.')}</b> ${T('Oyun hiçbir futbolcu, kulüp, lig, federasyon ya da organizasyonla bağlantılı değildir ve onlar tarafından onaylanmamıştır. Oyuncu adları yalnızca tanımlama amacıyla metin olarak geçer; puanlar oyunun kendi değerlendirmesidir.')}</p>
       <p>${T('Online oyun için yalnızca takma adın, anonim kullanıcı kimliğin, Google ile bağladıysan e-posta adresin ve arkadaş listen saklanır.')} <a href="privacy.html" target="_blank" rel="noopener">${T('Gizlilik politikası')}</a></p>
-      <p class="small">${T('Sesler tarayıcının ses motoruyla üretilir. Bayraklar: flag-icons (MIT). Fontlar: Alfa Slab One, Work Sans (OFL).')}</p>
+      <p class="small">${T('Ses efektleri: Kenney (CC0); düdük, gol ve müzik tarayıcıda üretilir. Bayraklar: flag-icons (MIT). Fontlar: Alfa Slab One, Work Sans (OFL).')}</p>
       ${A?`<div class="danger"><div><b>${T('Verilerimi sil')}</b><span>${T('Takma adın, arkadaş listen ve hesabın kalıcı olarak silinir.')}</span></div><button class="ghost sm" data-act="delacct">${T('Sil')}</button></div>`:''}
       <p class="small">${T('Sürüm')} ${APP_VERSION}</p>
     </div></div>`;
@@ -33,16 +33,16 @@ function modalHTML(){
   if(MODAL==='rules'){
     const R=[
       [T('Modlar'),T('Hızlı maç online rakip arar. Bota karşı zorluğu sen seçersin. Turnuvada online oyuncularla ya da tur tur sertleşen botlarla oynarsın. Arkadaşla oyna: oda linki, davet ya da aynı ekran.')],
-      [T('Süre'),T('Oyuncu seçimi 20 sn, diziliş 30 sn, formasyon ve direktör 12 sn, penaltı 15 sn. Süre dolarsa en iyi seçenek otomatik seçilir.')],
-      [T('Penaltı'),T('Ani ölüm, en çok 5 tur. Kazanan formasyonu ilk seçer ve 1, 3, 5, 7, 9, 11. turlarda ilk seçer; rakibi 2, 4, 6, 8, 10. turlarda ve teknik direktörde ilk seçer.')],
+      [T('Süre'),T('Oyuncu seçimi 20 sn, diziliş 30 sn, formasyon, direktör ve taş-kağıt-makas 12 sn. Süre dolarsa en iyi seçenek otomatik seçilir.')],
+      [T('Taş · Kağıt · Makas'),T('Kimin başlayacağını taş-kağıt-makas belirler; berabere biterse tekrar oynanır (en çok 5 tur). Kazanan formasyonu ilk seçer ve 1, 3, 5, 7, 9, 11. turlarda ilk seçer; rakibi 2, 4, 6, 8, 10. turlarda ve teknik direktörde ilk seçer.')],
       [T('Formasyon'),T('12 formasyondan dört seçenek gelir. Seçilen masadan kalkar. Kanat orta sahalı dört formasyon (4-4-2, 4-5-1, 4-4-1-1, 4-1-2-1-2 geniş) +0.5 puan bonus alır.')],
       [T('11 tur'),T('Her tur rastgele bir dönem-lig XI\'inden 6 kart gelir. İlk seçen bir kart alır, ikinci kalan beşten alır. Aynı dönem-lig bir maçta bir kez gelir; zarla atlanıp kart alınmayan XI sonraki turlarda tekrar gelebilir.')],
       [T('Kaptan'),T('İlk aldığın oyuncu kaptanın. Onunla aynı uyruktaki her oyuncu ayrıca +0.5 kimya getirir.')],
       [T('Kimya'),T('Aynı uyruktan her ek oyuncu +0.5, aynı ligden her ek oyuncu +0.5. Teknik direktör: uyruğundan her oyuncu +0.25, liginden her oyuncu +0.25. Puan = yıldız + kimya.')],
       [T('Mevki'),T('Kendi mevkisinde tam yıldız, yakın mevkide 1 yıldız eksik, uzak mevkide 2 yıldız. Kaleye geçen saha oyuncusu 1.5 yıldız.')],
-      [T('3 zar'),T('Kendi seçiminde dönemi ya da ligi değiştirebilir, aynı XI\'i bir kez karıştırabilirsin. Zarlar herkese açık.')],
+      [T('3 zar'),T('Kendi seçiminde dönemi ya da ligi değiştirebilir, formasyon ve direktör seçeneklerini yenileyebilirsin; bunları zarın oldukça tekrar kullanabilirsin. Aynı XI\'i ise bir kez karıştırabilirsin. Zarlar herkese açık.')],
       [T('Kart renkleri'),T('3.0 nane, 3.5 mercan (tarama), 4.0 hardal (nokta), 4.5 lacivert yaldız, 5.0 kırmızı çizgili efsane.')],
-      [T('Kazanan'),T('Puanı yüksek olanın şansı büyüktür ama garanti değildir. Her 0.25 puan fark düşük puanlının şansını %2.5 azaltır (en az %2).')]];
+      [T('Kazanan'),T('Puanı yüksek olanın şansı büyüktür ama garanti değildir. Her 0.25 puan fark düşük puanlının şansını %2.5 azaltır (en az %2). 90 dakika berabere biterse 120. dakikaya kadar uzatma oynanır, yine eşitse penaltılara gidilir.')]];
     return`<div class="veil sheetwrap" data-act="aboutx"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="rlt">
       <div class="sheethead"><h3 id="rlt">${T('Nasıl oynanır')}</h3><button class="ghost sm" data-act="aboutx">${T('Kapat')}</button></div>
       <ul>${R.map(([a,b])=>`<li><b>${a}:</b> ${b}</li>`).join('')}</ul>

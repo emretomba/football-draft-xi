@@ -727,3 +727,29 @@ table.brk tr.tot td{font-family:var(--f-disp);font-size:28px;color:var(--ink);bo
   .prof{grid-template-columns:200px minmax(0,1fr) minmax(0,.9fr)}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.coinbox .res{opacity:1}}
+/* tas-kagit-makas */
+.rps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:10px 0}
+.rbtn{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 8px;border-radius:var(--r);border:2px solid var(--ink);background:var(--paper2);color:var(--ink);font-family:var(--f-ui);font-weight:700;font-size:15px;cursor:pointer;box-shadow:0 4px 0 var(--ink)}
+.rbtn .ri{font-size:44px;line-height:1}
+.rbtn:hover{background:var(--mustard)}
+.rbtn.sel{background:var(--red);color:#fbf6ea;transform:translateY(2px);box-shadow:0 2px 0 var(--ink)}
+.rps-rev{display:flex;flex-direction:column;align-items:center;gap:10px;background:#1d2a4d;border:2px solid #f3ead7;border-radius:calc(var(--r) + 4px);padding:20px 34px 18px;box-shadow:0 8px 0 rgba(0,0,0,.35);animation:popIn .35s both;min-width:300px}
+.rhands{display:flex;align-items:center;gap:26px}
+.rhand{display:flex;flex-direction:column;align-items:center;gap:4px}
+.rhand .ri{font-size:56px;line-height:1;animation:rpsShake .5s ease-in-out 2}
+.rhand .ri.big{font-size:72px}
+.rhand b{font-family:var(--f-ui);font-size:14px}.rhand em{font-style:normal;font-size:12px;opacity:.8}
+.rhands .vs{font-family:var(--f-disp);font-size:28px;opacity:.7}
+@keyframes rpsShake{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px) rotate(-8deg)}}
+@media (orientation:landscape) and (max-height:540px){
+  .rps{gap:8px;margin:6px 0}.rbtn{padding:6px 4px;font-size:12px;box-shadow:0 3px 0 var(--ink)}.rbtn .ri{font-size:28px}
+  .rhand .ri.big{font-size:48px}.rhands{gap:16px}.rps-rev{padding:12px 22px;min-width:0}
+}
+/* uzatma: cizgi 120'ye genisler */
+.ms-ticks.et{position:relative;display:block;height:14px}
+.ms-ticks.et span{position:absolute;transform:translateX(-50%)}
+.ms-ticks.et span:nth-child(1){left:0;transform:none}
+.ms-ticks.et span:nth-child(2){left:37.5%}
+.ms-ticks.et span:nth-child(3){left:75%}
+.ms-ticks.et span:nth-child(4){left:auto;right:0;transform:none}
+.rps-rev .pres{font-size:40px}@media (orientation:landscape) and (max-height:540px){.rps-rev .pres{font-size:30px}}

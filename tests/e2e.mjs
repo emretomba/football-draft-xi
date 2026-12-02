@@ -34,7 +34,7 @@ const FAST="(()=>{const _nm=newMatch;newMatch=function(o){_nm(o);G.fast=true;G.a
 // insan yerine rastgele ama gecerli tiklamalar
 const STEP=`(()=>{if(document.querySelector('.ovl'))return;const k=G.ui&&G.ui.kind;const R=n=>Math.floor(Math.random()*n);
  if(G.veil){document.querySelector('[data-act=ready]').click();return}
- if(k==='pshot'||k==='pdive'){document.querySelectorAll('[data-act=pz]')[R(6)].click();document.querySelector('[data-act=plock]').click()}
+ if(k==='pshot'||k==='pdive'||k==='rps'){const z=document.querySelectorAll('[data-act=pz]');z[R(z.length)].click();document.querySelector('[data-act=plock]').click()}
  else if(k==='formation')document.querySelector('[data-act=fm]:not([disabled])')?.click();
  else if(k==='manager')document.querySelector('[data-act=mgr]:not([disabled])')?.click();
  else if(k==='pick'){if(!document.querySelector('.rc.sel')){const b=[...document.querySelectorAll('.rc[data-act=card][aria-disabled=false]')];b[R(b.length)]?.click();return}

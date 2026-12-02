@@ -2,8 +2,8 @@
    Bota (Kolay) karsi normal bir mac; her yeni asamada bir kez ipucu cikar. Sureler 3 kat uzun. */
 let TUT=null;
 const TUT_STEPS=[
-  {id:'pen',when:()=>G.phase==='penalty'&&G.ui.kind==='pshot'&&G.human[G.ui.t],sel:'.goal',
-    h:'Penaltılarla başla',p:'Önce şutunu, sonra kaleci olarak atlayacağın yeri seç. Kazanan formasyonu ve ilk kartı önce seçer.'},
+  {id:'rps',when:()=>G.phase==='rps'&&G.ui.kind==='rps'&&G.human[G.ui.t],sel:'.rps',
+    h:'Taş-kağıt-makasla başla',p:'Birini seçip kilitle. Kazanan formasyonu ve ilk kartı önce seçer; berabere biterse tekrar oynanır.'},
   {id:'fm',when:()=>G.ui.kind==='formation'&&G.human[G.ui.t],sel:'.choices',
     h:'Formasyonunu seç',p:'Dört formasyondan birini al. Seçtiğin formasyon masadan kalkar, rakibin kalandan seçer.'},
   {id:'pick',when:()=>G.ui.kind==='pick'&&G.human[G.ui.t]&&!G.pickSel,sel:'.tablecol',

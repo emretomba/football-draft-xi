@@ -402,7 +402,7 @@ function aiAct(t,kind,ctx){
 /* ================== GIRDI / ZAMANLAYICI ================== */
 let TIMER=null;
 function stopTimer(){if(TIMER){clearInterval(TIMER.iv);TIMER=null}}
-const TIMES={pick:20,hidden:20,arrange:30,formation:12,manager:12,pshot:15,pdive:15};
+const TIMES={pick:20,hidden:20,arrange:30,formation:12,manager:12,pshot:15,pdive:15,rps:12};
 function startTimer(sec,onEnd){
   stopTimer();
   const t0=performance.now();
@@ -417,6 +417,7 @@ function startTimer(sec,onEnd){
 function autoFor(kind,t){
   if(kind==='formation')return{fm:G.fmOffer.filter(f=>f!==G.fexcl).sort((a,b)=>DB.strength[b]-DB.strength[a])[0]};
   if(kind==='pshot'||kind==='pdive')return{z:G.penSel!=null?G.penSel:urnd(6)};
+  if(kind==='rps')return{z:G.penSel!=null?G.penSel:urnd(3)};
   if(kind==='pick')return{card:bestCard(t,liveTable(),false)};
   if(kind==='hidden')return{card:bestCard(t,liveTable().filter(c=>c!==G.excl),false)};
   if(kind==='manager')return aiAct(t,'manager');
@@ -485,38 +486,35 @@ function goalHTML({act='',sel=null,cover=null,ball=null,anim=false}={}){
 function LR(){const L=G.me==='B'?'B':'A';return[L,other(L)]}
 function wpBar(pl,L,Rr){const a=Math.round(pl*100),pc=x=>x<1&&x>=0?(x===0&&pl>0||x===0&&pl<1?'<1':'0'):x>99?'>99':x;const lA=pl<.005?'<1':pl>.995?'>99':a,lB=pl>.995?'<1':pl<.005?'>99':100-a;return`<div class="wpbar"><span class="t${L}">${esc(shortName(G.names[L]))} ${pct(lA)}</span><div class="wpt"><i class="t${L}" style="width:${a}%"></i><i class="t${Rr}" style="width:${100-a}%"></i></div><span class="t${Rr}">${pct(lB)} ${esc(shortName(G.names[Rr]))}</span></div><div class="wpnote">${T('Kazanma şansı · puan farkına göre')}</div>`}
 function swapSides(){for(const k of['names','human','ai','remote','arms']){const o=G[k]||{};G[k]={A:o.B,B:o.A}}if(G.me)G.me=other(G.me)}
-const PEN_MAX=5;
-async function penaltyPhase(){
-  G.phase='penalty';const f0=RNG()<.5?'A':'B';G.pen={first:f0,ch:{A:{},B:{}},log:[]};G.penSel=null;render();
-  await overlay(`<div class="rr"><span class="sig ok">⚽</span><h3>${T('Penaltılar')}</h3><p>${T("Kazanan draft'a başlar")}<br>${T('Her turda ikiniz de birer penaltı atar')}<br>${T('Biri atıp diğeri kaçırana kadar devam (en çok {n} tur) · ilk atan her tur değişir',{n:PEN_MAX})}</p></div>`,'rr-ovl',4200);
-  const kick=async(sh,kp,n,rd)=>{
-    const shot=G.pen.ch[sh].shot,dive=G.pen.ch[kp].dive,goal=!covers(dive,shot);
-    await overlay(`<div class="pen"><span class="label">${T('{r}. tur · {n}. şut',{r:rd,n})}</span><h3>${T('{a} atıyor · kalede {b}',{a:`<b class="t${sh}">${esc(G.names[sh])}</b>`,b:`<b class="t${kp}">${esc(G.names[kp])}</b>`})}</h3>
-      ${goalHTML({cover:dive,ball:shot,anim:true})}<p class="pres ${goal?'gol':'save'}">${goal?T('GOL!'):T('KURTARDI!')}</p>
-      <p class="why">${T('Şut')}: ${ZNAME[shot]} · ${T('Kaleci')}: ${ZNAME[dive]}</p>${penLog()}</div>`,'pen-ovl',2800,()=>{setTimeout(()=>{sfx(goal?'goal':'save');haptic(goal?'goal':'medium')},1250)});
-    return goal;
-  };
+/* ---- kimin baslayacagi: tas-kagit-makas ---- */
+const RPS_MAX=5,RPS_ICON=['✊','✋','✌️'];
+const RPS_NAME=()=>[T('Taş'),T('Kağıt'),T('Makas')];
+const rpsBeats=(a,b)=>(a-b+3)%3===1;
+function rpsHand(t,z,big){return`<div class="rhand t${t}"><span class="ri ${big?'big':''}">${RPS_ICON[z]}</span><b>${esc(shortName(G.names[t]))}</b><em>${RPS_NAME()[z]}</em></div>`}
+async function rpsPhase(){
+  G.phase='rps';G.rps={rd:0,ch:{},log:[]};G.penSel=null;render();
+  await overlay(`<div class="rr"><span class="sig ok">✊</span><h3>${T('Taş · Kağıt · Makas')}</h3><p>${T("Kazanan draft'a başlar")}<br>${T('Taş makası, makas kağıdı, kağıt taşı yener')}<br>${T('Berabere biterse tekrar oynanır (en çok {n} tur, sonra kura)',{n:RPS_MAX})}</p></div>`,'rr-ovl',3800);
   let win=null,why='';
-  for(let rd=1;rd<=PEN_MAX&&!win;rd++){
-    G.pen.rd=rd;const f=rd%2?f0:other(f0),s2=other(f);G.pen.first=f;
-    for(const t of['A','B'])if(!G.human[t]&&!G.remote[t])G.pen.ch[t]={shot:rnd(6),dive:rnd(6)};
+  for(let rd=1;rd<=RPS_MAX&&!win;rd++){
+    G.rps.rd=rd;G.rps.ch={};
+    for(const t of['A','B'])if(!G.human[t]&&!G.remote[t])G.rps.ch[t]=rnd(3);
     for(const t of['A','B'])if(G.human[t]){
-      await handoff(t,T('Penaltı {r}. tur: şutunu ve atlayışını rakibin görmeden seç.',{r:rd}));
-      G.penSel=null;G.pen.ch[t].shot=(await act(t,'pshot',{})).z;
-      G.penSel=null;G.pen.ch[t].dive=(await act(t,'pdive',{})).z;
+      await handoff(t,T('Taş-kağıt-makas: seçimini rakibin görmeden yap.'));
+      G.penSel=null;G.rps.ch[t]=((await act(t,'rps',{})).z|0)%3;
     }
-    for(const t of['A','B'])if(G.remote[t]){
-      G.pen.ch[t]={};G.pen.ch[t].shot=(await act(t,'pshot',{})).z;G.pen.ch[t].dive=(await act(t,'pdive',{})).z;
-    }
-    const g1=await kick(f,s2,1,rd);G.pen.log.push({t:f,g:g1});
-    const g2=await kick(s2,f,2,rd);G.pen.log.push({t:s2,g:g2});
-    if(g1!==g2){win=g1?f:s2;why=T('{a} attı, {b} kaçırdı',{a:G.names[win],b:G.names[other(win)]})}
-    else await overlay(`<div class="rr"><span class="sig ok">=</span><h3>${T('Eşitlik · devam')}</h3><p>${g1?T('İkisi de gol'):T('İkisi de kaçırdı')} → ${T('{r}. tur',{r:rd+1})}<br>${T('İlk şutu bu kez {n} atar',{n:`<b class="t${s2}">${esc(G.names[s2])}</b>`})}</p>${penLog()}</div>`,'rr-ovl',2200);
+    for(const t of['A','B'])if(G.remote[t])G.rps.ch[t]=((await act(t,'rps',{})).z|0)%3;
+    const a=G.rps.ch.A,b=G.rps.ch.B,tie=a===b,w=tie?null:rpsBeats(a,b)?'A':'B';
+    G.rps.log.push({a,b,w});
+    const [L,Rr]=LR();
+    await overlay(`<div class="rps-rev"><span class="label">${T('{r}. tur',{r:rd})}</span>
+      <div class="rhands">${rpsHand(L,G.rps.ch[L],true)}<span class="vs">×</span>${rpsHand(Rr,G.rps.ch[Rr],true)}</div>
+      <p class="pres ${tie?'save':'gol'}">${tie?T('Berabere · tekrar'):T('{n} kazandı',{n:esc(G.names[w])})}</p></div>`,'pen-ovl',2400,()=>{setTimeout(()=>{sfx(tie?'tick':'stamp');haptic(tie?'light':'medium')},350)});
+    if(w){win=w;why=T('{a} {b} yener',{a:RPS_NAME()[G.rps.ch[w]],b:RPS_NAME()[G.rps.ch[other(w)]].toLocaleLowerCase(LANG==='en'?'en':'tr')})}
   }
-  if(!win){win=RNG()<.5?'A':'B';why=T('{n} tur eşit bitti · kura',{n:PEN_MAX})}
-  await overlay(`<div class="rr"><span class="sig ok">⚽</span><h3>${T('{n} başlıyor',{n:esc(G.names[win])})}</h3><p>${why}<br>${T('Formasyon + kaptan: o · Direktör: rakibi')}</p>${penLog()}</div>`,'rr-ovl',3400);
+  if(!win){win=RNG()<.5?'A':'B';why=T('{n} tur berabere bitti · kura',{n:RPS_MAX})}
+  await overlay(`<div class="rr"><span class="sig ok">✊</span><h3>${T('{n} başlıyor',{n:esc(G.names[win])})}</h3><p>${why}<br>${T('Formasyon + kaptan: o · Direktör: rakibi')}</p></div>`,'rr-ovl',3000);
   if(win==='B')swapSides();
-  feed('A',T('penaltıları kazandı, başlıyor'));
+  feed('A',T('taş-kağıt-makası kazandı, başlıyor'));
 }
 function penLog(){
   if(!G.pen||!G.pen.log.length)return'';
@@ -524,7 +522,7 @@ function penLog(){
 }
 async function playMatch(){
   render();if(!G.fast)setTimeout(()=>sfx('whistle'),300);
-  await penaltyPhase();
+  await rpsPhase();
   await formationPhase();
   G.phase='draft';
   for(let rd=1;rd<=ROUNDS;rd++){
@@ -556,8 +554,8 @@ async function orderedRound(rd){
 }
 // Gizli secim: yenileme butonu zari aninda harcar ve secenekleri ikisi icin de yeniler.
 // Rakip secimini kilitlemisse o secim iptal olur, o da yeni seceneklerden yeniden secer.
-// Bir gizli secimde toplam bir yenileme yapilabilir (G.hrr).
-function canReroll(t){return!G.hrr&&G.dice[t]>0&&(G.phase!=='hidden'||diceOptions().shuffle)}
+// Formasyon ve direktor zarlari zar oldukca tekrar atilabilir; gizli turda (kapali) bir kez.
+function canReroll(t){return G.dice[t]>0&&(G.phase!=='hidden'?true:!G.hrr&&diceOptions().shuffle)}
 async function doReroll(t,kind,out){
   G.dice[t]--;G.hrr=true;let what;
   if(kind==='formation'){G.fmOffer=fmDraw([...G.fmOffer,G.fexcl].filter(Boolean));what=T('yeni dört formasyon geldi')}
@@ -569,11 +567,11 @@ async function doReroll(t,kind,out){
   render();await deal(kind==='hidden'?liveTable().length:4);
   await overlay(`<div class="rr"><span class="sig ok">⟳</span><h3>${T('{n} zar attı',{n:esc(G.names[t])})}</h3><p>${what[0].toUpperCase()+what.slice(1)}. ${T('{n} 1 zar harcadı.',{n:`<b class="t${t}">${esc(G.names[t])}</b>`})}
     <br>${cancelled?T('{n} seçimini yapmıştı; o seçim iptal oldu, yeni seçeneklerden yeniden seçecek.',{n:`<b class="t${o}">${esc(G.names[o])}</b>`}):T('{n} da bu yeni seçeneklerden seçecek.',{n:`<b class="t${o}">${esc(G.names[o])}</b>`})}
-    <br>${T('Bu seçimde başka yenileme yapılamaz.')}</p></div>`,'rr-ovl',2900);
+    </p></div>`,'rr-ovl',2900);
   return cancelled?o:null;
 }
 function aiWantsReroll(t,kind){
-  const P=G.ai[t];if(!P.dice||!canReroll(t))return false;
+  const P=G.ai[t];if(!P.dice||G.hrr||!canReroll(t))return false;   // bot asamada en fazla bir kez
   if(kind==='hidden'){const r=rankFor(t,liveTable());return(r.length?r[0].e.gain+r[0].e.chem:0)<WEAK}
   if(kind==='manager')return Math.max(...G.mgrOffer.map(m=>(mgrValue(m,G.sq[t])||{total:-1}).total))<.5;
   return false;
@@ -753,8 +751,18 @@ async function finish(){
   const gA=winner==='A'?gw:gl,gB=winner==='A'?gl:gw;
   const sides=shuffle([...Array(gA).fill('A'),...Array(gB).fill('B')]);
   const events=minutes(gA+gB).map((m,i)=>{const s=sides[i],lu=s==='A'?LA:LB;const sc=weighted(lu,SCORER);const as=weighted(lu.filter(x=>x!==sc),ASSIST);return{min:m,side:s,scorer:sc[0],assist:as[0]}});
-  const pens=gA===gB?{side:winner,...shootout(winner)}:null;
-  G.result={TA,TB,gA,gB,events,pens,winner,decided,pA,LA,LB};
+  // 90 dakika berabere: once 120'ye kadar uzatma, hala esitse penaltilar (RNG ortak, online iki tarafta ayni)
+  let et=false,pens=null,fA=gA,fB=gB;
+  if(gA===gB){
+    et=true;
+    if(RNG()<.5){
+      const n=RNG()<.2?2:1,lu=winner==='A'?LA:LB;
+      const ms=Array.from({length:n},()=>91+rnd(30)).sort((a,b)=>a-b);
+      for(const m of ms){const sc=weighted(lu,SCORER);const as=weighted(lu.filter(x=>x!==sc),ASSIST);events.push({min:m,et:true,side:winner,scorer:sc[0],assist:as[0]})}
+      if(winner==='A')fA+=n;else fB+=n;
+    }else pens={side:winner,...shootout(winner)};
+  }
+  G.result={TA,TB,gA:fA,gB:fB,ft:[gA,gB],et,events,pens,winner,decided,pA,LA,LB};
   if(TOUR)tourRecord();
   await matchShow(G.result);
   recordMatch();
@@ -764,6 +772,8 @@ async function finish(){
 
 
 /* ================== CANLI MAC ================== */
+const evMin=e=>e.et?`${e.min}'`:e.min>90?`90+${e.min-90}'`:`${e.min}'`;
+const evOrd=e=>e.et?e.min+100:e.min;
 /* penalti serisi: en fazla 5'er atis, matematiksel olarak bitince durur, kazanan maci kazanan taraf (RNG ortak: online iki tarafta ayni) */
 function shootout(winner){
   for(let g=0;g<300;g++){
@@ -791,7 +801,7 @@ async function matchShow(r){
   d.innerHTML=`<div class="ms-box">
     <div class="ms-top"><span class="ms-live"><i></i>${T('CANLI')} · FOOTBALL DRAFT XI</span><button class="ghost sm" id="msSkip">${T('Atla')}</button></div>
     <div class="ms-head">${team(L)}<div class="ms-board"><span class="ms-score"><span id="msL">0</span> – <span id="msR">0</span></span><span class="ms-clock" id="msClock">0'</span></div>${team(Rr)}</div>
-    <div><div class="ms-line" id="msLine"><i id="msProg"></i></div><div class="ms-ticks"><span>0'</span><span>45'</span><span>90'</span></div></div>
+    <div><div class="ms-line" id="msLine"><i id="msProg"></i></div><div class="ms-ticks" id="msTicks"><span>0'</span><span>45'</span><span>90'</span></div></div>
     <div class="ms-kick" id="msKick"></div>
     <div class="ms-low"><div class="ms-ev" id="msEv"></div>
       <div class="ms-wp"><span class="label" style="color:#c9bfa6">${T('Kazanma şansı')}</span><div class="bar"><i class="t${L}" id="wpL" style="width:50%">${pct(50)}</i><i class="t${Rr}" id="wpR" style="width:50%">${pct(50)}</i></div></div></div>
@@ -809,27 +819,46 @@ async function matchShow(r){
   $('msKick').textContent=T('Başlama düdüğü');sfx('whistle');
   await wait(600);$('msKick').textContent='';
   // 2) dakika dakika (~9 sn)
-  const evs=[...r.events].sort((a,b)=>a.min-b.min);const end=Math.max(90,...evs.map(e=>e.min),90+1+urnd(4));
-  const sc={A:0,B:0};let ei=0;const clock=$('msClock'),prog=$('msProg'),list=$('msEv'),line=$('msLine');
+  const evs=[...r.events].sort((a,b)=>evOrd(a)-evOrd(b)),reg=evs.filter(e=>!e.et);
+  const end=Math.max(90,...reg.map(e=>e.min),90+1+urnd(4));
+  const sc={A:0,B:0};let ei=0,D=90;const clock=$('msClock'),prog=$('msProg'),list=$('msEv'),line=$('msLine');
+  const goal=async e=>{sc[e.side]++;
+      $('msL').textContent=sc[L];$('msR').textContent=sc[Rr];
+      const box=d.querySelector('.ms-score');box.classList.remove('bump');void box.offsetWidth;box.classList.add('bump');
+      line.insertAdjacentHTML('beforeend',`<span class="mk t${e.side}" data-m="${e.et?e.min:Math.min(90,e.min)}" style="left:${Math.min(100,(e.et?e.min:Math.min(90,e.min))/D*100)}%;background:var(--team)"></span>`);
+      const st=document.createElement('span');st.className='ms-gol';st.textContent=T('GOL!');d.querySelector('.ms-head').appendChild(st);
+      list.querySelectorAll('.e.new').forEach(x=>x.classList.remove('new'));
+      list.insertAdjacentHTML('afterbegin',`<div class="e new t${e.side}"><i class="sw"></i><b>${evMin(e)}</b><span>${flag(e.scorer.nat)} ${esc(e.scorer.name)} <span class="as">(${esc(e.assist.name)})</span></span></div>`);
+      sfx('goal');haptic('goal');
+      await wait(900);st.remove();};
   for(let m=1;m<=end&&!skip;m++){
     clock.textContent=m>90?`90+${m-90}'`:`${m}'`;prog.style.width=Math.min(100,m/90*100)+'%';
     if(m===46){$('msKick').textContent=T('İkinci yarı');sfx('whistle')}
     if(m===52)$('msKick').textContent='';
-    while(ei<evs.length&&evs[ei].min<=m){const e=evs[ei++];sc[e.side]++;
-      $('msL').textContent=sc[L];$('msR').textContent=sc[Rr];
-      const box=d.querySelector('.ms-score');box.classList.remove('bump');void box.offsetWidth;box.classList.add('bump');
-      line.insertAdjacentHTML('beforeend',`<span class="mk t${e.side}" style="left:${Math.min(100,e.min/90*100)}%;background:var(--team)"></span>`);
-      const st=document.createElement('span');st.className='ms-gol';st.textContent=T('GOL!');d.querySelector('.ms-head').appendChild(st);
-      list.querySelectorAll('.e.new').forEach(x=>x.classList.remove('new'));
-      list.insertAdjacentHTML('afterbegin',`<div class="e new t${e.side}"><i class="sw"></i><b>${clock.textContent}</b><span>${flag(e.scorer.nat)} ${esc(e.scorer.name)} <span class="as">(${esc(e.assist.name)})</span></span></div>`);
-      sfx('goal');haptic('goal');
-      await wait(900);st.remove();
-    }
+    while(ei<evs.length&&!evs[ei].et&&evs[ei].min<=m)await goal(evs[ei++]);
     await wait(m>85?130:92);
   }
+  if(r.et){
+    // uzatmalar: cizgi 120'ye genisler
+    while(ei<evs.length&&!evs[ei].et){const e=evs[ei++];sc[e.side]++}
+    $('msL').textContent=sc[L];$('msR').textContent=sc[Rr];
+    clock.textContent="90'";$('msKick').textContent=T('Uzatmalar');sfx('whistle');
+    D=120;$('msTicks').innerHTML="<span>0'</span><span>45'</span><span>90'</span><span>120'</span>";$('msTicks').classList.add('et');
+    line.querySelectorAll('.mk').forEach(x=>x.style.left=(x.dataset.m/D*100)+'%');prog.style.width=(90/D*100)+'%';
+    skip||await wait(900);if(!skip)$('msKick').textContent='';
+    const eEnd=120+urnd(3);
+    for(let m=91;m<=eEnd&&!skip;m++){
+      clock.textContent=m>120?`120+${m-120}'`:`${m}'`;prog.style.width=Math.min(100,m/D*100)+'%';
+      if(m===106){$('msKick').textContent=T('Uzatmanın ikinci yarısı');sfx('whistle')}
+      if(m===111)$('msKick').textContent='';
+      while(ei<evs.length&&evs[ei].min<=m)await goal(evs[ei++]);
+      await wait(m>115?150:110);
+    }
+  }
   $('msL').textContent=r[L==='A'?'gA':'gB'];$('msR').textContent=r[L==='A'?'gB':'gA'];
-  clock.textContent=T('MS');prog.style.width='100%';
-  $('msKick').textContent=T('Maç bitti');sfx('whistle');
+  clock.textContent=r.et?T('UZ'):T('MS');prog.style.width='100%';
+  if(r.et&&D===90){$('msTicks').innerHTML="<span>0'</span><span>45'</span><span>90'</span><span>120'</span>";$('msTicks').classList.add('et');D=120;line.querySelectorAll('.mk').forEach(x=>x.style.left=(x.dataset.m/D*100)+'%')}
+  $('msKick').textContent=r.et&&r.pens?T('Uzatmalar bitti · berabere'):r.et?T('Uzatmalar bitti'):T('Maç bitti');sfx('whistle');
   if(r.pens&&r.pens.kicks){
     const w=r.pens.side,P=r.pens,cnt={A:0,B:0};skip||await sleep(900);
     $('msKick').textContent=T('Penaltılar');
@@ -1049,7 +1078,7 @@ function teamHTML(t,pos='L'){
 function roundTag(){return G.round===1?T('Kaptan turu'):G.round===HIDDEN_ROUND?T('Gizli tur'):G.round===ROUNDS?T('Son tur'):T('İlk: {n}',{n:shortName(G.names[SEQ[G.round]]||'')})}
 function boardHTML(){
   let rd,tag='';
-  if(G.phase==='penalty'){rd='—';tag=T('Penaltı')}
+  if(G.phase==='penalty'||G.phase==='rps'){rd='—';tag=T('Taş · Kağıt · Makas')}
   else if(G.phase==='formation'){rd='—';tag=T('Formasyon')}
   else if(G.phase==='manager'){rd=T('TD');tag=T('Teknik direktör')}
   else if(G.phase==='arrange'){rd='11';tag=T('Diziliş')}
@@ -1067,6 +1096,7 @@ function promptHTML(){
   }
   else if(u.kind==='formation')txt=u.ctx.second?T('{n}: {x} gitti, kalandan seç',{n:nm,x:`<b>${esc(G.fexcl||'')}</b>`}):T('{n}: formasyonunu seç',{n:nm});
   else if(u.kind==='manager')txt=u.ctx.second?T('{n}: {x} gitti, kalandan seç',{n:nm,x:`<b>${esc(G.mexcl?G.mexcl.name:'')}</b>`}):T('{n}: teknik direktörünü seç',{n:nm});
+  else if(u.kind==='rps')txt=T('{n}: taş mı, kağıt mı, makas mı?',{n:nm});
   else if(u.kind==='pshot')txt=T('{n}: şutunu nereye atacaksın?',{n:nm});
   else if(u.kind==='pdive')txt=T('{n}: kaleci olarak nereye atlayacaksın?',{n:nm});
   else if(u.kind==='arrange')txt=T('Oyuncuya dokun → yer değiştir · bitince Hazırım');
@@ -1080,7 +1110,7 @@ function promptHTML(){
 function reqBar(label){
   const u=G.ui,t=u.t;if(!G.human[t]||!u.ctx||u.ctx.again)return'';
   const can=canReroll(t);
-  const note=G.hrr?T('Bu aşamada kullanıldı'):G.dice[t]<=0?T('Zar kalmadı'):T('1 zar · seçenekler yenilenir · 1 kez');
+  const note=G.dice[t]<=0?T('Zar kalmadı'):T('1 zar · dört seçenek de yenilenir');
   return`<div class="dicebar"><button class="die" data-act="req" ${can?'':'disabled'}>${DIE_SVG}${label}</button><span class="note">${note}</span></div>`;
 }
 function feedHTML(){return G.feed.length?`<div class="feed">${G.feed.map(f=>`<div class="t${f.t}"><b class="t">${esc(shortName(G.names[f.t]))}</b> ${f.html}</div>`).join('')}</div>`:''}
@@ -1091,7 +1121,7 @@ function lgLine(id){return`${lgChip(id)}${esc(lgName(id))}`}
 /* ust bolum: carklar (draft) ya da asama basligi */
 function topHTML(){
   const head=(h,s)=>`<div class="wheels phead" style="justify-content:space-between;align-items:center"><span style="font-family:var(--f-disp);font-size:24px">${h}</span><span class="label">${s}</span></div>`;
-  if(G.phase==='penalty')return head(T('Penaltı'),T('Kazanan formasyonu ve kaptan turunu ilk seçer'));
+  if(G.phase==='penalty'||G.phase==='rps')return head(T('Taş · Kağıt · Makas'),T('Kazanan formasyonu ve kaptan turunu ilk seçer'));
   if(G.phase==='formation')return head(T('Formasyon'),T('Dört seçenek · önce {n} seçer',{n:esc(G.names.A)}));
   if(G.phase==='manager')return head(T('Teknik direktör'),T('Dört aday · önce {n} seçer',{n:esc(G.names.B)}));
   if(G.phase==='arrange')return head(T('Diziliş'),T('İki taraf da hazır olunca maç başlar'));
@@ -1119,6 +1149,13 @@ function topHTML(){
 /* orta sutun */
 function midHTML(){
   const u=G.ui,t=u.t||G.turn;const humanTurn=G.human[t]&&u.kind!=='ai'&&u.kind!=='wait';
+  if(G.phase==='rps'){
+    if(!(humanTurn&&u.kind==='rps'))return`${promptHTML()}<div class="tablewait">${T('Rakip seçiyor…')}</div>`;
+    return`${promptHTML()}
+      <div class="pstep"><b>${G.rps&&G.rps.rd>1?T('{n}. tur',{n:G.rps.rd}):T('Taş · Kağıt · Makas')}</b><span>${T('Taş makası, makas kağıdı, kağıt taşı yener')}</span></div>
+      <div class="rps">${[0,1,2].map(z=>`<button class="rbtn ${G.penSel===z?'sel':''}" data-act="pz" data-z="${z}"><span class="ri">${RPS_ICON[z]}</span><b>${RPS_NAME()[z]}</b></button>`).join('')}</div>
+      <div class="dicebar"><button class="go t${t}" data-act="plock" ${G.penSel==null?'disabled':''}>${T('Seçimi kilitle')}</button></div>`;
+  }
   if(G.phase==='penalty'){
     if(!(humanTurn&&(u.kind==='pshot'||u.kind==='pdive')))return`${promptHTML()}<div class="tablewait">${T('Penaltılar hazırlanıyor…')}</div>`;
     const dive=u.kind==='pdive';
@@ -1209,16 +1246,16 @@ function mvpOf(r){
 function renderResult(){
   const r=G.result,me=G.me;
   const vs=r.winner;const wn=G.names[vs];
-  let verdict=r.pens?T('{n} penaltılarda {a}-{b} kazandı',{n:esc(wn),a:r.pens.score[0],b:r.pens.score[1]}):T('{n} kazandı',{n:esc(wn)});
+  let verdict=r.pens?T('{n} penaltılarda {a}-{b} kazandı',{n:esc(wn),a:r.pens.score[0],b:r.pens.score[1]}):r.et?T('{n} uzatmalarda kazandı',{n:esc(wn)}):T('{n} kazandı',{n:esc(wn)});
   let stamp='',scls='';
   if(me){const won=vs===me;stamp=won?T('KAZANDIN'):T('KAYBETTİN');scls=won?'':'lost';
-    verdict=r.pens?(won?T('Penaltılarda {a}-{b} kazandın',{a:r.pens.score[0],b:r.pens.score[1]}):T('Penaltılarda {a}-{b} kaybettin',{a:r.pens.score[0],b:r.pens.score[1]})):''}
+    verdict=r.pens?(won?T('Penaltılarda {a}-{b} kazandın',{a:r.pens.score[0],b:r.pens.score[1]}):T('Penaltılarda {a}-{b} kaybettin',{a:r.pens.score[0],b:r.pens.score[1]})):r.et?(won?T('Uzatmalarda kazandın'):T('Uzatmalarda kaybettin')):''}
   else stamp=T('{n} KAZANDI',{n:esc(wn).toLocaleUpperCase(LANG)});
   const [L,Rr]=LR();const PW={A:r.pA,B:1-r.pA};
   const why=(r.decided==='upset'?`<b class="upset">${T('SÜRPRİZ!')}</b> ${T('Düşük puanlı takım kazandı')} · `:'')+T('Fark {n} puan',{n:fmt(Math.abs(r.TA.total-r.TB.total))})+wpBar(PW[L],L,Rr);
   const TT={A:r.TA,B:r.TB},cc=x=>x==='A'?'ca':'cb';
   const row=(lbl,k,cls='big')=>`<tr class="${cls}"><td>${lbl}</td><td class="${cc(L)}">${fmt(TT[L][k])}</td><td class="${cc(Rr)}">${fmt(TT[Rr][k])}</td></tr>`;
-  const ev=r.events.map(e=>`<div class="ev t${e.side}"><span class="mn">${e.min>90?`90+${e.min-90}`:e.min}'</span><div><div class="who"><i class="sw"></i>${flag(e.scorer.nat)} ${esc(e.scorer.name)}</div><div class="as">${T('asist')}: ${esc(e.assist.name)}</div></div></div>`).join('')||`<p class="small">${T('Gol yok.')}</p>`;
+  const ev=r.events.map(e=>`<div class="ev t${e.side}"><span class="mn">${evMin(e)}</span><div><div class="who"><i class="sw"></i>${flag(e.scorer.nat)} ${esc(e.scorer.name)}</div><div class="as">${T('asist')}: ${esc(e.assist.name)}</div></div></div>`).join('')||`<p class="small">${T('Gol yok.')}</p>`;
   const mv=mvpOf(r);
   let tourBlock='',actions='';
   if(TOUR){
@@ -1245,7 +1282,7 @@ function renderResult(){
     ${verdict?`<div class="verdict">${verdict}</div>`:''}<div class="whyline">${why}</div>
     ${tourBlock}
     <div class="twocol">
-      <div class="box2"><h3>${T('Maç raporu')}</h3><div class="events">${ev}</div>${r.pens?`<p class="small" style="margin-top:10px">${T('Uzatmalar da yetmedi. Penaltılarda {n} {a}-{b} kazandı.',{n:esc(wn),a:r.pens.score[0],b:r.pens.score[1]})}</p>${pensDotsHTML(r,false)}`:''}</div>
+      <div class="box2"><h3>${T('Maç raporu')}</h3><div class="events">${ev}</div>${r.pens?`<p class="small" style="margin-top:10px">${T('Uzatmalar da yetmedi. Penaltılarda {n} {a}-{b} kazandı.',{n:esc(wn),a:r.pens.score[0],b:r.pens.score[1]})}</p>${pensDotsHTML(r,false)}`:r.et?`<p class="small" style="margin-top:10px">${T('90 dakika {a}-{b} bitti, {n} uzatmalarda kazandı.',{n:esc(wn),a:r.ft[0],b:r.ft[1]})}</p>`:''}</div>
       <div class="box2 mvp"><h3>${T('Maçın yıldızı')}</h3>${rcHTML(mv.c,{size:'m',cls:'static'})}<span class="small">${[mv.g?T('{n} gol',{n:mv.g}):'',mv.a?T('{n} asist',{n:mv.a}):''].filter(Boolean).join(' · ')||T('Sahanın en iyisi')}</span></div>
       <div class="box2"><h3>${T('Puan dökümü')}</h3><table class="brk"><tr><th></th><th class="${cc(L)}">${esc(shortName(G.names[L]))}</th><th class="${cc(Rr)}">${esc(shortName(G.names[Rr]))}</th></tr>
         ${row(T('Yıldız'),'stars')}${row(T('Kimya'),'chem','big k')}
@@ -1431,6 +1468,7 @@ function sendIn(o){NET.myIn.push(o);const g=NET.game;if(g&&g.nr&&!g.gone)g.nr.pr
 function remoteNext(t,kind,ctx){return new Promise(res=>{NET.waiter={res,t,kind,ctx};pumpRemote()})}
 function aiFallback(t,kind,ctx){
   if(kind==='pshot'||kind==='pdive')return{z:urnd(6)};
+  if(kind==='rps')return{z:urnd(3)};
   if(kind==='arrange')return{};
   return aiAct(t,kind,ctx)||{go:true};
 }
@@ -1581,8 +1619,8 @@ document.addEventListener('click',e=>{
   }
   if(a==='dice'){if(u.kind!=='pick'||!G.human[u.t])return;if(diceAllowed(u.t,el.dataset.kind,u.ctx))u.resolve({dice:el.dataset.kind});else toast(diceWhy(u.t,el.dataset.kind,u.ctx));return}
   if(a==='req'){if(['formation','manager'].includes(u.kind)&&u.ctx&&canReroll(u.t))u.resolve({reroll:true});return}
-  if(a==='pz'&&(u.kind==='pshot'||u.kind==='pdive')){G.penSel=+el.dataset.z;render();return}
-  if(a==='plock'&&(u.kind==='pshot'||u.kind==='pdive')){if(G.penSel!=null){const z=G.penSel;G.penSel=null;u.resolve({z})}return}
+  if(a==='pz'&&(u.kind==='pshot'||u.kind==='pdive'||u.kind==='rps')){G.penSel=+el.dataset.z;render();return}
+  if(a==='plock'&&(u.kind==='pshot'||u.kind==='pdive'||u.kind==='rps')){if(G.penSel!=null){const z=G.penSel;G.penSel=null;u.resolve({z})}return}
   if(a==='fm'&&u.kind==='formation'){if(el.dataset.fm!==G.fexcl)u.resolve({fm:el.dataset.fm});return}
   if(a==='mgr'&&u.kind==='manager'){const m=G.mgrOffer.find(x=>x.id===el.dataset.id);if(m&&m!==G.mexcl&&mgrValue(m,G.sq[u.t]))u.resolve({mgr:m});return}
   if(a==='go'&&['declare','mdeclare','fdeclare','arrange'].includes(u.kind)){u.resolve({go:true});return}
