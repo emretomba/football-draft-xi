@@ -2,7 +2,7 @@
   "name": "draft-xi",
   "version": "1.1.0",
   "private": true,
-  "description": "Draft XI — iki kişilik futbol draft oyunu (web + Capacitor)",
+  "description": "Draft XI — two-player football draft game (web + PWA + Capacitor Android)",
   "scripts": {
     "serve": "npx --yes http-server web -p 8080 -c-1",
     "configure": "node scripts/configure.mjs",
@@ -12,7 +12,8 @@
     "sync": "npx cap sync",
     "android": "npx cap sync android && npx cap open android",
     "android:apk": "npx cap sync android && cd android && ./gradlew assembleDebug",
-    "ios": "npx cap sync ios && npx cap open ios"
+    "ios": "npx cap sync ios && npx cap open ios",
+    "build:local": "python3 scripts/build-local.py"
   },
   "dependencies": {
     "@capacitor/android": "^6.1.2",
@@ -24,5 +25,6 @@
   "devDependencies": {
     "@capacitor/cli": "^6.1.2",
     "playwright": "^1.49.1"
-  }
+  },
+  "license": "MIT"
 }

@@ -3,3 +3,9 @@ node_modules/
 *.log
 ios/
 .DS_Store
+android/.gradle/
+android/build/
+android/app/build/
+android/app/src/main/assets/public/
+_site/
+draft-xi.html
