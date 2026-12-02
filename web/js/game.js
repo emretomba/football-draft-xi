@@ -86,7 +86,7 @@ function overlay(html,cls,ms,onShow){
   return awaitable(ms).then(()=>{d.classList.add('out');return sleep(REDUCED?0:260)}).then(()=>d.remove());
 }
 function banner(kind){
-  const B={captain:[T('Kaptan seçimi'),T('Bu turun oyuncusu kaptan olur · aynı uyruktan her oyuncu +0.5 kimya'),'C'],
+  const B={captain:[T('Kaptan seçimi'),T('Bu turun oyuncusu kaptan olur · aynı uyruk ve eradan her oyuncu +0.5 kimya'),'C'],
            hidden:[T('Gizli tur'),T('Aynı anda gizli seçim'),'?'],
            formation:[T('Formasyon'),T('4 seçenek · alınan masadan kalkar'),'4'],
            manager:[T('Teknik direktör'),T('Alınan aday masadan kalkar'),T('TD')]}[kind];
@@ -211,12 +211,15 @@ function best(sq,fm){
   const r={s,h,slotOf};if(MEMO.size>60000)MEMO.clear();MEMO.set(key,r);return r;
 }
 const CHEM=.5,MGR_CHEM=.25;
-function chemParts(sq,capNat){
-  const n=countBy(sq,'nat'),l=countBy(sq,'lg');let nat=0,lg=0,cap=0;
+// kimya: uyruk, lig, era (her ek oyuncu +0.5); kaptan: uyrugundan ve erasindan her ek oyuncu ayrica +0.5
+function chemParts(sq,capNat,capEra){
+  const n=countBy(sq,'nat'),l=countBy(sq,'lg'),e=countBy(sq,'era');let nat=0,lg=0,era=0,cap=0;
   for(const k in n)if(n[k]>1)nat+=CHEM*(n[k]-1);
   for(const k in l)if(l[k]>1)lg+=CHEM*(l[k]-1);
-  if(capNat&&n[capNat]>1)cap=CHEM*(n[capNat]-1);
-  return{nat,lg,cap,total:nat+lg+cap};
+  for(const k in e)if(e[k]>1)era+=CHEM*(e[k]-1);
+  if(capNat&&n[capNat]>1)cap+=CHEM*(n[capNat]-1);
+  if(capEra&&e[capEra]>1)cap+=CHEM*(e[capEra]-1);
+  return{nat,lg,era,cap,total:nat+lg+era+cap};
 }
 function mgrOwner(m){if(!m.prid||!G.sq)return null;for(const t of['A','B'])if((G.sq[t]||[]).some(c=>c.rid===m.prid))return t;return null}
 function mgrValue(m,sq){
@@ -238,11 +241,11 @@ function totals(t){
     if(G.lineup[t]){const slots=DB.fms[fm];G.lineup[t].forEach((c,i)=>{if(c){const[a,b]=eff(c,slots[i]);stars+=a;hid+=b}})}
     else{const b=best(sq,fm);stars=b.s;hid=b.h}
   }
-  const ch=chemParts(sq,G.capNat[t]);
+  const ch=chemParts(sq,G.capNat[t],G.capEra&&G.capEra[t]);
   const mv=G.mgr[t]?mgrValue(G.mgr[t],sq):null;
   const mg=mv?mv.total:0;
   const fb=fm?fmBonus(fm):0;
-  return{stars,hid,nat:ch.nat,lg:ch.lg,cap:ch.cap,mgr:mg,chem:ch.total+mg,fb,total:stars+ch.total+mg+fb};
+  return{stars,hid,nat:ch.nat,lg:ch.lg,era:ch.era,cap:ch.cap,mgr:mg,chem:ch.total+mg,fb,total:stars+ch.total+mg+fb};
 }
 function evalCard(t,c){
   const sq=G.sq[t],fm=G.fm[t];
@@ -250,9 +253,9 @@ function evalCard(t,c){
   let slot,gain;
   if(G.lineup[t]){const i=autoSlot(t,c);slot=DB.fms[fm][i];gain=eff(c,slot)[0]}
   else{const b0=best(sq,fm),b1=best([...sq,c],fm);slot=DB.fms[fm][b1.slotOf[c.id]];gain=b1.s-b0.s}
-  const capNat=G.capNat[t]||(sq.length===0?c.nat:null);
-  const c0=chemParts(sq,G.capNat[t]),c1=chemParts([...sq,c],capNat);
-  return{gain,slot,near:nearPos(c,slot),fits:Math.abs(gain-c.stars)<1e-9,nat:c1.nat-c0.nat,lg:c1.lg-c0.lg,cap:c1.cap-c0.cap,chem:c1.total-c0.total};
+  const capNat=G.capNat[t]||(sq.length===0?c.nat:null),capEra=(G.capEra&&G.capEra[t])||(sq.length===0?c.era:null);
+  const c0=chemParts(sq,G.capNat[t],G.capEra&&G.capEra[t]),c1=chemParts([...sq,c],capNat,capEra);
+  return{gain,slot,near:nearPos(c,slot),fits:Math.abs(gain-c.stars)<1e-9,nat:c1.nat-c0.nat,lg:c1.lg-c0.lg,era:c1.era-c0.era,cap:c1.cap-c0.cap,chem:c1.total-c0.total};
 }
 
 /* ================== OYUN DURUMU ================== */
@@ -350,7 +353,7 @@ function take(t,c,slot){
   }
   G.sq[t].push(c);G.used.add(c.id);G.lock.add(c.rid);G.taken.push({card:c,t});G.lastPut={id:c.id,at:performance.now()};
   if(!G.fast){sfx('place');if(G.human[t])haptic('light')}
-  if(G.round===1){G.capNat[t]=c.nat;G.capId[t]=c.id}
+  if(G.round===1){G.capNat[t]=c.nat;(G.capEra=G.capEra||{})[t]=c.era;G.capId[t]=c.id}
   MEMO.size>60000&&MEMO.clear();
 }
 function feed(t,html){G.feed.unshift({t,html});G.feed=G.feed.slice(0,5)}
@@ -450,7 +453,7 @@ function newMatch(opts){
   stopTimer();MEMO.clear();seedRNG(opts.seed!=null?opts.seed:(Math.random()*4294967296)>>>0);
   const humanSide=opts.mode==='hot'?null:opts.mode==='online'?opts.side:(RNG()<.5?'A':'B');
   G={cfg:opts,human:{},ai:{},names:{},fm:{A:null,B:null},fmOffer:fmDraw(),fexcl:null,fhidden:{},mgrOffer:offerMgr(),mgr:{A:null,B:null},
-     sq:{A:[],B:[]},capNat:{},capId:{},dice:{A:DICE,B:DICE},used:new Set(),lock:new Set(),seen:new Set(),
+     sq:{A:[],B:[]},capNat:{},capEra:{},capId:{},dice:{A:DICE,B:DICE},used:new Set(),lock:new Set(),seen:new Set(),
      round:0,j:null,table:[],taken:[],lineup:{},ui:{kind:'wait'},feed:[],phase:'formation',excl:null,mexcl:null,
      veil:null,locked:{},req:false,aiDelay:750,turn:'A',sel:null,screen:'game',hidden:{},mhidden:{}};
   G.remote={};
@@ -963,7 +966,7 @@ function rowHTML(c,o={}){
     else if(e.near)fit=`<span class="nr">≈ ${e.slot} +${fmtS(e.gain)} −1★</span>`;
     else if(e.slot==='GK')fit=`<span class="h">${T('Kalede')} +${fmtS(e.gain)}</span>`;
     else fit=`<span class="h">✕ ${e.slot} +${fmtS(e.gain)}</span>`;
-    const cht=[e.nat>0?T('uyruk')+' +'+fmt(e.nat):'',e.cap>0?T('kaptan')+' +'+fmt(e.cap):'',e.lg>0?T('lig')+' +'+fmt(e.lg):''].filter(Boolean).join(' · ');
+    const cht=[e.nat>0?T('uyruk')+' +'+fmt(e.nat):'',e.cap>0?T('kaptan')+' +'+fmt(e.cap):'',e.lg>0?T('lig')+' +'+fmt(e.lg):'',e.era>0?T('era')+' +'+fmt(e.era):''].filter(Boolean).join(' · ');
     if(e.chem>0)fit+=`<span class="k" title="${cht}">+${fmt(e.chem)} ${T('kimya')}</span>`;
   }else if(o.offMsg)fit=`<span class="w">${o.offMsg}</span>`;
   const stamp=tk?`<span class="stamp">${T('ALINDI')}<small>${esc(shortName(G.names[tk]))}</small></span>`:'';
@@ -1067,7 +1070,7 @@ function miniPitch(fm){
 function teamHTML(t,pos='L'){
   const TT=totals(t);const on=G.screen==='game'&&G.turn===t&&G.ui.kind!=='wait'&&G.ui.kind!=='arrange';
   const pips=Array.from({length:DICE},(_,i)=>`<span class="pip ${i<G.dice[t]?'full':''}"></span>`).join('');
-  const cap=G.capNat[t]?`<span title="${T('Kaptanın uyruğu')}">C ${flag(G.capNat[t])}</span>`:'';
+  const cap=G.capNat[t]?`<span title="${T('Kaptanın uyruğu ve erası')}">C ${flag(G.capNat[t])} ${G.capEra&&G.capEra[t]?ERA_SHORT[G.capEra[t]]:''}</span>`:'';
   return`<div class="team ${pos} t${t} ${on?'on':''}">
     ${armaSVG(G.arms&&G.arms[t],30,G.names[t])}
     <span class="tot" title="${T('Puan = yıldız + kimya')}">${fmt(TT.total)}</span>
@@ -1220,7 +1223,7 @@ function sideHTML(t,opt={}){
   const arr=!opt.static&&u.kind==='arrange'&&G.human[t];
   return`<div class="sqd t${t} ${mode?'active':''}" id="side${t}"><header><span class="tn">${armaSVG(G.arms&&G.arms[t],20,G.names[t])}<span>${esc(G.names[t])}</span></span><span class="label">${fmN(G.fm[t])}${G.mgr[t]?' · '+esc(G.mgr[t].name):''}</span></header>
     ${G.fm[t]?pitchHTML(t,{mode}):'<div class="pitch"><span class="hw"></span><span class="circ"></span></div>'}${pitchListHTML(t,mode)}
-    <div class="sumrow"><div class="st"><span>${T('Yıldız')}</span><b>${fmt(TT.stars)}</b></div><i>+</i><div class="st k" title="${T('Uyruk')} +${fmt(TT.nat)} · ${T('Kaptan')} +${fmt(TT.cap)} · ${T('Lig')} +${fmt(TT.lg)}${G.mgr[t]?' · '+T('Direktör')+' +'+fmt(TT.mgr):''}"><span>${T('Kimya')}</span><b>${fmt(TT.chem)}</b></div>${TT.fb?`<i>+</i><div class="st f" title="${T('Formasyon bonusu')}"><span>${T('Formasyon')}</span><b>${fmt(TT.fb)}</b></div>`:''}<i>=</i><div class="st t"><span>${T('Puan')}</span><b>${fmt(TT.total)}</b></div></div>
+    <div class="sumrow"><div class="st"><span>${T('Yıldız')}</span><b>${fmt(TT.stars)}</b></div><i>+</i><div class="st k" title="${T('Uyruk')} +${fmt(TT.nat)} · ${T('Kaptan')} +${fmt(TT.cap)} · ${T('Lig')} +${fmt(TT.lg)} · ${T('Era')} +${fmt(TT.era)}${G.mgr[t]?' · '+T('Direktör')+' +'+fmt(TT.mgr):''}"><span>${T('Kimya')}</span><b>${fmt(TT.chem)}</b></div>${TT.fb?`<i>+</i><div class="st f" title="${T('Formasyon bonusu')}"><span>${T('Formasyon')}</span><b>${fmt(TT.fb)}</b></div>`:''}<i>=</i><div class="st t"><span>${T('Puan')}</span><b>${fmt(TT.total)}</b></div></div>
     ${arr?`<div class="arrbar">${G.ready[t]?`<span class="okc">${T('Hazır')} ✓</span>`:`<button class="ghost" data-act="reset" data-t="${t}">${T('En iyi diziliş')}</button><button class="go t${t}" data-act="arrready" data-t="${t}">${T('Hazırım')}</button>`}</div>`:''}
   </div>`;
 }
@@ -1286,7 +1289,7 @@ function renderResult(){
       <div class="box2 mvp"><h3>${T('Maçın yıldızı')}</h3>${rcHTML(mv.c,{size:'m',cls:'static'})}<span class="small">${[mv.g?T('{n} gol',{n:mv.g}):'',mv.a?T('{n} asist',{n:mv.a}):''].filter(Boolean).join(' · ')||T('Sahanın en iyisi')}</span></div>
       <div class="box2"><h3>${T('Puan dökümü')}</h3><table class="brk"><tr><th></th><th class="${cc(L)}">${esc(shortName(G.names[L]))}</th><th class="${cc(Rr)}">${esc(shortName(G.names[Rr]))}</th></tr>
         ${row(T('Yıldız'),'stars')}${row(T('Kimya'),'chem','big k')}
-        <tr class="sub"><td>${T('uyruk · kaptan · lig · direktör')}</td><td class="${cc(L)}">${[TT[L].nat,TT[L].cap,TT[L].lg,TT[L].mgr].map(fmt).join(' · ')}</td><td class="${cc(Rr)}">${[TT[Rr].nat,TT[Rr].cap,TT[Rr].lg,TT[Rr].mgr].map(fmt).join(' · ')}</td></tr>
+        <tr class="sub"><td>${T('uyruk · kaptan · lig · era · direktör')}</td><td class="${cc(L)}">${[TT[L].nat,TT[L].cap,TT[L].lg,TT[L].era,TT[L].mgr].map(fmt).join(' · ')}</td><td class="${cc(Rr)}">${[TT[Rr].nat,TT[Rr].cap,TT[Rr].lg,TT[Rr].era,TT[Rr].mgr].map(fmt).join(' · ')}</td></tr>
         ${TT[L].fb||TT[Rr].fb?row(T('Formasyon bonusu'),'fb'):''}
         <tr class="tot"><td>${T('Puan')}</td><td class="${cc(L)}">${fmt(TT[L].total)}</td><td class="${cc(Rr)}">${fmt(TT[Rr].total)}</td></tr></table></div>
     </div>

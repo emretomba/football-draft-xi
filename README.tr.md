@@ -8,7 +8,7 @@
 
 ## Özellikler
 - **297 kart, 27 dönem-lig XI'i, 28 teknik direktör, 12 formasyon.** Her kart o dönemdeki o ligdeki performansına göre ayrı puanlanır.
-- **Draft:** taş-kağıt-makasla başlayan ABAB seçim sırası, formasyon ve teknik direktör seçimi, üç zar (dönem/lig değiştir, formasyon/direktör seçeneklerini yenile, masayı karıştır; karıştırma dışındakiler tekrar kullanılabilir), mevki uyumu ve kimya (uyruk, lig, kaptan, teknik direktör).
+- **Draft:** taş-kağıt-makasla başlayan ABAB seçim sırası, formasyon ve teknik direktör seçimi, üç zar (dönem/lig değiştir, formasyon/direktör seçeneklerini yenile, masayı karıştır; karıştırma dışındakiler tekrar kullanılabilir), mevki uyumu ve kimya (uyruk, lig, era, kaptan, teknik direktör).
 - **Maç:** puan farkına göre kazanma olasılığı, ~15 saniyelik canlı skor, gol dakikaları ve asistlerle maç raporu; 90 dakika berabere biterse 120. dakikaya kadar uzatma, yine eşitse 5'er atışlık canlı penaltı serisi.
 - **Denge:** formasyon ve direktör teklifleri eşit olasılıklı; kanat orta sahalı dört formasyon +0.5 bonus alır (60.000 maçlık simülasyonla ayarlandı).
 - **Modlar:** hızlı maç (online eşleşme), bota karşı (Kolay / Normal / Zor), turnuva (online ya da tur tur sertleşen botlar), arkadaşla oyna (oda linki, kod, çevrimiçi listeden davet, aynı ekran).
