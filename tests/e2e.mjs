@@ -1,4 +1,4 @@
-// Draft XI uctan uca testleri: npm test
+// Football Draft XI uctan uca testleri: npm test
 // Gercek Firebase yerine tests/fake-firebase kullanilir; iki tarayici sekmesi birbirine karsi oynar
 // ve iki ekranda skor, kadro, dizilis ve mac olaylarinin birebir ayni oldugu dogrulanir.
 import http from 'node:http';
@@ -10,7 +10,7 @@ import {chromium} from 'playwright';
 const ROOT=join(dirname(fileURLToPath(import.meta.url)),'..');
 const WEB=join(ROOT,'web'),FAKE=join(ROOT,'tests','fake-firebase');
 const TYPES={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.png':'image/png','.svg':'image/svg+xml','.woff2':'font/woff2','.webmanifest':'application/manifest+json'};
-const FAKE_CFG="window.FIREBASE_CONFIG={apiKey:'t',authDomain:'t',databaseURL:'https://t',projectId:'t',appId:'t'};window.SITE_URL='https://draft-xi.test/';";
+const FAKE_CFG="window.FIREBASE_CONFIG={apiKey:'t',authDomain:'t',databaseURL:'https://t',projectId:'t',appId:'t'};window.SITE_URL='https://football-draft-xi.test/';";
 
 function serve(online){
   return new Promise(res=>{

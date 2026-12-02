@@ -1,15 +1,15 @@
-# Draft XI
+# Football Draft XI
 
-[![Tests](https://github.com/emretomba/draft-xi/actions/workflows/ci.yml/badge.svg)](https://github.com/emretomba/draft-xi/actions/workflows/ci.yml)
-[![Play the demo](https://img.shields.io/badge/play-demo-c8322b)](https://emretomba.github.io/draft-xi/)
+[![Tests](https://github.com/emretomba/football-draft-xi/actions/workflows/ci.yml/badge.svg)](https://github.com/emretomba/football-draft-xi/actions/workflows/ci.yml)
+[![Play the demo](https://img.shields.io/badge/play-demo-c8322b)](https://emretomba.github.io/football-draft-xi/)
 
 **A two-player football draft game.** You and your opponent take turns picking players from the same table and try to build the strongest XI. Play online (matchmaking, room links, invites, friends list), against bots, in a tournament, or on one screen. Runs in the browser, as an installable PWA and as an Android app.
 
 🇹🇷 [Türkçe README](README.tr.md)
 
-![Draft XI main menu](docs/screenshots/menu.png)
+![Football Draft XI main menu](docs/screenshots/menu.png)
 
-**Demo:** [emretomba.github.io/draft-xi](https://emretomba.github.io/draft-xi/) is the offline single-file build (vs bots or two players on one screen). Online modes run on the Firebase-hosted site.
+**Demo:** [emretomba.github.io/football-draft-xi](https://emretomba.github.io/football-draft-xi/) is the offline single-file build (vs bots or two players on one screen). Online modes run on the Firebase-hosted site.
 
 ## Gameplay
 - **297 cards across 27 era-league XIs** (80s to 20s, seven leagues), 28 managers and 12 formations.
@@ -61,7 +61,7 @@ npm install
 npm run serve                      # http://localhost:8080 (online modes off until Firebase is configured)
 npx playwright install chromium    # once
 npm test
-python3 scripts/build-local.py     # single-file offline build: draft-xi.html
+python3 scripts/build-local.py     # single-file offline build: football-draft-xi.html
 ```
 
 ## Deploy
@@ -91,6 +91,6 @@ database.rules.json     database security rules
 ```
 
 ## Legal
-Draft XI is an unofficial fan game. It is not affiliated with or endorsed by any player, club, league or football organisation. Player names appear as text for identification only, with no photos, club crests or league logos. Ratings are the game's own assessment. Free, with no ads or purchases.
+Football Draft XI is an unofficial fan game. It is not affiliated with or endorsed by any player, club, league or football organisation. Player names appear as text for identification only, with no photos, club crests or league logos. Ratings are the game's own assessment. Free, with no ads or purchases.
 
 The code is released under the [MIT License](LICENSE). Fonts (Alfa Slab One, Work Sans) are under the SIL Open Font License 1.1 and flags come from flag-icons (MIT), as listed in `web/fonts/` and `web/flags/LICENSE.txt`.

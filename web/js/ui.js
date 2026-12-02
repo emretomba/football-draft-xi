@@ -9,7 +9,7 @@ const ICON={
 };
 function topbarHTML(){
   const nm=PROFILE.name||NET.myName||T('Profil');
-  return`<div class="topbar"><a class="logo" href="#" data-act="menu" aria-label="Draft XI"><span class="rz">XI</span><span>DRAFT <b>XI</b></span></a>
+  return`<div class="topbar"><a class="logo" href="#" data-act="menu" aria-label="Football Draft XI"><span class="rz">XI</span><span class="lt"><small>FOOTBALL</small><span>DRAFT <b>XI</b></span></span></a>
     <div class="tools">
       <button class="iconbtn ${PROFILE.sfx?'':'off'}" data-act="sfx" aria-pressed="${PROFILE.sfx}" aria-label="${T('Efekt sesleri ve tribün')}" title="${T('Efekt sesleri ve tribün')}">${PROFILE.sfx?ICON.sound:ICON.mute}</button>
       <button class="iconbtn ${PROFILE.music?'':'off'}" data-act="music" aria-pressed="${PROFILE.music}" aria-label="${T('Müzik')}" title="${T('Müzik')}">${PROFILE.music?ICON.music:ICON.musicoff}</button>
@@ -21,8 +21,8 @@ function modalHTML(){
   if(MODAL==='about'){
     const A=NET.acct;
     return`<div class="veil sheetwrap" data-act="aboutx"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="abt">
-      <div class="sheethead"><h3 id="abt">${T('Draft XI hakkında')}</h3><button class="ghost sm" data-act="aboutx">${T('Kapat')}</button></div>
-      <p>${T('Draft XI, iki kişinin aynı masadan sırayla futbolcu seçip en güçlü on biri kurmaya çalıştığı ücretsiz bir taraftar oyunudur. Reklam, satın alma ya da veri satışı yoktur.')}</p>
+      <div class="sheethead"><h3 id="abt">${T('Football Draft XI hakkında')}</h3><button class="ghost sm" data-act="aboutx">${T('Kapat')}</button></div>
+      <p>${T('Football Draft XI, iki kişinin aynı masadan sırayla futbolcu seçip en güçlü on biri kurmaya çalıştığı ücretsiz bir taraftar oyunudur. Reklam, satın alma ya da veri satışı yoktur.')}</p>
       <p><b>${T('Resmî değildir.')}</b> ${T('Oyun hiçbir futbolcu, kulüp, lig, federasyon ya da organizasyonla bağlantılı değildir ve onlar tarafından onaylanmamıştır. Oyuncu adları yalnızca tanımlama amacıyla metin olarak geçer; puanlar oyunun kendi değerlendirmesidir.')}</p>
       <p>${T('Online oyun için yalnızca takma adın, anonim kullanıcı kimliğin, Google ile bağladıysan e-posta adresin ve arkadaş listen saklanır.')} <a href="privacy.html" target="_blank" rel="noopener">${T('Gizlilik politikası')}</a></p>
       <p class="small">${T('Sesler tarayıcının ses motoruyla üretilir. Bayraklar: flag-icons (MIT). Fontlar: Alfa Slab One, Work Sans (OFL).')}</p>
@@ -136,7 +136,7 @@ function renderMenu(){
   const tut=!PROFILE.tut?`<div class="tutcard"><div><b>${T('Yeni misin?')}</b><span>${T('Öğretici maçta adım adım öğren (bota karşı).')}</span></div><button class="ghost sm" data-act="tutstart">${T('Başla')}</button><button class="ghost sm x" data-act="tutskip" aria-label="${T('Geç')}">×</button></div>`:'';
   const pos=[[0,40,-9],[100,20,-4],[200,6,1],[300,16,6]];
   return`${topbarHTML()}<div class="menu">
-    <div class="brand"><span class="kick">${T('Futbol draft albümü')}</span><h1>DRAFT<br><span>XI</span></h1>
+    <div class="brand"><span class="kick">${T('Futbol draft albümü')}</span><h1><small>FOOTBALL</small>DRAFT<br><span>XI</span></h1>
       <p>${T('Beş dönem, {l} lig, {c} kart. Rakibinle aynı masadan sırayla seç, en güçlü on biri sen kur.',{l:LG_FAMILIES.length,c:CARD_COUNT})}</p>
       <div class="fan" aria-hidden="true">${fan.map((c,i)=>rcHTML(c,{size:'m',cls:'static',style:`left:${pos[i][0]}px;top:${pos[i][1]}px;transform:rotate(${pos[i][2]}deg)`})).join('')}</div>
     </div>
@@ -155,7 +155,7 @@ const STANDALONE=matchMedia('(display-mode: standalone)').matches||navigator.sta
 function renderRotate(){
   const el=document.getElementById('rotate');if(!el)return;
   const showInstall=!NATIVE&&!STANDALONE;
-  el.innerHTML=`<div class="logo"><span class="rz">XI</span><span>DRAFT <b>XI</b></span></div>
+  el.innerHTML=`<div class="logo"><span class="rz">XI</span><span class="lt"><small>FOOTBALL</small><span>DRAFT <b>XI</b></span></span></div>
     <div class="phone" aria-hidden="true"><i></i></div>
     <h1>${T('Telefonunu yan çevir')}</h1>
     <p>${T('Draft masası ve saha yatay ekranda oynanır. Ekran döndürme kilidin açıksa kapat.')}</p>

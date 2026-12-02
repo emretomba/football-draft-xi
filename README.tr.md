@@ -1,10 +1,10 @@
-# Draft XI
+# Football Draft XI
 
-🇬🇧 [English README](README.md) · [Demo](https://emretomba.github.io/draft-xi/)
+🇬🇧 [English README](README.md) · [Demo](https://emretomba.github.io/football-draft-xi/)
 
 **İki kişilik futbol draft oyunu.** Rakibinle aynı masadan sırayla futbolcu seçiyor, en güçlü on biri kurmaya çalışıyorsunuz. Online eşleşme, botlara karşı, turnuva ya da arkadaşınla; tarayıcıda, telefona kurulabilen uygulama olarak ve Android APK olarak çalışır.
 
-![Draft XI ana menü](docs/screenshots/menu.png)
+![Football Draft XI ana menü](docs/screenshots/menu.png)
 
 ## Özellikler
 - **297 kart, 27 dönem-lig XI'i, 28 teknik direktör, 12 formasyon.** Her kart o dönemdeki o ligdeki performansına göre ayrı puanlanır.
@@ -74,7 +74,7 @@ npm test
 
 ## Mobil
 - **PWA:** siteyi telefonda aç. Android Chrome'da *Uygulamayı yükle*, iPhone Safari'de *Paylaş → Ana Ekrana Ekle*.
-- **Android APK:** GitHub Actions'taki *Android APK* iş akışı her push'ta APK üretir (Actions → çalışma → *draft-xi-apk*). Yerelde: Android Studio kurulu iken `npm run android` (Studio'da açar) ya da `npm run android:apk`.
+- **Android APK:** GitHub Actions'taki *Android APK* iş akışı her push'ta APK üretir (Actions → çalışma → *football-draft-xi-apk*). Yerelde: Android Studio kurulu iken `npm run android` (Studio'da açar) ya da `npm run android:apk`.
 - **iOS:** Mac + Xcode ile `npx cap add ios` → `npm run ios`.
 - `web/` içinde değişiklik yaptıktan sonra `npm run sync`.
 
@@ -104,4 +104,4 @@ database.rules.json     veritabanı güvenlik kuralları
 Firebase ücretsiz Spark planı (yaklaşık): Realtime Database'de aynı anda 100 bağlantı, 1 GB veri, ayda 10 GB indirme. Bir maç birkaç KB harcar. Güncel limitler Firebase konsolunda.
 
 ## Yasal
-Draft XI resmî değildir; hiçbir futbolcu, kulüp, lig ya da futbol kuruluşuyla bağlantılı değildir ve onlar tarafından onaylanmamıştır. Oyuncu adları yalnızca tanımlama amacıyla metin olarak yer alır; puanlar oyunun kendi değerlendirmesidir. Ücretsizdir, reklam ve satın alma içermez. Gizlilik politikası: `web/privacy.html`. Kod MIT lisanslıdır (`LICENSE`). Fontlar (Alfa Slab One, Work Sans) SIL Open Font License 1.1 ile, bayraklar flag-icons (MIT) lisansıyla dağıtılır (`web/fonts/`, `web/flags/LICENSE.txt`).
+Football Draft XI resmî değildir; hiçbir futbolcu, kulüp, lig ya da futbol kuruluşuyla bağlantılı değildir ve onlar tarafından onaylanmamıştır. Oyuncu adları yalnızca tanımlama amacıyla metin olarak yer alır; puanlar oyunun kendi değerlendirmesidir. Ücretsizdir, reklam ve satın alma içermez. Gizlilik politikası: `web/privacy.html`. Kod MIT lisanslıdır (`LICENSE`). Fontlar (Alfa Slab One, Work Sans) SIL Open Font License 1.1 ile, bayraklar flag-icons (MIT) lisansıyla dağıtılır (`web/fonts/`, `web/flags/LICENSE.txt`).

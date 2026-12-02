@@ -1,8 +1,8 @@
 {
-  "name": "draft-xi",
+  "name": "football-draft-xi",
   "version": "1.1.0",
   "private": true,
-  "description": "Draft XI — two-player football draft game (web + PWA + Capacitor Android)",
+  "description": "Football Draft XI — two-player football draft game (web + PWA + Capacitor Android)",
   "scripts": {
     "serve": "npx --yes http-server web -p 8080 -c-1",
     "configure": "node scripts/configure.mjs",

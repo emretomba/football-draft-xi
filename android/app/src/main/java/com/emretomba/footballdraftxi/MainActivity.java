@@ -1,4 +1,4 @@
-package com.emretomba.draftxi;
+package com.emretomba.footballdraftxi;
 
 import com.getcapacitor.BridgeActivity;
 

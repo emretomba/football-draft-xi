@@ -1,6 +1,6 @@
 {
-  "appId": "com.emretomba.draftxi",
-  "appName": "Draft XI",
+  "appId": "com.emretomba.footballdraftxi",
+  "appName": "Football Draft XI",
   "webDir": "web",
   "backgroundColor": "#f3ead7",
   "android": {"allowMixedContent": false},

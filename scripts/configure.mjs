@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Firebase bilgilerini, site adresini ve iletisim e-postasini projeye tek seferde yazar.
-//   node scripts/configure.mjs --config firebase-snippet.txt --site https://draft-xi.web.app/ --email sen@ornek.com
+//   node scripts/configure.mjs --config firebase-snippet.txt --site https://football-draft-xi.web.app/ --email sen@ornek.com
 // --config: Firebase konsolundan kopyaladigin firebaseConfig bloğunu (JS ya da JSON) iceren dosya.
 import {readFileSync,writeFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';

@@ -789,7 +789,7 @@ async function matchShow(r){
   const d=document.createElement('div');d.className='mshow';
   const team=t=>`<div class="ms-team t${t}">${armaSVG(G.arms&&G.arms[t],46,G.names[t])}<b>${esc(G.names[t])}</b><span>${T('{n} puan',{n:fmt(TT[t].total)})}</span></div>`;
   d.innerHTML=`<div class="ms-box">
-    <div class="ms-top"><span class="ms-live"><i></i>${T('CANLI')} · DRAFT XI</span><button class="ghost sm" id="msSkip">${T('Atla')}</button></div>
+    <div class="ms-top"><span class="ms-live"><i></i>${T('CANLI')} · FOOTBALL DRAFT XI</span><button class="ghost sm" id="msSkip">${T('Atla')}</button></div>
     <div class="ms-head">${team(L)}<div class="ms-board"><span class="ms-score"><span id="msL">0</span> – <span id="msR">0</span></span><span class="ms-clock" id="msClock">0'</span></div>${team(Rr)}</div>
     <div><div class="ms-line" id="msLine"><i id="msProg"></i></div><div class="ms-ticks"><span>0'</span><span>45'</span><span>90'</span></div></div>
     <div class="ms-kick" id="msKick"></div>
@@ -1468,7 +1468,7 @@ function shareApi(){const P=window.Capacitor&&window.Capacitor.Plugins;return P&
 function canShare(){return!!(shareApi()||navigator.share)}
 function shareLink(){
   const inp=document.getElementById('lnk');if(!inp)return;
-  const L=NET.lob,d={title:'Draft XI',text:`Draft XI'de benimle oyna! Oda kodu: ${L?L.code.toUpperCase():''}`,url:inp.value};
+  const L=NET.lob,d={title:'Football Draft XI',text:`Football Draft XI'de benimle oyna! Oda kodu: ${L?L.code.toUpperCase():''}`,url:inp.value};
   const S=shareApi();
   (S?S.share({...d,dialogTitle:T('Oda linkini paylaş')}):navigator.share(d)).catch(e=>{if(!(e&&(e.name==='AbortError'||/cancel/i.test(e.message||''))))copyLink()});
 }

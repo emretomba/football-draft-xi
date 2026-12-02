@@ -1,5 +1,5 @@
-// Draft XI service worker: oyun dosyalarini onbellege alir, internet yokken de bot/ayni ekran modlari acilir.
-const V='draftxi-v3';
+// Football Draft XI service worker: oyun dosyalarini onbellege alir, internet yokken de bot/ayni ekran modlari acilir.
+const V='footballdraftxi-v4';
 const SHELL=['./','index.html','firebase-config.js','net-firebase.js','manifest.webmanifest',
   'vendor/firebase-app.js','vendor/firebase-auth.js','vendor/firebase-database.js','icons/icon-192.png','icons/icon-512.png','privacy.html','fonts/fonts.css','css/style.css',
   'js/data.js','js/profile.js','js/i18n.js','js/audio.js','js/game.js','js/ui.js','js/tutorial.js','js/main.js'];

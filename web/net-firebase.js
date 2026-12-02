@@ -1,4 +1,4 @@
-// Draft XI — Firebase ag katmani.
+// Football Draft XI — Firebase ag katmani.
 // Oyun ayni arayuzu kullanir: DXNET.use('room' | 'user' | 'db'), DXNET.account.
 //  room : lobi + adli odalar (Realtime Database /rooms/<oda>/peers/<peer>), baglanti kopunca kayit silinir
 //  user : anonim ya da Google hesabi; isimler /users/<uid>/name
@@ -9,8 +9,8 @@ import {getDatabase,ref,set,get,remove,onValue,onDisconnect,serverTimestamp} fro
 
 const finish=v=>{window.DXNET=v;if(window.__dxnetResolve)window.__dxnetResolve(v)};
 const cfg=window.FIREBASE_CONFIG;
-if(!cfg||!cfg.apiKey||!cfg.databaseURL){console.warn('Draft XI: firebase-config.js doldurulmamis, online kapali');finish(null)}
-else start().catch(e=>{console.error('Draft XI online baslatilamadi',e);finish(null)});
+if(!cfg||!cfg.apiKey||!cfg.databaseURL){console.warn('Football Draft XI: firebase-config.js doldurulmamis, online kapali');finish(null)}
+else start().catch(e=>{console.error('Football Draft XI online baslatilamadi',e);finish(null)});
 
 function rand(n){const a='abcdefghijklmnopqrstuvwxyz0123456789';let s='';const b=crypto.getRandomValues(new Uint8Array(n));for(const x of b)s+=a[x%36];return s}
 const clean=s=>String(s||'').replace(/[\u0000-\u001f\u007f]/g,'').trim().slice(0,18);
