@@ -86,7 +86,7 @@ function overlay(html,cls,ms,onShow){
   return awaitable(ms).then(()=>{d.classList.add('out');return sleep(REDUCED?0:260)}).then(()=>d.remove());
 }
 function banner(kind){
-  const B={captain:[T('Kaptan seçimi'),T('Bu turun oyuncusu kaptan olur · aynı uyruk ve eradan her oyuncu +0.5 kimya'),'C'],
+  const B={captain:[T('Kaptan seçimi'),T('Bu turun oyuncusu kaptan olur · aynı uyruk, lig ve eradan her oyuncu +0.25 kimya'),'C'],
            hidden:[T('Gizli tur'),T('Aynı anda gizli seçim'),'?'],
            formation:[T('Formasyon'),T('4 seçenek · alınan masadan kalkar'),'4'],
            manager:[T('Teknik direktör'),T('Alınan aday masadan kalkar'),T('TD')]}[kind];
@@ -210,15 +210,16 @@ function best(sq,fm){
   sq.forEach((c,i)=>{const[a,b]=eff(c,slots[asg[i]]);s+=a;h+=b;slotOf[c.id]=asg[i]});
   const r={s,h,slotOf};if(MEMO.size>60000)MEMO.clear();MEMO.set(key,r);return r;
 }
-const CHEM=.5,MGR_CHEM=.25;
-// kimya: uyruk, lig, era (her ek oyuncu +0.5); kaptan: uyrugundan ve erasindan her ek oyuncu ayrica +0.5
-function chemParts(sq,capNat,capEra){
+const CHEM=.5,CAP_CHEM=.25,MGR_CHEM=.25,ASSIST_P=.7;
+// kimya: uyruk, lig, era (her ek oyuncu +0.5); kaptan: uyrugundan, liginden ve erasindan her ek oyuncu ayrica +0.25
+function chemParts(sq,capNat,capEra,capLg){
   const n=countBy(sq,'nat'),l=countBy(sq,'lg'),e=countBy(sq,'era');let nat=0,lg=0,era=0,cap=0;
   for(const k in n)if(n[k]>1)nat+=CHEM*(n[k]-1);
   for(const k in l)if(l[k]>1)lg+=CHEM*(l[k]-1);
   for(const k in e)if(e[k]>1)era+=CHEM*(e[k]-1);
-  if(capNat&&n[capNat]>1)cap+=CHEM*(n[capNat]-1);
-  if(capEra&&e[capEra]>1)cap+=CHEM*(e[capEra]-1);
+  if(capNat&&n[capNat]>1)cap+=CAP_CHEM*(n[capNat]-1);
+  if(capLg&&l[capLg]>1)cap+=CAP_CHEM*(l[capLg]-1);
+  if(capEra&&e[capEra]>1)cap+=CAP_CHEM*(e[capEra]-1);
   return{nat,lg,era,cap,total:nat+lg+era+cap};
 }
 function mgrOwner(m){if(!m.prid||!G.sq)return null;for(const t of['A','B'])if((G.sq[t]||[]).some(c=>c.rid===m.prid))return t;return null}
@@ -241,7 +242,7 @@ function totals(t){
     if(G.lineup[t]){const slots=DB.fms[fm];G.lineup[t].forEach((c,i)=>{if(c){const[a,b]=eff(c,slots[i]);stars+=a;hid+=b}})}
     else{const b=best(sq,fm);stars=b.s;hid=b.h}
   }
-  const ch=chemParts(sq,G.capNat[t],G.capEra&&G.capEra[t]);
+  const ch=chemParts(sq,G.capNat[t],G.capEra&&G.capEra[t],G.capLg&&G.capLg[t]);
   const mv=G.mgr[t]?mgrValue(G.mgr[t],sq):null;
   const mg=mv?mv.total:0;
   const fb=fm?fmBonus(fm):0;
@@ -253,8 +254,8 @@ function evalCard(t,c){
   let slot,gain;
   if(G.lineup[t]){const i=autoSlot(t,c);slot=DB.fms[fm][i];gain=eff(c,slot)[0]}
   else{const b0=best(sq,fm),b1=best([...sq,c],fm);slot=DB.fms[fm][b1.slotOf[c.id]];gain=b1.s-b0.s}
-  const capNat=G.capNat[t]||(sq.length===0?c.nat:null),capEra=(G.capEra&&G.capEra[t])||(sq.length===0?c.era:null);
-  const c0=chemParts(sq,G.capNat[t],G.capEra&&G.capEra[t]),c1=chemParts([...sq,c],capNat,capEra);
+  const capNat=G.capNat[t]||(sq.length===0?c.nat:null),capEra=(G.capEra&&G.capEra[t])||(sq.length===0?c.era:null),capLg=(G.capLg&&G.capLg[t])||(sq.length===0?c.lg:null);
+  const c0=chemParts(sq,G.capNat[t],G.capEra&&G.capEra[t],G.capLg&&G.capLg[t]),c1=chemParts([...sq,c],capNat,capEra,capLg);
   return{gain,slot,near:nearPos(c,slot),fits:Math.abs(gain-c.stars)<1e-9,nat:c1.nat-c0.nat,lg:c1.lg-c0.lg,era:c1.era-c0.era,cap:c1.cap-c0.cap,chem:c1.total-c0.total};
 }
 
@@ -353,7 +354,7 @@ function take(t,c,slot){
   }
   G.sq[t].push(c);G.used.add(c.id);G.lock.add(c.rid);G.taken.push({card:c,t});G.lastPut={id:c.id,at:performance.now()};
   if(!G.fast){sfx('place');if(G.human[t])haptic('light')}
-  if(G.round===1){G.capNat[t]=c.nat;(G.capEra=G.capEra||{})[t]=c.era;G.capId[t]=c.id}
+  if(G.round===1){G.capNat[t]=c.nat;(G.capEra=G.capEra||{})[t]=c.era;(G.capLg=G.capLg||{})[t]=c.lg;G.capId[t]=c.id}
   MEMO.size>60000&&MEMO.clear();
 }
 function feed(t,html){G.feed.unshift({t,html});G.feed=G.feed.slice(0,5)}
@@ -453,7 +454,7 @@ function newMatch(opts){
   stopTimer();MEMO.clear();seedRNG(opts.seed!=null?opts.seed:(Math.random()*4294967296)>>>0);
   const humanSide=opts.mode==='hot'?null:opts.mode==='online'?opts.side:(RNG()<.5?'A':'B');
   G={cfg:opts,human:{},ai:{},names:{},fm:{A:null,B:null},fmOffer:fmDraw(),fexcl:null,fhidden:{},mgrOffer:offerMgr(),mgr:{A:null,B:null},
-     sq:{A:[],B:[]},capNat:{},capEra:{},capId:{},dice:{A:DICE,B:DICE},used:new Set(),lock:new Set(),seen:new Set(),
+     sq:{A:[],B:[]},capNat:{},capEra:{},capLg:{},capId:{},dice:{A:DICE,B:DICE},used:new Set(),lock:new Set(),seen:new Set(),
      round:0,j:null,table:[],taken:[],lineup:{},ui:{kind:'wait'},feed:[],phase:'formation',excl:null,mexcl:null,
      veil:null,locked:{},req:false,aiDelay:750,turn:'A',sel:null,screen:'game',hidden:{},mhidden:{}};
   G.remote={};
@@ -753,7 +754,9 @@ async function finish(){
   else{let opts;for(const[lim,o]of TABLE){if(diff<=lim+1e-9){opts=o;break}}[gw,gl]=choice(opts);if(diff>1e-9&&gw===gl&&RNG()<.6)gw++}
   const gA=winner==='A'?gw:gl,gB=winner==='A'?gl:gw;
   const sides=shuffle([...Array(gA).fill('A'),...Array(gB).fill('B')]);
-  const events=minutes(gA+gB).map((m,i)=>{const s=sides[i],lu=s==='A'?LA:LB;const sc=weighted(lu,SCORER);const as=weighted(lu.filter(x=>x!==sc),ASSIST);return{min:m,side:s,scorer:sc[0],assist:as[0]}});
+  // gollerin %70'i asistli (RNG ortak: online iki tarafta ayni)
+  const goal=(lu,m,s,et)=>{const sc=weighted(lu,SCORER);const as=RNG()<ASSIST_P?weighted(lu.filter(x=>x!==sc),ASSIST)[0]:null;const e={min:m,side:s,scorer:sc[0],assist:as};if(et)e.et=true;return e};
+  const events=minutes(gA+gB).map((m,i)=>{const s=sides[i];return goal(s==='A'?LA:LB,m,s)});
   // 90 dakika berabere: once 120'ye kadar uzatma, hala esitse penaltilar (RNG ortak, online iki tarafta ayni)
   let et=false,pens=null,fA=gA,fB=gB;
   if(gA===gB){
@@ -761,7 +764,7 @@ async function finish(){
     if(RNG()<.5){
       const n=RNG()<.2?2:1,lu=winner==='A'?LA:LB;
       const ms=Array.from({length:n},()=>91+rnd(30)).sort((a,b)=>a-b);
-      for(const m of ms){const sc=weighted(lu,SCORER);const as=weighted(lu.filter(x=>x!==sc),ASSIST);events.push({min:m,et:true,side:winner,scorer:sc[0],assist:as[0]})}
+      for(const m of ms)events.push(goal(lu,m,winner,true));
       if(winner==='A')fA+=n;else fB+=n;
     }else pens={side:winner,...shootout(winner)};
   }
@@ -831,7 +834,7 @@ async function matchShow(r){
       line.insertAdjacentHTML('beforeend',`<span class="mk t${e.side}" data-m="${e.et?e.min:Math.min(90,e.min)}" style="left:${Math.min(100,(e.et?e.min:Math.min(90,e.min))/D*100)}%;background:var(--team)"></span>`);
       const st=document.createElement('span');st.className='ms-gol';st.textContent=T('GOL!');d.querySelector('.ms-head').appendChild(st);
       list.querySelectorAll('.e.new').forEach(x=>x.classList.remove('new'));
-      list.insertAdjacentHTML('afterbegin',`<div class="e new t${e.side}"><i class="sw"></i><b>${evMin(e)}</b><span>${flag(e.scorer.nat)} ${esc(e.scorer.name)} <span class="as">(${esc(e.assist.name)})</span></span></div>`);
+      list.insertAdjacentHTML('afterbegin',`<div class="e new t${e.side}"><i class="sw"></i><b>${evMin(e)}</b><span>${flag(e.scorer.nat)} ${esc(e.scorer.name)} ${e.assist?`<span class="as">(${esc(e.assist.name)})</span>`:''}</span></div>`);
       sfx('goal');haptic('goal');
       await wait(900);st.remove();};
   for(let m=1;m<=end&&!skip;m++){
@@ -903,7 +906,7 @@ const STAGE_DIFF=['normal','normal','zor'];
 function tourRecord(){
   const r=G.result,me=G.me;const S=TOUR.stats;
   const add=(o,k,f)=>{o[k]=(o[k]||0)+1;S.flag[k]=f};
-  r.events.forEach(e=>{add(S.g,e.scorer.name,e.scorer.nat);add(S.a,e.assist.name,e.assist.nat)});
+  r.events.forEach(e=>{add(S.g,e.scorer.name,e.scorer.nat);if(e.assist)add(S.a,e.assist.name,e.assist.nat)});
   for(const[t,lu,conc]of[['A',r.LA,r.gB],['B',r.LB,r.gA]]){
     add(S.m,G.mgr[t].name,G.mgr[t].nat);
     lu.forEach(([c,s])=>{if(conc===0&&BACKLINE.has(s))add(S.cs,c.name,c.nat);if(c.id===G.capId[t])add(S.cap,c.name,c.nat)});
@@ -1070,7 +1073,7 @@ function miniPitch(fm){
 function teamHTML(t,pos='L'){
   const TT=totals(t);const on=G.screen==='game'&&G.turn===t&&G.ui.kind!=='wait'&&G.ui.kind!=='arrange';
   const pips=Array.from({length:DICE},(_,i)=>`<span class="pip ${i<G.dice[t]?'full':''}"></span>`).join('');
-  const cap=G.capNat[t]?`<span title="${T('Kaptanın uyruğu ve erası')}">C ${flag(G.capNat[t])} ${G.capEra&&G.capEra[t]?ERA_SHORT[G.capEra[t]]:''}</span>`:'';
+  const cap=G.capNat[t]?`<span title="${T('Kaptanın uyruğu, ligi ve erası')}">C ${flag(G.capNat[t])} ${G.capLg&&G.capLg[t]?lgAbbr(G.capLg[t])+' ':''}${G.capEra&&G.capEra[t]?ERA_SHORT[G.capEra[t]]:''}</span>`:'';
   return`<div class="team ${pos} t${t} ${on?'on':''}">
     ${armaSVG(G.arms&&G.arms[t],30,G.names[t])}
     <span class="tot" title="${T('Puan = yıldız + kimya')}">${fmt(TT.total)}</span>
@@ -1240,10 +1243,10 @@ function renderGame(){
     <div class="aside sideR">${sideHTML(Rr)}</div></div></div>`+veilHTML();
 }
 function mvpOf(r){
-  const sc={};r.events.forEach(e=>{sc[e.scorer.id]=(sc[e.scorer.id]||0)+3;sc[e.assist.id]=(sc[e.assist.id]||0)+1});
+  const sc={};r.events.forEach(e=>{sc[e.scorer.id]=(sc[e.scorer.id]||0)+3;if(e.assist)sc[e.assist.id]=(sc[e.assist.id]||0)+1});
   const all=[...r.LA,...r.LB].map(([c])=>c);
   let best=null,bv=-1;for(const c of all){const v=(sc[c.id]||0)*10+c.stars;if(v>bv){bv=v;best=c}}
-  const g=r.events.filter(e=>e.scorer.id===best.id).length,a=r.events.filter(e=>e.assist.id===best.id).length;
+  const g=r.events.filter(e=>e.scorer.id===best.id).length,a=r.events.filter(e=>e.assist&&e.assist.id===best.id).length;
   return{c:best,g,a};
 }
 function renderResult(){
@@ -1258,7 +1261,7 @@ function renderResult(){
   const why=(r.decided==='upset'?`<b class="upset">${T('SÜRPRİZ!')}</b> ${T('Düşük puanlı takım kazandı')} · `:'')+T('Fark {n} puan',{n:fmt(Math.abs(r.TA.total-r.TB.total))})+wpBar(PW[L],L,Rr);
   const TT={A:r.TA,B:r.TB},cc=x=>x==='A'?'ca':'cb';
   const row=(lbl,k,cls='big')=>`<tr class="${cls}"><td>${lbl}</td><td class="${cc(L)}">${fmt(TT[L][k])}</td><td class="${cc(Rr)}">${fmt(TT[Rr][k])}</td></tr>`;
-  const ev=r.events.map(e=>`<div class="ev t${e.side}"><span class="mn">${evMin(e)}</span><div><div class="who"><i class="sw"></i>${flag(e.scorer.nat)} ${esc(e.scorer.name)}</div><div class="as">${T('asist')}: ${esc(e.assist.name)}</div></div></div>`).join('')||`<p class="small">${T('Gol yok.')}</p>`;
+  const ev=r.events.map(e=>`<div class="ev t${e.side}"><span class="mn">${evMin(e)}</span><div><div class="who"><i class="sw"></i>${flag(e.scorer.nat)} ${esc(e.scorer.name)}</div>${e.assist?`<div class="as">${T('asist')}: ${esc(e.assist.name)}</div>`:`<div class="as">${T('bireysel')}</div>`}</div></div>`).join('')||`<p class="small">${T('Gol yok.')}</p>`;
   const mv=mvpOf(r);
   let tourBlock='',actions='';
   if(TOUR){
