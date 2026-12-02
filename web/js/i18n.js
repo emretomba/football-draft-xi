@@ -338,7 +338,7 @@ const EN={
   "Oyun hiçbir futbolcu, kulüp, lig, federasyon ya da organizasyonla bağlantılı değildir ve onlar tarafından onaylanmamıştır. Oyuncu adları yalnızca tanımlama amacıyla metin olarak geçer; puanlar oyunun kendi değerlendirmesidir.":"The game is not affiliated with or endorsed by any player, club, league, federation or organisation. Player names appear as text for identification only; ratings are the game's own assessment.",
   "Online oyun için yalnızca takma adın, anonim kullanıcı kimliğin, Google ile bağladıysan e-posta adresin ve arkadaş listen saklanır.":"For online play we store only your nickname, an anonymous user ID, your email address if you linked Google, and your friend list.",
   "Gizlilik politikası":"Privacy policy",
-  "Ses efektleri: Kenney (CC0); düdük, gol ve müzik tarayıcıda üretilir. Bayraklar: flag-icons (MIT). Fontlar: Alfa Slab One, Work Sans (OFL).":"Sound effects: Kenney (CC0); whistle, goal and music are generated in the browser. Flags: flag-icons (MIT). Fonts: Alfa Slab One, Work Sans (OFL).",
+  "Ses efektleri: Kenney (CC0). Müzik: Final Round Pick. Düdük ve gol sesi tarayıcıda üretilir. Bayraklar: flag-icons (MIT). Fontlar: Alfa Slab One, Work Sans (OFL).":"Sound effects: Kenney (CC0). Music: Final Round Pick. Whistle and goal sounds are generated in the browser. Flags: flag-icons (MIT). Fonts: Alfa Slab One, Work Sans (OFL).",
   "Verilerimi sil":"Delete my data",
   "Takma adın, arkadaş listen ve hesabın kalıcı olarak silinir.":"Your nickname, friend list and account are permanently deleted.",
   "Sürüm":"Version",

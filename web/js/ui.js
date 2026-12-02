@@ -25,7 +25,7 @@ function modalHTML(){
       <p>${T('Football Draft XI, iki kişinin aynı masadan sırayla futbolcu seçip en güçlü on biri kurmaya çalıştığı ücretsiz bir taraftar oyunudur. Reklam, satın alma ya da veri satışı yoktur.')}</p>
       <p><b>${T('Resmî değildir.')}</b> ${T('Oyun hiçbir futbolcu, kulüp, lig, federasyon ya da organizasyonla bağlantılı değildir ve onlar tarafından onaylanmamıştır. Oyuncu adları yalnızca tanımlama amacıyla metin olarak geçer; puanlar oyunun kendi değerlendirmesidir.')}</p>
       <p>${T('Online oyun için yalnızca takma adın, anonim kullanıcı kimliğin, Google ile bağladıysan e-posta adresin ve arkadaş listen saklanır.')} <a href="privacy.html" target="_blank" rel="noopener">${T('Gizlilik politikası')}</a></p>
-      <p class="small">${T('Ses efektleri: Kenney (CC0); düdük, gol ve müzik tarayıcıda üretilir. Bayraklar: flag-icons (MIT). Fontlar: Alfa Slab One, Work Sans (OFL).')}</p>
+      <p class="small">${T('Ses efektleri: Kenney (CC0). Müzik: Final Round Pick. Düdük ve gol sesi tarayıcıda üretilir. Bayraklar: flag-icons (MIT). Fontlar: Alfa Slab One, Work Sans (OFL).')}</p>
       ${A?`<div class="danger"><div><b>${T('Verilerimi sil')}</b><span>${T('Takma adın, arkadaş listen ve hesabın kalıcı olarak silinir.')}</span></div><button class="ghost sm" data-act="delacct">${T('Sil')}</button></div>`:''}
       <p class="small">${T('Sürüm')} ${APP_VERSION}</p>
     </div></div>`;

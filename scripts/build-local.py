@@ -10,6 +10,7 @@ b64=lambda p:base64.b64encode(open(p,'rb').read()).decode()
 fc=re.sub(r"url\(\./([^)]+\.woff2)\)",lambda m:f"url(data:font/woff2;base64,{b64('fonts/'+m.group(1))})",open('fonts/fonts.css').read())
 css=open('css/style.css').read()
 sounds={f[:-4]:'data:audio/ogg;base64,'+b64('sounds/'+f) for f in sorted(os.listdir('sounds')) if f.endswith('.ogg')}
+sounds['music']='data:audio/mpeg;base64,'+b64('sounds/music.mp3')
 flags={f[:-4]:'data:image/svg+xml;base64,'+b64('flags/'+f) for f in sorted(os.listdir('flags')) if f.endswith('.svg')}
 js=[]
 for f in ['data','profile','i18n','audio','game','ui','tutorial','main']:

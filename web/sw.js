@@ -1,9 +1,9 @@
 // Football Draft XI service worker: oyun dosyalarini onbellege alir, internet yokken de bot/ayni ekran modlari acilir.
-const V='footballdraftxi-v8';
+const V='footballdraftxi-v9';
 const SHELL=['./','index.html','firebase-config.js','net-firebase.js','manifest.webmanifest',
   'vendor/firebase-app.js','vendor/firebase-auth.js','vendor/firebase-database.js','icons/icon-192.png','icons/icon-512.png','privacy.html','fonts/fonts.css','css/style.css',
   'js/data.js','js/profile.js','js/i18n.js','js/audio.js','js/game.js','js/ui.js','js/tutorial.js','js/main.js',
-  'sounds/tick.ogg','sounds/place.ogg','sounds/deal.ogg','sounds/legend.ogg','sounds/stamp.ogg','sounds/dice.ogg','sounds/warn.ogg','sounds/win.ogg','sounds/lose.ogg'];
+  'sounds/tick.ogg','sounds/place.ogg','sounds/deal.ogg','sounds/legend.ogg','sounds/stamp.ogg','sounds/dice.ogg','sounds/warn.ogg','sounds/win.ogg','sounds/lose.ogg','sounds/music.mp3'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{

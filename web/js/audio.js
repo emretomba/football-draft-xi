@@ -1,6 +1,6 @@
 /* ================== SES · MUZIK · TITRESIM ==================
    Efektlerin cogu sounds/ klasorundeki kisa dosyalar (Kenney, CC0); yuklenemezse ayni ses tarayicida uretilir.
-   Duduk, gol, kurtaris ve menu muzigi Web Audio API ile uretilir. Efektler "efekt", menu muzigi "muzik" dugmesine bagli. */
+   Muzik sounds/music.mp3. Duduk, gol ve kurtaris Web Audio API ile uretilir. Efektler "efekt", menu muzigi "muzik" dugmesine bagli. */
 const AUD={ctx:null,out:null,fx:null,mus:null,noise:null,buf:{},musicOn:false,musT:null,step:0,next:0,want:'menu'};
 const SOUND_FILES=['tick','place','deal','legend','stamp','dice','warn','win','lose'];
 const SOUND_VOL={tick:.7,place:.8,deal:.55,legend:.8,stamp:.85,dice:.75,warn:.6,win:.9,lose:.9};
@@ -69,7 +69,7 @@ function sfx(name){
     case'stamp':tone(120,.12,{vol:.45,slide:50});noise(.06,{f:900,vol:.2});break;
   }}catch(e){}
 }
-/* ---- menu muzigi: sakin retro dongu ---- */
+/* ---- yedek muzik: sakin retro dongu (music.mp3 yuklenemezse) ---- */
 const MUS={bpm:92,chords:[[48,55,64],[45,52,60],[41,48,57],[43,50,59]],mel:[76,74,72,74,76,79,76,74,72,71,72,74,72,69,67,69]};
 const mtof=m=>440*Math.pow(2,(m-69)/12);
 function musicTick(){
@@ -84,24 +84,36 @@ function musicTick(){
     AUD.step=(s+1)%64;AUD.next+=spb;
   }
 }
+/* oyun muzigi: sounds/music.mp3 (Final Round Pick) muzik acikken her ekranda dongude, efektleri bastirmayacak kadar kisik.
+   Dosya yuklenemezse yukaridaki sentez dongusu calar. */
+const MUSIC_VOL=.16;
+function musicEl(){
+  if(AUD.el!==undefined)return AUD.el;
+  try{
+    const a=new Audio((window.SOUND_DATA&&window.SOUND_DATA.music)||'sounds/music.mp3');
+    a.loop=true;a.preload='auto';a.addEventListener('error',()=>{AUD.el=null});
+    AUD.ctx.createMediaElementSource(a).connect(AUD.mus);AUD.el=a;
+  }catch(e){AUD.el=null}
+  return AUD.el;
+}
 function musicOn(on){
   if(!AUD.ctx)return;
   const t=now();AUD.mus.gain.cancelScheduledValues(t);
   if(on&&PROFILE.music){
-    if(!AUD.musicOn){AUD.musicOn=true;AUD.next=t+.1;clearInterval(AUD.musT);AUD.musT=setInterval(musicTick,90)}
-    AUD.mus.gain.setTargetAtTime(.5,t,.4);
+    const el=musicEl();
+    if(el){if(el.paused)el.play().catch(()=>{});AUD.mus.gain.setTargetAtTime(MUSIC_VOL,t,.5)}
+    else{if(!AUD.musicOn){AUD.musicOn=true;AUD.next=t+.1;clearInterval(AUD.musT);AUD.musT=setInterval(musicTick,90)}AUD.mus.gain.setTargetAtTime(.5,t,.4)}
   }else{
     AUD.mus.gain.setTargetAtTime(0,t,.25);
-    if(AUD.musicOn){setTimeout(()=>{if(AUD.mus.gain.value<.02){AUD.musicOn=false;clearInterval(AUD.musT)}},1500)}
+    setTimeout(()=>{if(AUD.mus.gain.value<.02){if(AUD.el)AUD.el.pause();if(AUD.musicOn){AUD.musicOn=false;clearInterval(AUD.musT)}}},1500);
   }
 }
-/* sahne: menu (muzik) / game (sessiz arka plan) */
 function setScene(sc){
   AUD.want=sc;if(!AUD.ctx||AUD.ctx.state!=='running')return;
-  musicOn(sc!=='game');
+  musicOn(true);
 }
 function toggleSfx(){PROFILE.sfx=!PROFILE.sfx;saveProfile();audioUnlock();if(PROFILE.sfx)sfx('select');render()}
-function toggleMusic(){PROFILE.music=!PROFILE.music;saveProfile();audioUnlock();musicOn(AUD.want!=='game');render()}
+function toggleMusic(){PROFILE.music=!PROFILE.music;saveProfile();audioUnlock();musicOn(true);render()}
 /* ---- titresim ---- */
 function haptic(kind='light'){
   try{
@@ -110,4 +122,4 @@ function haptic(kind='light'){
     if(navigator.vibrate)navigator.vibrate(kind==='goal'?[70,50,140]:kind==='heavy'?40:kind==='medium'?22:10);
   }catch(e){}
 }
-document.addEventListener('visibilitychange',()=>{if(!AUD.ctx)return;if(document.hidden)AUD.ctx.suspend().catch(()=>{});else if(AUD.unlocked!==false)AUD.ctx.resume().catch(()=>{})});
+document.addEventListener('visibilitychange',()=>{if(!AUD.ctx)return;if(document.hidden){AUD.ctx.suspend().catch(()=>{});if(AUD.el)AUD.el.pause()}else if(AUD.unlocked!==false){AUD.ctx.resume().then(()=>musicOn(true)).catch(()=>{})}});

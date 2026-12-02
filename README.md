@@ -44,7 +44,7 @@ On phones the game is landscape-only and the pitch becomes an 11-row line-up lis
 - **Mobile:**
   - PWA with a manifest, a service worker and an offline shell.
   - Capacitor 6 Android project, landscape-locked, using `@capacitor/share` and `@capacitor/haptics`.
-- **Audio:** short CC0 sound effects (Kenney) with Web Audio API fallbacks; whistle, goal sounds and menu music are synthesized. Haptics on phones.
+- **Audio:** short CC0 sound effects (Kenney) with Web Audio API fallbacks, a looping background track at low volume, and synthesized whistle and goal sounds. Haptics on phones.
 - **i18n:** Turkish and English through a small custom translation layer.
 - **Testing:**
   - `npm test` runs Playwright end-to-end tests. Two browser tabs play each other over a fake Firebase (quick match, rematch, room code, invites, friends, opponent leaving), and the tests assert both screens end with identical scores, squads, line-ups and match events. Offline modes are covered too.

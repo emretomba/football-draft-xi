@@ -1,4 +1,5 @@
 Ses efektleri / Sound effects: Kenney (www.kenney.nl) — Creative Commons Zero (CC0).
 tick.ogg (select_002), place.ogg (bong_001), deal.ogg (click3), legend.ogg (powerUp11), stamp.ogg (pepSound2),
 dice.ogg (dice-shake-2), warn.ogg (switch_005), win.ogg (jingles_SAX15), lose.ogg (jingles_SAX14).
-Diger sesler (duduk, gol, kurtaris, muzik) tarayicida Web Audio API ile uretilir.
+Muzik / Music: music.mp3 — "Final Round Pick" (proje sahibinin sagladigi parca / supplied by the project owner).
+Diger sesler (duduk, gol, kurtaris) tarayicida Web Audio API ile uretilir.
