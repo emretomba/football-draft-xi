@@ -7,7 +7,9 @@
 
 🇹🇷 [Türkçe README](README.tr.md)
 
-![Football Draft XI main menu](docs/screenshots/menu.png)
+| Main menu | Dark theme · English |
+|---|---|
+| ![Football Draft XI main menu](docs/screenshots/menu.png) | ![](docs/screenshots/menu-dark-en.png) |
 
 **Demo:** [emretomba.github.io/football-draft-xi](https://emretomba.github.io/football-draft-xi/) is the offline single-file build (vs bots or two players on one screen). Online modes run on the Firebase-hosted site.
 
@@ -20,11 +22,11 @@
 - **Match:** the win probability follows the score gap. The result plays out as a ~15-second live feed with scorers and assists. A draw after 90 minutes goes to extra time up to 120, then to a kick-by-kick shootout (up to five each).
 - **Modes:** quick match (online matchmaking), vs bot (Easy / Normal / Hard), tournament (online or escalating bots), play a friend (room link, code, invite, same screen).
 
-| Draft | Live score | Result |
+| Draft | Live score · extra time | Result |
 |---|---|---|
 | ![](docs/screenshots/draft.png) | ![](docs/screenshots/live.png) | ![](docs/screenshots/result.png) |
-| **Line-up** | **Profile & crest** | **Dark theme · English** |
-| ![](docs/screenshots/arrange.png) | ![](docs/screenshots/profile.png) | ![](docs/screenshots/menu-dark-en.png) |
+| **Rock · paper · scissors** | **Line-up** | **Profile & crest** |
+| ![](docs/screenshots/rps.png) | ![](docs/screenshots/arrange.png) | ![](docs/screenshots/profile.png) |
 
 On phones the game is landscape-only and the pitch becomes an 11-row line-up list:
 

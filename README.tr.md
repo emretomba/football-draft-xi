@@ -4,7 +4,9 @@
 
 **İki kişilik futbol draft oyunu.** Rakibinle aynı masadan sırayla futbolcu seçiyor, en güçlü on biri kurmaya çalışıyorsunuz. Online eşleşme, botlara karşı, turnuva ya da arkadaşınla; tarayıcıda, telefona kurulabilen uygulama olarak ve Android APK olarak çalışır.
 
-![Football Draft XI ana menü](docs/screenshots/menu.png)
+| Ana menü | Koyu tema · English |
+|---|---|
+| ![Football Draft XI ana menü](docs/screenshots/menu.png) | ![](docs/screenshots/menu-dark-en.png) |
 
 ## Özellikler
 - **297 kart, 27 dönem-lig XI'i, 28 teknik direktör, 12 formasyon.** Her kart o dönemdeki o ligdeki performansına göre ayrı puanlanır.
@@ -16,17 +18,17 @@
 - **Dayanıklı online:** rakip çıkarsa yerini yapay zekâ alır; bağlantı koparsa kayıt sunucudan kendiliğinden silinir.
 - **Retro çıkartma albümü tasarımı:** krem kâğıt, lacivert mürekkep, kırmızı ve hardal. Cihaz ayarına göre açık/koyu tema.
 - **Kart kademeleri:** 3.0 nane · 3.5 mercan (taramalı) · 4.0 hardal (noktalı) · 4.5 lacivert yaldız · 5.0 kırmızı çizgili efsane (parıltı efekti). Renk körlüğünde de ayrışsın diye desenli; yarım yıldızlar, bayraklı lig etiketleri.
-- **Animasyon ve ses:** kartlar masaya dağıtılır, ~15 saniyelik canlı skor akışı, gol/kurtarış efektleri, konfeti. Efekt sesleri Kenney'nin CC0 ses paketlerinden; düdük, gol sesi ve menü müziği tarayıcıda üretilir; telefonda titreşim. Hepsi üst çubuktan tek dokunuşla kapanır.
+- **Animasyon ve ses:** kartlar masaya dağıtılır, ~15 saniyelik canlı skor akışı, gol/kurtarış efektleri, konfeti. Efekt sesleri Kenney'nin CC0 ses paketlerinden, kısık sesle döngüde çalan bir oyun müziği; düdük ve gol sesi tarayıcıda üretilir; telefonda titreşim. Hepsi üst çubuktan tek dokunuşla kapanır.
 - **Profil:** takma ad, kendi armanı tasarla (şekil, desen, iki renk, kısaltma), galibiyet/beraberlik/mağlubiyet, son maçlar, favori oyuncu ve formasyon. Maçta takım armanın renkleriyle görünür; rakiple çakışırsa ikinci renk.
 - **Öğretici ilk maç:** bota karşı, her aşamada ipucu veren etkileşimli maç.
 - **Türkçe + İngilizce:** cihaz diline göre açılır, üst çubuktan değişir.
 - **Her yerde:** masaüstü ve yatay telefon düzeni (dikeyde "telefonunu yan çevir" ekranı ve uygulamayı yükleme önerisi), PWA, Capacitor ile Android/iOS.
 
-| Draft | Canlı skor | Sonuç |
+| Draft | Canlı skor · uzatma | Sonuç |
 |---|---|---|
 | ![](docs/screenshots/draft.png) | ![](docs/screenshots/live.png) | ![](docs/screenshots/result.png) |
-| **Diziliş** | **Profil ve arma** | **Koyu tema · English** |
-| ![](docs/screenshots/arrange.png) | ![](docs/screenshots/profile.png) | ![](docs/screenshots/menu-dark-en.png) |
+| **Taş · Kağıt · Makas** | **Diziliş** | **Profil ve arma** |
+| ![](docs/screenshots/rps.png) | ![](docs/screenshots/arrange.png) | ![](docs/screenshots/profile.png) |
 
 ![Telefon, yatay](docs/screenshots/phone.png)
 
