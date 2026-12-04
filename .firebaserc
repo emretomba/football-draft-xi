@@ -1,1 +1,5 @@
-{"projects": {"default": "FIREBASE-PROJE-ID"}}
+{
+  "projects": {
+    "default": "football-draft-xi"
+  }
+}
