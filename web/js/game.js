@@ -1382,7 +1382,7 @@ function lobbyTick(fromPeers){
   netRender();
 }
 function startQueue(kind){
-  if(NET.st!=='on'){toast(T('Online oyun bu görünümde kullanılamıyor'));return}
+  if(NET.st!=='on'){toast(window.FIREBASE_CONFIG?T('Online sunucuya bağlanılamadı'):T('Online oyun için football-draft-xi.web.app adresini aç'));return}
   leaveGame();
   NET.lob={kind,q:kind==='tour'?'t'+TOUR.stage:'quick',since:Date.now(),t0:Date.now()};NET.inv=null;
   stopTimer();G={screen:'lobby'};lobbyPresence();render();

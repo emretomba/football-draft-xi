@@ -59,6 +59,7 @@ function acctHTML(){
 }
 function netNoteHTML(){
   if(NET.st==='wait')return`<div class="netnote"><span class="spin s"></span> ${T('Online bağlantı kuruluyor…')}</div>`;
+  if(NET.st==='off'&&!window.FIREBASE_CONFIG)return`<div class="netnote">${T('Bu çevrimdışı sürümde online modlar yok. Online oynamak için:')} <a href="https://football-draft-xi.web.app/" target="_blank" rel="noopener">football-draft-xi.web.app</a></div>`;
   if(NET.st==='off')return`<div class="netnote">${T('Online sunucuya bağlanılamadı. İnternet bağlantını kontrol et; botlara karşı ve aynı ekranda yine oynayabilirsin.')}</div>`;
   const n=others().length;return`<div class="netnote on"><i class="dotg"></i>${T('Çevrimiçi: {n} oyuncu',{n:n+1})}${n?'':' · '+T('şu an yalnızsın, arkadaşını davet et')}</div>${acctHTML()}`;
 }

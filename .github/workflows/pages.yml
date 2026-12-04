@@ -1,4 +1,4 @@
-name: Demo (GitHub Pages)
+name: Offline version (GitHub Pages)
 # Tek dosyalik internetsiz surumu (bota karsi / ayni ekran) GitHub Pages'e yayinlar.
 # Bir kez: Settings > Pages > Source: "GitHub Actions".
 on:

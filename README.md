@@ -1,7 +1,8 @@
 # Football Draft XI
 
 [![Tests](https://github.com/emretomba/football-draft-xi/actions/workflows/ci.yml/badge.svg)](https://github.com/emretomba/football-draft-xi/actions/workflows/ci.yml)
-[![Play the demo](https://img.shields.io/badge/play-demo-c8322b)](https://emretomba.github.io/football-draft-xi/)
+[![Play online](https://img.shields.io/badge/play-online-c8322b)](https://football-draft-xi.web.app/)
+[![Offline version](https://img.shields.io/badge/offline-version-1d2a4d)](https://emretomba.github.io/football-draft-xi/)
 
 **A two-player football draft game.** You and your opponent take turns picking players from the same table and try to build the strongest XI. Play online (matchmaking, room links, invites, friends list), against bots, in a tournament, or on one screen. Runs in the browser, as an installable PWA and as an Android app.
 
@@ -11,7 +12,9 @@
 |---|---|
 | ![Football Draft XI main menu](docs/screenshots/menu.png) | ![](docs/screenshots/menu-dark-en.png) |
 
-**Demo:** [emretomba.github.io/football-draft-xi](https://emretomba.github.io/football-draft-xi/) is the offline single-file build (vs bots or two players on one screen). Online modes run on the Firebase-hosted site.
+**Play:** [football-draft-xi.web.app](https://football-draft-xi.web.app/) is the full game with every mode, online included.
+
+**Offline version:** [emretomba.github.io/football-draft-xi](https://emretomba.github.io/football-draft-xi/) is the same game as a single file without the online modes (vs bots, tournament vs bots, two players on one screen).
 
 ## Gameplay
 - **297 cards across 27 era-league XIs** (80s to 20s, seven leagues), 28 managers and 12 formations.
@@ -55,7 +58,7 @@ On phones the game is landscape-only and the pitch becomes an 11-row line-up lis
   - tests on every push
   - Firebase deploy on `main`
   - Android APK build (attached to Releases on `v*` tags)
-  - the playable demo published to GitHub Pages
+  - the offline single-file version published to GitHub Pages
 
 ## Run locally
 ```bash
@@ -89,7 +92,7 @@ android/                Capacitor Android project
 scripts/                Firebase configuration, single-file build
 tests/                  end-to-end tests + fake Firebase
 database.rules.json     database security rules
-.github/workflows/      tests, deploy, APK, demo
+.github/workflows/      tests, deploy, APK, offline version
 ```
 
 ## Legal

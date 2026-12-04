@@ -311,6 +311,8 @@ const EN={
   "Arkadaş listesi için giriş gerekli":"Sign in to use the friend list",
   "Arkadaş listene eklendi":"Added to your friends",
   "Online oyun bu görünümde kullanılamıyor":"Online play isn't available in this view",
+  "Bu çevrimdışı sürümde online modlar yok. Online oynamak için:":"This offline version has no online modes. To play online:",
+  "Online oyun için football-draft-xi.web.app adresini aç":"Open football-draft-xi.web.app to play online",
   "Bağlantı koptu — maça yapay zekâyla devam":"Connection lost — continuing against the AI",
   "Rakip ayrıldı — yerini yapay zekâ aldı":"Opponent left — the AI took over",
   "Rakip odadan ayrıldı":"Opponent left the room",

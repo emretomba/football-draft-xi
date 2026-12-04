@@ -1,8 +1,12 @@
 # Football Draft XI
 
-🇬🇧 [English README](README.md) · [Demo](https://emretomba.github.io/football-draft-xi/)
+🇬🇧 [English README](README.md)
 
 **İki kişilik futbol draft oyunu.** Rakibinle aynı masadan sırayla futbolcu seçiyor, en güçlü on biri kurmaya çalışıyorsunuz. Online eşleşme, botlara karşı, turnuva ya da arkadaşınla; tarayıcıda, telefona kurulabilen uygulama olarak ve Android APK olarak çalışır.
+
+**Oyna:** [football-draft-xi.web.app](https://football-draft-xi.web.app/) — online modlar dahil oyunun tamamı.
+
+**Çevrimdışı sürüm:** [emretomba.github.io/football-draft-xi](https://emretomba.github.io/football-draft-xi/) — aynı oyunun tek dosyalık, online modları olmayan hali (bota karşı, botlarla turnuva, aynı ekranda iki kişi).
 
 | Ana menü | Koyu tema · English |
 |---|---|
