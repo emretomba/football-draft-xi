@@ -1,3 +1,4 @@
+// Football Draft XI — © 2026 Emre Tomba. All rights reserved. Unauthorized copying or redistribution is prohibited (see LICENSE).
 /* ================== PROFIL · ARMA · ISTATISTIK ==================
    Profil cihazda saklanir (localStorage). Online oynarken arma rakibe oda bilgisiyle gider. */
 const ARM_COLORS=[

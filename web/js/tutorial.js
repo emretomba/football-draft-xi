@@ -1,3 +1,4 @@
+// Football Draft XI — © 2026 Emre Tomba. All rights reserved. Unauthorized copying or redistribution is prohibited (see LICENSE).
 /* ================== OGRETICI ILK MAC ==================
    Bota (Kolay) karsi normal bir mac; her yeni asamada bir kez ipucu cikar. Sureler 3 kat uzun. */
 let TUT=null;

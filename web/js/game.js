@@ -1,3 +1,4 @@
+// Football Draft XI — © 2026 Emre Tomba. All rights reserved. Unauthorized copying or redistribution is prohibited (see LICENSE).
 /* ================== SABITLER ================== */
 // A = penaltiyi kazanan. Formasyonu ve kaptan turunu once A, teknik direktoru once B secer.
 const SEQ = {1:'A',2:'B',3:'A',4:'B',5:'A',6:'B',7:'A',8:'B',9:'A',10:'B',11:'A'};

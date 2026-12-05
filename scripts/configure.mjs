@@ -30,6 +30,14 @@ if(args.site){
   if(!args.config){let c=readFileSync(p('web/firebase-config.js'),'utf8');c=c.replace(/window\.SITE_URL\s*=\s*"[^"]*"/,`window.SITE_URL = ${JSON.stringify(site)}`);writeFileSync(p('web/firebase-config.js'),c);changed.push('web/firebase-config.js')}
   changed.push('web/index.html');
 }
+if(args.appcheck){
+  // reCAPTCHA v3 site anahtari (Firebase App Check icin)
+  if(!/^[\w-]{20,60}$/.test(args.appcheck))die('geçersiz App Check site anahtarı');
+  let c=readFileSync(p('web/firebase-config.js'),'utf8');
+  const m=c.match(/window\.FIREBASE_CONFIG\s*=\s*(\{[\s\S]*?\});/);if(!m)die('firebase-config.js okunamadı');
+  const o=JSON.parse(m[1]);o.appCheckSiteKey=args.appcheck;
+  c=c.replace(m[0],`window.FIREBASE_CONFIG = ${JSON.stringify(o,null,2)};`);writeFileSync(p('web/firebase-config.js'),c);changed.push('web/firebase-config.js (App Check)');
+}
 if(args.email){
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(args.email))die('geçersiz e-posta');
   let h=readFileSync(p('web/privacy.html'),'utf8');

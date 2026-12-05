@@ -1,3 +1,4 @@
+// Football Draft XI — © 2026 Emre Tomba. All rights reserved. Unauthorized copying or redistribution is prohibited (see LICENSE).
 /* ================== SES · MUZIK · TITRESIM ==================
    Efektlerin cogu sounds/ klasorundeki kisa dosyalar (Kenney, CC0); yuklenemezse ayni ses tarayicida uretilir.
    Muzik sounds/music.mp3. Duduk, gol ve kurtaris Web Audio API ile uretilir. Efektler "efekt", menu muzigi "muzik" dugmesine bagli. */

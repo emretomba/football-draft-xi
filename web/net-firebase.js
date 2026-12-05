@@ -1,3 +1,4 @@
+// Football Draft XI — © 2026 Emre Tomba. All rights reserved. Unauthorized copying or redistribution is prohibited (see LICENSE).
 // Football Draft XI — Firebase ag katmani.
 // Oyun ayni arayuzu kullanir: DXNET.use('room' | 'user' | 'db'), DXNET.account.
 //  room : lobi + adli odalar (Realtime Database /rooms/<oda>/peers/<peer>), baglanti kopunca kayit silinir
@@ -16,7 +17,16 @@ function rand(n){const a='abcdefghijklmnopqrstuvwxyz0123456789';let s='';const b
 const clean=s=>String(s||'').replace(/[\u0000-\u001f\u007f]/g,'').trim().slice(0,18);
 
 async function start(){
-  const app=initializeApp(cfg),auth=getAuth(app),db=getDatabase(app);
+  const app=initializeApp(cfg);
+  // App Check: yalnizca bizim sitemizden gelen istekler Firebase'e ulassin (kopya sitelere karsi).
+  // Anahtar firebase-config.js'teki appCheckSiteKey; yoksa atlanir.
+  if(cfg.appCheckSiteKey){
+    try{
+      const ac=await import('./vendor/firebase-app-check.js');
+      ac.initializeAppCheck(app,{provider:new ac.ReCaptchaV3Provider(cfg.appCheckSiteKey),isTokenAutoRefreshEnabled:true});
+    }catch(e){console.warn('App Check baslatilamadi',e)}
+  }
+  const auth=getAuth(app),db=getDatabase(app);
   await new Promise(r=>{const u=onAuthStateChanged(auth,()=>{u();r()})});
   if(!auth.currentUser)await signInAnonymously(auth);
   const U=auth.currentUser,uid=U.uid;

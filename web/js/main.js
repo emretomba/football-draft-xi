@@ -1,3 +1,4 @@
+// Football Draft XI — © 2026 Emre Tomba. All rights reserved. Unauthorized copying or redistribution is prohibited (see LICENSE).
 /* ================== BASLANGIC ================== */
 MENU.n1=PROFILE.name||'';
 G={screen:'menu'};

@@ -98,4 +98,4 @@ database.rules.json     database security rules
 ## Legal
 Football Draft XI is an unofficial fan game. It is not affiliated with or endorsed by any player, club, league or football organisation. Player names appear as text for identification only, with no photos, club crests or league logos. Ratings are the game's own assessment. Free, with no ads or purchases.
 
-The code is released under the [MIT License](LICENSE). Fonts (Alfa Slab One, Work Sans) are under the SIL Open Font License 1.1 and flags come from flag-icons (MIT), as listed in `web/fonts/` and `web/flags/LICENSE.txt`.
+**All rights reserved.** The source is public so it can be read, but it may not be copied, modified, redistributed, hosted or used commercially without written permission; see [LICENSE](LICENSE). (Versions before 5 December 2026 were MIT-licensed.) Third-party parts keep their own licences: fonts (Alfa Slab One, Work Sans) under the SIL Open Font License 1.1, flags from flag-icons (MIT), the Firebase SDK (Apache 2.0) and Kenney sound effects (CC0).

@@ -1,3 +1,4 @@
+// Football Draft XI — © 2026 Emre Tomba. All rights reserved. Unauthorized copying or redistribution is prohibited (see LICENSE).
 /* ================== DIL (TR / EN) ==================
    Kaynak metin Turkce; Ingilizce karsiliklar EN sozlugunde. Anahtar bicimindeki
    kimlikler (arm_shield gibi) iki dilde de sozlukten gelir. Dil degisince sayfa yenilenir. */
@@ -311,6 +312,7 @@ const EN={
   "Arkadaş listesi için giriş gerekli":"Sign in to use the friend list",
   "Arkadaş listene eklendi":"Added to your friends",
   "Online oyun bu görünümde kullanılamıyor":"Online play isn't available in this view",
+  "Tüm hakları saklıdır. Kod, tasarım ve kart verileri izinsiz kopyalanamaz ve yayınlanamaz.":"All rights reserved. The code, design and card data may not be copied or published without permission.",
   "Bu çevrimdışı sürümde online modlar yok. Online oynamak için:":"This offline version has no online modes. To play online:",
   "Online oyun için football-draft-xi.web.app adresini aç":"Open football-draft-xi.web.app to play online",
   "Bağlantı koptu — maça yapay zekâyla devam":"Connection lost — continuing against the AI",

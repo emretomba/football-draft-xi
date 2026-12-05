@@ -1,3 +1,4 @@
+// Football Draft XI — © 2026 Emre Tomba. All rights reserved. Unauthorized copying or redistribution is prohibited (see LICENSE).
 /* ================== MENU · LOBI · PENCERELER ================== */
 const APP_VERSION='1.1.0';
 let MODAL=null;
@@ -27,7 +28,7 @@ function modalHTML(){
       <p>${T('Online oyun için yalnızca takma adın, anonim kullanıcı kimliğin, Google ile bağladıysan e-posta adresin ve arkadaş listen saklanır.')} <a href="privacy.html" target="_blank" rel="noopener">${T('Gizlilik politikası')}</a></p>
       <p class="small">${T('Ses efektleri: Kenney (CC0). Müzik: Final Round Pick. Düdük ve gol sesi tarayıcıda üretilir. Bayraklar: flag-icons (MIT). Fontlar: Alfa Slab One, Work Sans (OFL).')}</p>
       ${A?`<div class="danger"><div><b>${T('Verilerimi sil')}</b><span>${T('Takma adın, arkadaş listen ve hesabın kalıcı olarak silinir.')}</span></div><button class="ghost sm" data-act="delacct">${T('Sil')}</button></div>`:''}
-      <p class="small">${T('Sürüm')} ${APP_VERSION}</p>
+      <p class="small">© 2026 Emre Tomba. ${T('Tüm hakları saklıdır. Kod, tasarım ve kart verileri izinsiz kopyalanamaz ve yayınlanamaz.')} · ${T('Sürüm')} ${APP_VERSION}</p>
     </div></div>`;
   }
   if(MODAL==='rules'){
