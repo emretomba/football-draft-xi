@@ -18,12 +18,12 @@ const clean=s=>String(s||'').replace(/[\u0000-\u001f\u007f]/g,'').trim().slice(0
 
 async function start(){
   const app=initializeApp(cfg);
-  // App Check: yalnizca bizim sitemizden gelen istekler Firebase'e ulassin (kopya sitelere karsi).
+  // App Check (Fraud Defense / reCAPTCHA Enterprise): yalnizca bizim sitemizden gelen istekler Firebase'e ulassin (kopya sitelere karsi).
   // Anahtar firebase-config.js'teki appCheckSiteKey; yoksa atlanir.
   if(cfg.appCheckSiteKey){
     try{
       const ac=await import('./vendor/firebase-app-check.js');
-      ac.initializeAppCheck(app,{provider:new ac.ReCaptchaV3Provider(cfg.appCheckSiteKey),isTokenAutoRefreshEnabled:true});
+      ac.initializeAppCheck(app,{provider:new ac.ReCaptchaEnterpriseProvider(cfg.appCheckSiteKey),isTokenAutoRefreshEnabled:true});
     }catch(e){console.warn('App Check baslatilamadi',e)}
   }
   const auth=getAuth(app),db=getDatabase(app);

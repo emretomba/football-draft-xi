@@ -31,7 +31,7 @@ if(args.site){
   changed.push('web/index.html');
 }
 if(args.appcheck){
-  // reCAPTCHA v3 site anahtari (Firebase App Check icin)
+  // Fraud Defense (reCAPTCHA Enterprise) site anahtari, Firebase App Check icin
   if(!/^[\w-]{20,60}$/.test(args.appcheck))die('geçersiz App Check site anahtarı');
   let c=readFileSync(p('web/firebase-config.js'),'utf8');
   const m=c.match(/window\.FIREBASE_CONFIG\s*=\s*(\{[\s\S]*?\});/);if(!m)die('firebase-config.js okunamadı');
