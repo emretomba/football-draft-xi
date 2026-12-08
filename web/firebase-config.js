@@ -6,6 +6,7 @@ window.FIREBASE_CONFIG = {
   "projectId": "football-draft-xi",
   "storageBucket": "football-draft-xi.firebasestorage.app",
   "messagingSenderId": "339823746390",
-  "appId": "1:339823746390:web:d45742430fded330ebcaf7"
+  "appId": "1:339823746390:web:d45742430fded330ebcaf7",
+  "appCheckSiteKey": "6LfwSUIuAAAAAN2tkEO9rgW858OT90ETsjO_AHMn"
 };
 window.SITE_URL = "https://football-draft-xi.web.app/";
