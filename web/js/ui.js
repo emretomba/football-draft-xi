@@ -145,7 +145,7 @@ function renderMenu(){
     <div class="panel">
       ${tut}
       <div class="modes">${modes.map(([k,a,b])=>`<button class="opt" data-act="mode" data-v="${k}" aria-pressed="${M.mode===k}"><b>${a}</b><span>${b}</span></button>`).join('')}</div>
-      ${body}
+      <div class="mbody">${body}</div>
       <div class="foot"><button class="linkbtn" data-act="rules">${T('Nasıl oynanır')}</button><button class="linkbtn" data-act="about">${T('Hakkında')}</button><a href="privacy.html" target="_blank" rel="noopener">${T('Gizlilik')}</a><span>v${APP_VERSION}</span></div>
     </div></div>`;
 }

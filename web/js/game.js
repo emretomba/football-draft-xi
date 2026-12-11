@@ -1172,7 +1172,7 @@ function midHTML(){
       <div class="dicebar"><button class="go t${t}" data-act="plock" ${G.penSel==null?'disabled':''}>${dive?T('Atlayışı kilitle'):T('Şutu kilitle')}</button></div>`;
   }
   if(G.phase==='formation'){
-    return`${promptHTML()}<div class="choices">${G.fmOffer.map((f,k)=>{
+    return`${promptHTML()}<div class="choices fms">${G.fmOffer.map((f,k)=>{
       const ex=G.fexcl===f;
       return`<button class="choice ${G.dealFresh?'deal':''}" style="--i:${k}" data-act="fm" data-fm="${f}" ${humanTurn&&u.kind==='formation'&&!ex?'':'disabled'}>
         <h3>${fmN(f)}</h3>${miniPitch(f)}${fmBonus(f)?`<span class="fbb">${T('+{n} puan bonus',{n:fmt(fmBonus(f))})}</span>`:''}${ex?`<span class="val z">${esc(T('{n} aldı',{n:shortName(G.names.A)}))}</span>`:''}</button>`}).join('')}</div>
@@ -1180,7 +1180,7 @@ function midHTML(){
   }
   if(G.phase==='manager'){
     const sq=G.sq[t]||[];
-    return`${promptHTML()}<div class="choices">${G.mgrOffer.map((m,k)=>{
+    return`${promptHTML()}<div class="choices mgrs">${G.mgrOffer.map((m,k)=>{
       const v=G.human[t]?mgrValue(m,sq):null;const blocked=G.human[t]&&!v;const own=mgrOwner(m);const ex=G.mexcl===m;
       const can=humanTurn&&u.kind==='manager'&&!blocked&&!ex;
       return`<button class="choice ${G.dealFresh?'deal':''}" style="--i:${k}" data-act="mgr" data-id="${m.id}" ${can?'':'disabled'}>

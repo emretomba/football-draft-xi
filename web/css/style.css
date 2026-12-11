@@ -90,6 +90,7 @@ a{color:var(--red)}
 .fan{position:relative;height:250px;margin-top:22px}
 .fan .rc{position:absolute;top:0}
 .modes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mbody{display:flex;flex-direction:column;gap:16px;min-width:0}
 .opt{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;padding:11px 13px;border-radius:var(--r);border:2px solid var(--ink);background:var(--paper2);cursor:pointer;color:var(--ink)}
 .opt b{font-family:var(--f-ui);font-size:16px;font-weight:700}
 .opt span{font-size:12.5px;color:var(--muted)}
@@ -657,6 +658,7 @@ table.brk tr.tot td{font-family:var(--f-disp);font-size:28px;color:var(--ink);bo
   .cta{min-height:46px;font-size:19px}
   /* oyun */
   .game{height:calc(100dvh - 16px);display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:6px}
+  .game>.arena{grid-row:3}
   .arena{align-items:stretch}.aside{min-height:0;height:100%}
   .phead{padding:3px 10px!important}.phead span:first-child{font-size:16px!important}.phead .label{font-size:9.5px}
   .board{padding:0;gap:6px}
@@ -753,3 +755,65 @@ table.brk tr.tot td{font-family:var(--f-disp);font-size:28px;color:var(--ink);bo
 .ms-ticks.et span:nth-child(3){left:75%}
 .ms-ticks.et span:nth-child(4){left:auto;right:0;transform:none}
 .rps-rev .pres{font-size:40px}@media (orientation:landscape) and (max-height:540px){.rps-rev .pres{font-size:30px}}
+
+/* ---------- KISA YATAY EKRAN (tarayici cubuklari dahil, yukseklik <= 440px) ----------
+   Sayfa ve kutular kaydirilmadan tek ekrana sigar; yalnizca mac sonucu ekrani kayar. */
+@media (orientation:landscape) and (max-height:440px){
+  .wrap{padding-top:6px;padding-bottom:6px}
+  .topbar{margin-bottom:4px}
+  /* menu: solda kucuk baslik, sagda iki sutunlu secim kutusu */
+  .menu{grid-template-columns:minmax(0,.55fr) minmax(0,1.45fr);gap:14px}
+  .brand .kick{display:none}
+  .brand h1{font-size:42px;margin-top:2px;text-shadow:2px 2px 0 var(--mustard)}
+  .brand p{font-size:12px;margin-top:6px}
+  .fan{height:90px;margin-top:6px;transform:scale(.54);transform-origin:0 0}
+  .menu .panel{position:relative;z-index:1}
+  .menu .panel{display:grid;grid-template-columns:150px minmax(0,1fr);grid-template-rows:auto auto auto;align-content:start;gap:8px 12px;overflow:hidden;max-height:calc(100dvh - 58px);padding:10px}
+  .menu .panel>.tutcard{grid-column:1/-1;padding:6px 10px}
+  .menu .panel .modes{grid-column:1;grid-row:2;grid-template-columns:1fr;gap:5px;align-content:start}
+  .menu .panel .mbody{grid-column:2;grid-row:2;gap:8px;min-height:0;max-height:calc(100dvh - 110px);overflow:hidden}
+  .menu .panel .foot{grid-column:1/-1;grid-row:3;font-size:11px;gap:10px}
+  .opt{padding:5px 9px}.opt b{font-size:13.5px}.opt span{font-size:10.5px}
+  .mbody .cta{min-height:40px;font-size:17px}
+  .mbody .field{gap:3px}
+  .mbody .seg button{min-height:34px;padding:4px 6px;font-size:13px}
+  .mbody .field input[type=text],.mbody .joinrow input{min-height:36px;padding:5px 9px}
+  .mbody .joinrow .ghost{min-height:36px}
+  .mbody .netnote{padding:5px 9px;font-size:12px}
+  .mbody .small{font-size:11.5px;margin:0;line-height:1.35}
+  .mbody .row2{gap:8px}
+  .mbody .social{flex:1 1 auto;min-height:0;overflow:auto;gap:6px}
+  .mbody .social li{padding:3px 6px 3px 9px}
+  /* oyun: orta kutu kaymaz; kartlar ve secenekler kutuya gore kuculur */
+  .midc{overflow:hidden}
+  .tablecol{flex:1 1 0;min-height:0;container-type:size;grid-template-rows:repeat(2,minmax(0,1fr));align-items:center;align-content:stretch;gap:3px 6px}
+  .tile .rc{--w:min(calc(33.3cqw - 8px),calc((50cqh - 16px)*.7))}
+  .fitln{flex-wrap:nowrap;white-space:nowrap;overflow:hidden;max-width:100%;font-size:9px}
+  .choices{flex:1 1 0;min-height:0;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:minmax(0,1fr);gap:5px}
+  .choice{min-height:0;overflow:hidden;container-type:size;padding:5px;gap:3px}
+  .choice h3{font-size:11.5px;line-height:1.1}
+  .choice .mini{max-width:none;width:min(100cqw,calc((100cqh - 44px)*.85));flex:none}
+  .choice .fbb{font-size:9px;padding:1px 4px}
+  .mgrs{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
+  .mgrs .choice{container-type:normal;flex-direction:row;flex-wrap:wrap;align-content:center;align-items:center;gap:3px 6px;padding:4px 8px}
+  .mgrs .choice .mn{width:100%;font-size:12.5px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mgrs .choice .val{font-size:11px}
+  .prompt{min-height:26px;position:relative}
+  .midc>.timer{height:4px;margin-top:-3px}
+  .tile{gap:1px}
+  .fitln{line-height:1.05}.fitln span{padding:0 3px}
+  .choice .lgs{gap:3px}.choice .lgchip{font-size:9.5px;padding:1px 4px}
+  .choice .val{font-size:10.5px}.choice .val small{display:none}
+  .dicebar .die,.dicebar .go{min-height:32px}
+  /* mac sonucu: takimlar oyundaki gibi satir satir */
+  .squads{grid-template-columns:1fr 1fr;gap:10px}
+  .squads .sqd{height:auto;overflow:visible;padding:8px}
+  .squads .sqd header{display:flex}
+  .squads .sqd .pitch{display:none}
+  .squads .sqd .plist{display:flex;flex-direction:column;border:2px solid var(--ink);border-radius:var(--r);background:var(--paper2);overflow:hidden}
+  .squads .pl-row{flex:none;height:26px}
+}
+@media (orientation:landscape) and (max-height:320px){
+  .fan{display:none}
+  .brand p{font-size:11.5px}
+}
