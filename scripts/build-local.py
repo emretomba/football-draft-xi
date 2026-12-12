@@ -13,13 +13,13 @@ sounds={f[:-4]:'data:audio/ogg;base64,'+b64('sounds/'+f) for f in sorted(os.list
 sounds['music']='data:audio/mpeg;base64,'+b64('sounds/music.mp3')
 flags={f[:-4]:'data:image/svg+xml;base64,'+b64('flags/'+f) for f in sorted(os.listdir('flags')) if f.endswith('.svg')}
 js=[]
-for f in ['data','profile','i18n','audio','game','ui','tutorial','main']:
+for f in ['data','profile','i18n','audio','game','ui','tour','tutorial','main']:
     s=open(f'js/{f}.js').read()
     if f=='game':
         a='const flag=iso=>iso?`<img class="flag" src="flags/${String(iso).toLowerCase()}.svg" alt="" decoding="async">`:\'\';'
         assert a in s,'flag() bulunamadi'
         s=s.replace(a,'const flag=iso=>{const u=iso&&FLAG_DATA[String(iso).toLowerCase()];return u?`<img class="flag" src="${u}" alt="">`:\'\'};')
-        a="let MENU={mode:'quick',diff:'normal',tmode:'online',fmode:'online'"
+        a="let MENU={mode:'quick',diff:'normal',tmode:'pub',fmode:'online'"
         assert a in s,'MENU bulunamadi'
         s=s.replace(a,"let MENU={mode:'friend',diff:'normal',tmode:'bot',fmode:'hot'")
     js.append(f'/* ---- {f}.js ---- */\n'+s.replace('</script','<\\/script'))

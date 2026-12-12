@@ -17,7 +17,7 @@
 - **Draft:** taş-kağıt-makasla başlayan ABAB seçim sırası, formasyon ve teknik direktör seçimi, üç zar (dönem/lig değiştir, formasyon/direktör seçeneklerini yenile, masayı karıştır; karıştırma dışındakiler tekrar kullanılabilir), mevki uyumu ve kimya (uyruk, lig, era, kaptan, teknik direktör).
 - **Maç:** puan farkına göre kazanma olasılığı, ~15 saniyelik canlı skor, gol dakikaları ve asistlerle maç raporu; 90 dakika berabere biterse 120. dakikaya kadar uzatma, yine eşitse 5'er atışlık canlı penaltı serisi.
 - **Denge:** formasyon ve direktör teklifleri eşit olasılıklı; kanat orta sahalı dört formasyon +0.5 bonus alır (60.000 maçlık simülasyonla ayarlandı).
-- **Modlar:** hızlı maç (online eşleşme), bota karşı (Kolay / Normal / Zor), turnuva (online ya da tur tur sertleşen botlar), arkadaşla oyna (oda linki, kod, çevrimiçi listeden davet, aynı ekran).
+- **Modlar:** hızlı maç (online eşleşme), bota karşı (Kolay / Normal / Zor), turnuva (8 kişilik herkese açık dereceli turnuva, davetle özel turnuva — boş yerler botla dolar — ya da tur tur sertleşen botlar), arkadaşla oyna (oda linki, kod, çevrimiçi listeden davet, aynı ekran).
 - **Sosyal:** takma adla anında oyna, Google ile bağlayınca arkadaş listesi her cihazda gelir. Maç sonunda rövanş ve arkadaş ekleme.
 - **Dayanıklı online:** rakip çıkarsa yerini yapay zekâ alır; bağlantı koparsa kayıt sunucudan kendiliğinden silinir.
 - **Retro çıkartma albümü tasarımı:** krem kâğıt, lacivert mürekkep, kırmızı ve hardal. Cihaz ayarına göre açık/koyu tema.

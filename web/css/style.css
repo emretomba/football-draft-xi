@@ -547,8 +547,9 @@ table.brk tr.tot td{font-family:var(--f-disp);font-size:28px;color:var(--ink);bo
 .gone{align-self:center;color:var(--muted);font-family:var(--f-ui);font-weight:600}
 
 /* ---------- LOBI / SAYFALAR ---------- */
-.lobby{min-height:calc(100vh - 60px);display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:12px 0}
+.lobby{min-height:calc(100dvh - 130px);display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:12px 0}
 .lbox{width:min(580px,100%)}
+.lcol{display:flex;flex-direction:column;gap:inherit;min-width:0}
 .lbox h2{margin:0;font-family:var(--f-disp);font-weight:400;font-size:44px;line-height:1;text-transform:uppercase}
 .lbox h2.code{letter-spacing:.14em;color:var(--red)}
 .lbox>p{margin:0;color:var(--ink2)}
@@ -790,6 +791,20 @@ input:disabled{opacity:.7;cursor:not-allowed}
 .welcome p{margin:0}
 .wbtns{display:flex;flex-direction:column;gap:8px;width:100%}
 .welcome .ghost{color:var(--ink);border-color:var(--ink);background:transparent;opacity:1;min-height:44px;font-weight:700}
+/* online turnuva: agac, doluluk, uye listesi */
+.tbracket{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-items:stretch;margin:6px 0}
+.bcol{display:flex;flex-direction:column;gap:4px}
+.bcells{flex:1;display:flex;flex-direction:column;justify-content:space-around;gap:4px}
+.bcol .label{text-align:center;margin-bottom:2px}
+.bc{display:block;border:2px solid var(--ink);border-radius:8px;background:var(--paper);padding:3px 6px;font:600 12px/1.25 var(--f-ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.bc.me{background:var(--ink);color:var(--paper2)}
+.bc.bot{border-style:dashed;color:var(--dim)}
+.bc.out{opacity:.45;text-decoration:line-through}
+.tfill{font:400 34px/1 var(--f-disp);text-align:center}.tfill b{color:var(--red)}
+.tmem{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:14px}
+.tmem li{border-bottom:1px dashed var(--line,rgba(0,0,0,.15));padding:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tourwait{max-width:760px}
+@media (max-width:600px){.tbracket{gap:4px}.bc{font-size:10.5px;padding:2px 3px}}
 /* ---------- KISA YATAY EKRAN (tarayici cubuklari dahil, yukseklik <= 440px) ----------
    Sayfa ve kutular kaydirilmadan tek ekrana sigar; yalnizca mac sonucu ekrani kayar. */
 @media (orientation:landscape) and (max-height:440px){
@@ -840,6 +855,24 @@ input:disabled{opacity:.7;cursor:not-allowed}
   .choice .lgs{gap:3px}.choice .lgchip{font-size:9.5px;padding:1px 4px}
   .choice .val{font-size:10.5px}.choice .val small{display:none}
   .dicebar .die,.dicebar .go{min-height:32px}
+  /* turnuva bekleme ekrani tek ekrana sigar */
+  .lobby .lbox{padding:10px 14px;gap:6px}
+  .tourwait h2,.tourwait>.small{display:none}
+  .tbracket{gap:4px;margin:0}.bcells{gap:2px}.bcol{gap:2px}
+  .bc{font-size:10px;padding:1px 4px;border-width:1.5px;border-radius:6px}
+  .tourwait .wait{font-size:12px}
+  .tourwait .actions .ghost{min-height:32px;padding:4px 12px}
+  .lbox.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;width:min(860px,100%);align-items:start}
+  .lcol{gap:6px}
+  .lbox h2.code{font-size:30px;margin:0}
+  .lbox .linkrow input,.lbox .linkrow .ghost{min-height:34px}
+  .tfill{font-size:24px}.tmem{grid-template-columns:repeat(4,minmax(0,1fr));font-size:12px;gap:2px 8px}
+  .lbox.two .tmem{grid-template-columns:1fr 1fr}
+  .lbox .wait{font-size:12.5px}.lbox>.small,.lcol>.small{font-size:11.5px;margin:0}
+  .lbox .social{max-height:calc(100dvh - 150px);overflow:auto}
+  .lbox .actions{gap:6px;margin-top:2px}.lbox .actions .cta{min-height:38px;font-size:16px;padding:4px 14px}.lbox .actions .ghost{min-height:34px}
+  .lbox .social li{padding:2px 6px}
+  .tourwait .actions{margin-top:0}.lobby{padding:0;min-height:0}.lbox{max-height:none;overflow:visible}
   /* mac sonucu: takimlar oyundaki gibi satir satir */
   .squads{grid-template-columns:1fr 1fr;gap:10px}
   .squads .sqd{height:auto;overflow:visible;padding:8px}

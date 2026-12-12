@@ -95,17 +95,18 @@ function inviteHTML(){const I=NET.invite;if(!I||G.screen==='game')return'';
   return`<div class="veil"><div class="box"><span class="label">${T('Maç daveti')}</span><h2>${esc(I.nm)}</h2><p>${T('seni bir maça davet ediyor')}</p><div class="actions"><button class="cta" data-act="iacc">${T('Kabul et')}</button><button class="ghost" data-act="irej">${T('Reddet')}</button></div></div></div>`}
 function renderLobby(){
   const L=NET.lob;if(!L){G.screen='menu';return renderMenu()}
+  if(L.kind==='t8'||L.kind==='ptour')return renderTourLobby(L);
   const el=fmtT(Date.now()-L.t0);
   if(L.kind==='friend'){
     const link=ART_URL+'#oda-'+L.code;const inv=L.invited&&NET.peers.find(p=>p.peer===L.invited);
-    return`${topbarHTML()}<div class="lobby"><div class="lbox panel">
+    return`${topbarHTML()}<div class="lobby"><div class="lbox panel two"><div class="lcol">
       <span class="label">${T('Arkadaşla oyna · oda kodu')}</span><h2 class="code">${esc(L.code.toUpperCase())}</h2>
       <p>${T('Linki arkadaşına gönder ya da aşağıdan davet et. İkiniz de odaya girince maç kendiliğinden başlar.')}</p>
       <div class="linkrow"><input type="text" id="lnk" readonly value="${esc(link)}" aria-label="${T('Oda linki')}"><button class="ghost" data-act="copy">${T('Kopyala')}</button>${canShare()?`<button class="ghost" data-act="share">${T('Paylaş')}</button>`:''}</div>
       <p class="small">${T('Linki açan kişi siteye girince odaya kendiliğinden katılır; kod ile de katılabilir.')}</p>
       <div class="wait"><span class="spin"></span><span>${inv?T('{n} bekleniyor',{n:esc(peerName(inv))}):T('Arkadaşın bekleniyor')} · <b id="lbt">${el}</b></span></div>
-      ${socialHTML()}
-      <div class="actions"><button class="ghost" data-act="lcancel">${T('Odadan çık')}</button></div></div></div>`;
+      </div><div class="lcol">${socialHTML()}
+      <div class="actions"><button class="ghost" data-act="lcancel">${T('Odadan çık')}</button></div></div></div></div>`;
   }
   const n=NET.peers.filter(p=>!p.sameTab&&p.presence&&p.presence.st==='q'&&p.presence.q===L.q).length;
   const tour=L.kind==='tour'&&TOUR;
@@ -135,11 +136,18 @@ function renderMenu(){
   if(M.mode==='quick')body=`${netNoteHTML()}<button class="cta" data-act="start" ${net?'':'disabled'}>${T('Rakip ara')}</button>
     <p class="small">${T('Aynı anda maç arayan biriyle eşleşirsin. Beklemek istemezsen aramadan bota geçebilirsin.')}</p>`;
   else if(M.mode==='bot')body=`<div class="field"><span class="label">${T('Zorluk')}</span>${seg('diff',M.diff,Object.entries(AIP).map(([k,v])=>[k,v.label]))}</div><button class="cta" data-act="start">${T('Maça başla')}</button>`;
-  else if(M.mode==='tour')body=`<div class="field"><span class="label">${T('Rakipler')}</span>${seg('tmode',M.tmode,[['online',T('Online oyuncular')],['bot',T('Botlar')]])}</div>
-    <p class="small">${M.tmode==='online'?T('Her turda aynı aşamadaki bir oyuncuyla eşleşirsin. 60 saniyede rakip çıkmazsa o turu botla oynarsın.'):T('Botlar tur tur sertleşir: Çeyrek final Kolay → Yarı final Normal → Final Zor.')}</p>
-    ${M.tmode==='online'?netNoteHTML():''}<button class="cta" data-act="start" ${M.tmode==='online'&&!net?'disabled':''}>${T('Turnuvaya başla')}</button>`;
+  else if(M.mode==='tour'){
+    const tm=['pub','priv','bot'].includes(M.tmode)?M.tmode:'pub';
+    const sg=`<div class="field"><span class="label">${T('Turnuva türü')}</span>${seg('tmode',tm,[['pub',T('Herkese açık')],['priv',T('Özel · davetle')],['bot',T('Botlarla')]])}</div>`;
+    if(tm==='pub')body=`${sg}<p class="small">${T('8 kişi dolunca başlar. Dereceli: şampiyon olursan hızlı maç galibiyetinin 4 katı puan kazanırsın, kazanamazsan mağlubiyetin 1,5 katını kaybedersin.')}</p>
+      ${netNoteHTML()}<button class="cta" data-act="start" ${net?'':'disabled'}>${T('Turnuva sırasına gir')}</button>`;
+    else if(tm==='priv')body=`${sg}<p class="small">${T('Turnuvayı kur, arkadaşlarını davet et ve hazır olunca başlat. Boş yerler botlarla dolar. Derecesizdir.')}</p>
+      ${netNoteHTML()}<button class="cta" data-act="start" ${net?'':'disabled'}>${T('Turnuva kur · link al')}</button>
+      <div class="field"><label class="label" for="code">${T('Turnuva kodu ya da linki')}</label><div class="joinrow"><input type="text" id="code" maxlength="80" placeholder="${T('ör. k7m2p')}" value="${esc(M.code)}" autocomplete="off"><button class="ghost" data-act="tjoin" ${net?'':'disabled'}>${T('Katıl')}</button></div></div>`;
+    else body=`${sg}<p class="small">${T('Botlar tur tur sertleşir: Çeyrek final Kolay → Yarı final Normal → Final Zor.')}</p><button class="cta" data-act="start">${T('Turnuvaya başla')}</button>`;
+  }
   else if(M.fmode==='hot')body=`<div class="field"><span class="label">${T('Nasıl')}</span>${seg('fmode',M.fmode,[['online',T('Online · link / davet')],['hot',T('Aynı ekranda')]])}</div>
-    <div class="row2"><div class="field"><label class="label" for="n1">${T('1. oyuncu')}</label><input type="text" id="n1" maxlength="18" placeholder="${T('Oyuncu 1')}" value="${esc(M.n1)}"></div><div class="field"><label class="label" for="n2">${T('2. oyuncu')}</label><input type="text" id="n2" maxlength="18" placeholder="${T('Oyuncu 2')}" value="${esc(M.n2)}"></div></div>
+    <div class="row2"><div class="field"><label class="label" for="n1">${T('1. oyuncu')}</label><input type="text" id="n1" maxlength="15" placeholder="${T('Oyuncu 1')}" value="${esc(M.n1)}"></div><div class="field"><label class="label" for="n2">${T('2. oyuncu')}</label><input type="text" id="n2" maxlength="15" placeholder="${T('Oyuncu 2')}" value="${esc(M.n2)}"></div></div>
     <button class="cta" data-act="start">${T('Maça başla')}</button>`;
   else body=`<div class="field"><span class="label">${T('Nasıl')}</span>${seg('fmode',M.fmode,[['online',T('Online · link / davet')],['hot',T('Aynı ekranda')]])}</div>
     ${netNoteHTML()}
@@ -193,6 +201,7 @@ function render(){
   else if(sc==='result')h=topbarHTML()+renderResult();
   else if(sc==='lobby')h=renderLobby();
   else if(sc==='profile')h=renderProfile();
+  else if(sc==='twait')h=renderTourWait();
   else h=renderMenu();
   if(sc!=='game')h+=inviteHTML()+modalHTML()+welcomeHTML();
   app.innerHTML=h;

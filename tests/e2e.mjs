@@ -95,7 +95,7 @@ try{
     let p1=await open(ctx,base,errs),p2=await open(ctx,base,errs);
     ok(await p1.evaluate("NET.st")==='on','bağlandı');
     const nm=await Promise.all([p1,p2].map(p=>p.evaluate("NET.myName")));
-    ok(nm.every(n=>/^unknown\d{4}$/.test(n))&&nm[0]!==nm[1],`misafirlere sıralı ad (${nm.join(', ')})`);
+    ok(nm.every(n=>/^unknown\d{8}$/.test(n))&&nm[0]!==nm[1],`misafirlere sıralı ad (${nm.join(', ')})`);
     ok(await p1.evaluate("isGuest()&&myArm().p==='plain'&&myArm().i==='UNK'"),'misafir arması kilitli (desensiz, UNK)');
     for(const p of[p1,p2])await p.evaluate("MENU.mode='quick';render();document.querySelector('[data-act=start]').click()");
     // draft ortasinda: rakibin sahadaki yerlesimi iki ekranda ayni
@@ -139,6 +139,37 @@ try{
     const r=await play([p1],errs);
     ok(r[0]==='result'&&(await p1.evaluate("Object.values(G.names).some(n=>/YZ/.test(n))")),'rakip çıkınca yapay zekâ devraldı ve maç bitti');
     await p1.close();
+
+    // ozel turnuva: 2 kisi + 6 bot, sonuna kadar
+    p1=await open(ctx,base,errs);p2=await open(ctx,base,errs);
+    await p1.evaluate("MENU.mode='tour';MENU.tmode='priv';render();document.querySelector('[data-act=start]').click()");
+    await sleep(500);const tc=await p1.evaluate("NET.lob&&NET.lob.code");
+    await p2.evaluate(`MENU.mode='tour';MENU.tmode='priv';MENU.code='${tc}';render();document.querySelector('[data-act=tjoin]').click()`);
+    for(let i=0;i<100&&(await p1.evaluate("privMembers().length"))<2;i++)await sleep(100);
+    await p1.evaluate("document.querySelector('[data-act=tstart]').click()");
+    for(let i=0;i<100&&!(await p2.evaluate("isOnlineTour()"));i++)await sleep(100);
+    const ids=await Promise.all([p1,p2].map(p=>p.evaluate("TOUR&&TOUR.id+'|'+TOUR.slots.map(m=>m.bot?'b':m.peer).join(',')")));
+    ok(ids[0]&&ids[0]===ids[1],'özel turnuva iki ekranda aynı ağaçla başladı');
+    const tdone=async ps=>{for(let i=0;i<20000;i++){
+      const st=await Promise.all(ps.map(p=>p.evaluate("[G.screen,!!(TOUR&&TOUR.over),!!TOUR]")));
+      if(st.every(x=>x[1]&&x[0]==='result')||errs.length)return true;
+      await Promise.all(ps.map((p,k)=>st[k][0]==='result'&&st[k][2]&&!st[k][1]?p.evaluate("document.querySelector('[data-act=next]')&&document.querySelector('[data-act=next]').click()"):st[k][1]&&st[k][0]==='result'?null:p.evaluate(STEP)));
+      await sleep(25)}return false};
+    ok(await tdone([p1,p2]),'özel turnuva iki oyuncu için de bitti');
+    const fin=await Promise.all([p1,p2].map(p=>p.evaluate("JSON.stringify([PROFILE.games[0]&&PROFILE.games[0].k,PROFILE.tp])")));
+    ok(fin.every(x=>x===JSON.stringify(['tour',1])),'turnuva profile tek satır olarak yazıldı');
+    await p1.close();await p2.close();
+
+    // herkese acik: 8 kisi dolunca ayni turnuva baslar
+    const P=[];for(let k=0;k<8;k++)P.push(await open(ctx,base,errs));
+    for(const p of P)await p.evaluate("MENU.mode='tour';MENU.tmode='pub';render();document.querySelector('[data-act=start]').click()");
+    for(let i=0;i<150;i++){const r=await Promise.all(P.map(p=>p.evaluate("isOnlineTour()")));if(r.every(Boolean))break;await sleep(100)}
+    const pid=await Promise.all(P.map(p=>p.evaluate("TOUR&&TOUR.kind==='pub'?TOUR.id+'|'+TOUR.slots.map(m=>m.peer).join(','):null")));
+    ok(pid[0]&&pid.every(x=>x===pid[0]),'herkese açık turnuva 8 kişiyle herkeste aynı başladı');
+    for(let i=0;i<300;i++){const r=await Promise.all(P.map(p=>p.evaluate("G.screen==='game'&&G.online")));if(r.every(Boolean))break;await sleep(100)}
+    ok((await Promise.all(P.map(p=>p.evaluate("G.screen==='game'&&G.online")))).every(Boolean),'çeyrek finalde dört online maç başladı');
+    ok((await Promise.all(P.map(p=>p.evaluate("DXNET.account.rating().n")))).every(n=>n>=1),'dereceli turnuva başlangıcında puan yazıldı');
+    for(const p of P)await p.close();
     ok(!errs.length,'sayfa hatası yok '+(errs[0]||''));
     await ctx.close();srv.close();
   }

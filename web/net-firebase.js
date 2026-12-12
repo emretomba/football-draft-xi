@@ -17,9 +17,9 @@ function rand(n){const a='abcdefghijklmnopqrstuvwxyz0123456789';let s='';const b
 // Google ile girmeyenlere 8 karakterlik rastgele ad (harf + rakam, karisan karakterler yok)
 function randName(){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';const b=crypto.getRandomValues(new Uint8Array(8));for(const x of b)s+=a[x%a.length];return s}
 const isRandName=n=>/^[A-HJ-NP-Z2-9]{8}$/.test(n||'');
-// misafir adlari sirayla: unknown0001 ... unknown9999 (sonra basa doner)
-const isGuestName=n=>/^unknown\d{4}$/.test(n||'');
-const clean=s=>String(s||'').replace(/[\u0000-\u001f\u007f]/g,'').trim().slice(0,18);
+// misafir adlari sirayla: unknown00000001 ... (15 karakter); eski 4 haneli adlar 8 haneye cevrilir
+const isGuestName=n=>/^unknown(\d{4}|\d{8})$/.test(n||'');
+const clean=s=>String(s||'').replace(/[\u0000-\u001f\u007f]/g,'').trim().slice(0,15);
 
 const STALE=120000;
 async function start(){
@@ -44,9 +44,10 @@ async function start(){
   let myName='';
   try{const s=await get(ref(db,'users/'+uid+'/name'));myName=clean(s.val())}catch(e){}
   if(google()&&gname()&&(!myName||isRandName(myName)||isGuestName(myName))){myName=gname();set(ref(db,'users/'+uid+'/name'),myName).catch(()=>{})}
+  else if(!google()&&/^unknown\d{4}$/.test(myName)){myName='unknown'+myName.slice(7).padStart(8,'0');set(ref(db,'users/'+uid+'/name'),myName).catch(()=>{})}
   else if(!google()&&(!myName||isRandName(myName))){
-    try{const t=await runTransaction(ref(db,'meta/guestSeq'),n=>((typeof n==='number'?n:0)%9999)+1);
-      myName='unknown'+String(t.snapshot.val()).padStart(4,'0')}catch(e){myName=randName()}
+    try{const t=await runTransaction(ref(db,'meta/guestSeq'),n=>((typeof n==='number'?n:0)%99999999)+1);
+      myName='unknown'+String(t.snapshot.val()).padStart(8,'0')}catch(e){myName=randName()}
     set(ref(db,'users/'+uid+'/name'),myName).catch(()=>{});
   }
   // rank: Elo puani ve dereceli mac sayisi (/users/<uid>/rating, /rg)

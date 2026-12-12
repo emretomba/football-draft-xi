@@ -54,7 +54,7 @@ const PKEY='dx.profile.v1';
 function loadProfile(){
   let p=null;try{p=JSON.parse(localStorage.getItem(PKEY)||'null')}catch(e){}
   p=p&&typeof p==='object'?p:{};
-  return{name:String(p.name||'').slice(0,18),arm:p.arm?normArm(p.arm):null,
+  return{name:String(p.name||'').slice(0,15),arm:p.arm?normArm(p.arm):null,
     stats:Object.assign({w:0,d:0,l:0},p.stats||{}),games:Array.isArray(p.games)?p.games.slice(0,10):[],
     picks:p.picks&&typeof p.picks==='object'?p.picks:{},fms:p.fms&&typeof p.fms==='object'?p.fms:{},
     tut:!!p.tut,lang:p.lang||null,sfx:p.sfx!==false,music:p.music!==false,v:p.v|0,
@@ -76,7 +76,8 @@ function isGuest(){try{return!!(NET.acct&&NET.acct.guest&&NET.acct.guest())}catc
 function pushPub(){
   if(!NET.acct||!NET.acct.savePub)return;
   const S=PROFILE.stats;
-  NET.acct.savePub({arm:myArm(),w:S.w|0,l:S.l|0,tw:PROFILE.tw|0,tp:PROFILE.tp|0,g:PROFILE.games.slice(0,10)});
+  const fav=topOf(PROFILE.picks),ffm=topOf(PROFILE.fms);
+  NET.acct.savePub({arm:myArm(),w:S.w|0,l:S.l|0,tw:PROFILE.tw|0,tp:PROFILE.tp|0,g:PROFILE.games.slice(0,10),fav:fav?[fav[0],fav[1]]:null,ffm:ffm?ffm[0]:null});
 }
 /* baska cihazda Google ile girilince: sunucudaki ilerleme daha yeniyse onu al */
 async function syncPub(){
@@ -108,7 +109,7 @@ function recordMatch(){
   if(TOUR&&TOUR.online&&TOUR.over&&!TOUR.logged){
     TOUR.logged=true;const champ=TOUR.res[STAGES.length-1]==='won';
     PROFILE.tp=(PROFILE.tp|0)+1;if(champ)PROFILE.tw=(PROFILE.tw|0)+1;
-    PROFILE.games.unshift({k:'tour',st:TOUR.stage,won:champ,rr:TOUR.res.filter(Boolean).map(x=>x==='won'?'w':'l'),ts:Date.now()});pub=true;
+    PROFILE.games.unshift({k:'tour',tk:TOUR.kind||null,st:TOUR.stage,won:champ,rr:TOUR.res.filter(Boolean).map(x=>x==='won'?'w':'l'),ts:Date.now()});pub=true;
   }
   PROFILE.games=PROFILE.games.slice(0,10);
   (G.sq[me]||[]).forEach(c=>{PROFILE.picks[c.name]=(PROFILE.picks[c.name]||0)+1});
@@ -146,7 +147,7 @@ function renderProfile(){
     <div class="col">
       <button class="ghost sm" data-act="menu" style="align-self:flex-start">← ${T('Menü')}</button>
       <div class="big">${armaSVG(a,120,P.name||T('Arman'))}</div>
-      <div class="field"><label class="label" for="pname">${T('Takma ad')} ${g?LOCK:''}</label><input type="text" id="pname" maxlength="18" value="${esc(g?NET.myName||'':P.name||NET.myName||'')}" placeholder="${esc(NET.myName||T('Oyuncu'))}" ${g?'disabled':''}></div>
+      <div class="field"><label class="label" for="pname">${T('Takma ad')} ${g?LOCK:''}</label><input type="text" id="pname" maxlength="15" value="${esc(g?NET.myName||'':P.name||NET.myName||'')}" placeholder="${esc(NET.myName||T('Oyuncu'))}" ${g?'disabled':''}></div>
       <div class="field"><label class="label" for="pini">${T('Armadaki kısaltma')} ${g?LOCK:''}</label><input type="text" id="pini" maxlength="3" value="${esc(a.i)}" ${g?'disabled':''}></div>
       ${mr?rankHTML(mr.r,mr.n):(NET.st==='on'?'':`<p class="small">${T('Rank için online hızlı maç oyna.')}</p>`)}
       ${wlHTML(S.w,S.l,P.tw)}
@@ -183,6 +184,7 @@ function renderPeerProfile(){
     </div>
     <div class="col">
       <span class="label">${T('Son 10 maç')}</span><div class="games">${gamesHTML(p.g,false)}</div>
+      <div class="favs"><span class="label">${T('En çok seçtiği')}</span><span>${p.fav&&p.fav[0]?`<b>${esc(p.fav[0])}</b> · ${T('{n} maç',{n:p.fav[1]|0})}`:'—'}</span><span>${T('Favori formasyon')}: ${p.ffm&&DB.fms[p.ffm]?esc(fmN(p.ffm)):'—'}</span></div>
     </div>
   </div>`;
 }
@@ -203,6 +205,6 @@ function profileClick(a,el){
 }
 function readProfileInputs(){
   const n=document.getElementById('pname'),i=document.getElementById('pini');
-  if(n&&!n.disabled)PROFILE.name=n.value.trim().slice(0,18);
+  if(n&&!n.disabled)PROFILE.name=n.value.trim().slice(0,15);
   if(i&&PEDIT&&!i.disabled)PEDIT.i=i.value;
 }
