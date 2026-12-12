@@ -55,9 +55,10 @@ function loadProfile(){
   let p=null;try{p=JSON.parse(localStorage.getItem(PKEY)||'null')}catch(e){}
   p=p&&typeof p==='object'?p:{};
   return{name:String(p.name||'').slice(0,18),arm:p.arm?normArm(p.arm):null,
-    stats:Object.assign({w:0,d:0,l:0},p.stats||{}),games:Array.isArray(p.games)?p.games.slice(0,12):[],
+    stats:Object.assign({w:0,d:0,l:0},p.stats||{}),games:Array.isArray(p.games)?p.games.slice(0,10):[],
     picks:p.picks&&typeof p.picks==='object'?p.picks:{},fms:p.fms&&typeof p.fms==='object'?p.fms:{},
-    tut:!!p.tut,lang:p.lang||null,sfx:p.sfx!==false,music:p.music!==false,v:p.v|0};
+    tut:!!p.tut,lang:p.lang||null,sfx:p.sfx!==false,music:p.music!==false,v:p.v|0,
+    tw:p.tw|0,tp:p.tp|0,ts:+p.ts||0,welcomed:!!p.welcomed};
 }
 let PROFILE=loadProfile();
 (function migrate(){
@@ -67,69 +68,141 @@ let PROFILE=loadProfile();
   PROFILE.games=on;PROFILE.stats={w:0,d:0,l:0};for(const g of on)if(PROFILE.stats[g.r]!=null)PROFILE.stats[g.r]++;
   PROFILE.v=2;try{localStorage.setItem(PKEY,JSON.stringify(PROFILE))}catch(e){}
 })();
-function saveProfile(){try{localStorage.setItem(PKEY,JSON.stringify(PROFILE))}catch(e){}}
-function myArm(){if(!PROFILE.arm){PROFILE.arm=normArm({s:'shield',p:'split',c1:'#c8322b',c2:'#fbf6ea',i:initials(PROFILE.name||NET.myName||'XI')});saveProfile()}return PROFILE.arm}
+function saveProfile(touch){if(touch)PROFILE.ts=Date.now();try{localStorage.setItem(PKEY,JSON.stringify(PROFILE))}catch(e){}}
+/* ---- misafir kilitleri: Google ile girmeyenlerde ad, kisaltma, desenler ve ikinci renk kilitli ---- */
+const GUEST_ARM={p:'plain',c2:'#fbf6ea',i:'UNK'};
+function isGuest(){try{return!!(NET.acct&&NET.acct.guest&&NET.acct.guest())}catch(e){return false}}
+/* ---- herkese acik profil ozeti: rakipler profiline bakabilsin ---- */
+function pushPub(){
+  if(!NET.acct||!NET.acct.savePub)return;
+  const S=PROFILE.stats;
+  NET.acct.savePub({arm:myArm(),w:S.w|0,l:S.l|0,tw:PROFILE.tw|0,tp:PROFILE.tp|0,g:PROFILE.games.slice(0,10)});
+}
+/* baska cihazda Google ile girilince: sunucudaki ilerleme daha yeniyse onu al */
+async function syncPub(){
+  if(!NET.acct||!NET.acct.getPub||isGuest())return;
+  const p=await NET.acct.getPub();if(!p||!p.ts)return;
+  if(p.ts>PROFILE.ts+5000){
+    PROFILE.stats={w:p.w|0,d:0,l:p.l|0};PROFILE.tw=p.tw|0;PROFILE.tp=p.tp|0;
+    if(Array.isArray(p.g))PROFILE.games=p.g.slice(0,10);if(p.arm)PROFILE.arm=normArm(p.arm);
+    PROFILE.ts=p.ts;saveProfile();
+  }else pushPub();
+}
+function myArm(){if(!PROFILE.arm){PROFILE.arm=normArm({s:'shield',p:'split',c1:'#c8322b',c2:'#fbf6ea',i:initials(PROFILE.name||NET.myName||'XI')});saveProfile()}return isGuest()?normArm({...PROFILE.arm,...GUEST_ARM}):PROFILE.arm}
 function recordMatch(){
   const r=G.result,me=G.me;if(!r||!me||G.recorded)return;G.recorded=true;
   const opp=other(me),res=r.winner===me?(r.gA===r.gB?'d':'w'):(r.gA===r.gB?'d':'l');
   // penaltilarla biten beraberlikte kazanan galip sayilir
   const out=r.pens?(r.winner===me?'w':'l'):res;
   // bot ve tek ekran maclari profildeki sonuclara ve G/B/M sayaclarina yazilmaz; yalnizca online maclar
+  let pub=false;
   if(G.online){
-    PROFILE.stats[out]=(PROFILE.stats[out]||0)+1;
-    const myG=me==='A'?r.gA:r.gB,opG=me==='A'?r.gB:r.gA;
-    const mode=G.cfg&&G.cfg.ranked?'ranked':'online';
-    PROFILE.games.unshift({r:out,vs:String(G.names[opp]||'').replace(/ · .*$/,''),s:`${myG}–${opG}`,m:mode,o:1,ts:Date.now()});
-    PROFILE.games=PROFILE.games.slice(0,12);
+    PROFILE.stats[out]=(PROFILE.stats[out]||0)+1;pub=true;
+    if(!TOUR){
+      const myG=me==='A'?r.gA:r.gB,opG=me==='A'?r.gB:r.gA;
+      PROFILE.games.unshift({r:out,vs:String(G.names[opp]||'').replace(/ · .*$/,''),vsu:G.cfg&&G.cfg.oppUid||null,s:`${myG}–${opG}`,o:1,ts:Date.now()});
+    }
     if(G.cfg&&G.cfg.ranked)rankFinish(out);
   }
+  // online turnuva: turnuva basina tek satir (nerede bittigi ve tur tur G/M)
+  if(TOUR&&TOUR.online&&TOUR.over&&!TOUR.logged){
+    TOUR.logged=true;const champ=TOUR.res[STAGES.length-1]==='won';
+    PROFILE.tp=(PROFILE.tp|0)+1;if(champ)PROFILE.tw=(PROFILE.tw|0)+1;
+    PROFILE.games.unshift({k:'tour',st:TOUR.stage,won:champ,rr:TOUR.res.filter(Boolean).map(x=>x==='won'?'w':'l'),ts:Date.now()});pub=true;
+  }
+  PROFILE.games=PROFILE.games.slice(0,10);
   (G.sq[me]||[]).forEach(c=>{PROFILE.picks[c.name]=(PROFILE.picks[c.name]||0)+1});
   if(G.fm[me])PROFILE.fms[G.fm[me]]=(PROFILE.fms[G.fm[me]]||0)+1;
-  saveProfile();
+  saveProfile(pub);if(pub)pushPub();
 }
 const topOf=o=>{const e=Object.entries(o||{}).sort((a,b)=>b[1]-a[1])[0];return e||null};
 /* ---- profil ekrani ---- */
-let PEDIT=null;
+let PEDIT=null,PVIEW=null;
+const TOUR_END=st=>[T('Çeyrek final'),T('Yarı final'),T('Final')][st]||'';
+function gamesHTML(list,own){
+  if(!list||!list.length)return`<p class="small">${own?T('Henüz online maç yok. İlk maçından sonra burada görünür.'):T('Henüz online maç yok.')}</p>`;
+  return list.slice(0,10).map(g=>{
+    if(g.k==='tour'){
+      const rr=(g.rr||[]).map(x=>`<i class="rr ${x}">${x==='w'?'W':'L'}</i>`).join('');
+      return`<div class="g tourg"><span class="r" style="background:${g.won?'var(--mustard)':'var(--ink)'}">🏆</span><span class="vs">${T('Turnuva')} · <b>${g.won?T('Şampiyon'):esc(TOUR_END(g.st))}</b></span><span class="rrs">${rr}</span></div>`;
+    }
+    const vs=g.vsu?`<button class="lnk" data-act="pview" data-u="${esc(g.vsu)}">${esc(g.vs)}</button>`:esc(g.vs);
+    return`<div class="g"><span class="r" style="background:${g.r==='w'?'var(--ok)':'var(--red)'}">${g.r==='w'?'W':'L'}</span><span class="vs">${vs}</span><b>${esc(g.s)}</b></div>`;
+  }).join('');
+}
+function rankHTML(rt,n){return typeof rt==='number'?`<div class="rankcard" style="--rk:${rankTier(rt).c}"><span class="label">${T('Rank')}</span><b>${rankTier(rt).n}</b><span>${Math.round(rt)} ${T('puan')} · ${T('{n} dereceli maç',{n:n|0})}</span></div>`:''}
+function wlHTML(w,l,tw){return`<div class="wdl"><div style="background:var(--ok)"><b>${w|0}</b><span>${T('Galibiyet')}</span></div><div style="background:var(--red)"><b>${l|0}</b><span>${T('Mağlubiyet')}</span></div><div style="background:var(--mustard);color:var(--ink)"><b>${tw|0}</b><span>${T('Turnuva')}</span></div></div>`}
+const LOCK='<svg viewBox="0 0 24 24" class="lk" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="4.5" y="11" width="15" height="10" rx="2" fill="currentColor"/></svg>';
 function renderProfile(){
-  const P=PROFILE,a=PEDIT||myArm();
+  if(PVIEW)return renderPeerProfile();
+  const P=PROFILE,g=isGuest(),a0=PEDIT||{...PROFILE.arm||myArm()},a=g?normArm({...a0,...GUEST_ARM}):a0;
   const S=P.stats,fav=topOf(P.picks),ffm=topOf(P.fms);
   const shp=ARM_SHAPES.map(s=>`<button class="optb" data-act="arm" data-k="s" data-v="${s}" aria-pressed="${a.s===s}" aria-label="${T('arm_'+s)}">${armaSVG({...a,s,p:'plain',i:''},30)}</button>`).join('');
-  const pat=ARM_PATTERNS.map(p=>`<button class="optb" data-act="arm" data-k="p" data-v="${p}" aria-pressed="${a.p===p}" aria-label="${T('pat_'+p)}">${armaSVG({...a,s:'shield',p,i:''},30)}</button>`).join('');
-  const sw=k=>ARM_COLORS.map(([n,c])=>`<button class="swatch" style="background:${c}" data-act="arm" data-k="${k}" data-v="${c}" aria-pressed="${a[k]===c}" aria-label="${T('col_'+n)}"></button>`).join('');
-  const games=P.games.length?P.games.map(g=>`<div class="g"><span class="r" style="background:${g.r==='w'?'var(--ok)':g.r==='l'?'var(--red)':'var(--dim)'}">${T('res_'+g.r)}</span><span class="vs">${esc(g.vs)}${g.m?' · '+esc(g.m==='ranked'?T('dereceli'):g.m==='online'?T('online'):g.m):''}</span><b>${esc(g.s)}</b></div>`).join(''):`<p class="small">${T('Henüz maç yok. İlk maçından sonra burada görünür.')}</p>`;
+  const pat=ARM_PATTERNS.map(p=>{const lk=g&&p!=='plain';return`<button class="optb ${lk?'locked':''}" data-act="arm" data-k="p" data-v="${p}" aria-pressed="${a.p===p}" aria-label="${T('pat_'+p)}" ${lk?'disabled':''}>${armaSVG({...a,s:'shield',p,c2:lk?'#fbf6ea':a.c2,i:''},30)}${lk?LOCK:''}</button>`}).join('');
+  const sw=k=>ARM_COLORS.map(([n,c])=>{const lk=g&&k==='c2';return`<button class="swatch ${lk?'locked':''}" style="background:${c}" data-act="arm" data-k="${k}" data-v="${c}" aria-pressed="${a[k]===c}" aria-label="${T('col_'+n)}" ${lk?'disabled':''}></button>`}).join('');
+  const mr=myRating();
+  const lockNote=g?`<div class="locknote">${LOCK}<span>${T('Misafirsin: ad, kısaltma, desenler ve ikinci renk kilitli. Google ile giriş yapınca açılır, ilerlemen aynen kalır.')}</span>${NATIVE?'':`<button class="ghost sm" data-act="glink">${T('Google ile giriş yap')}</button>`}</div>`:'';
   return`${topbarHTML()}<div class="prof">
     <div class="col">
       <button class="ghost sm" data-act="menu" style="align-self:flex-start">← ${T('Menü')}</button>
       <div class="big">${armaSVG(a,120,P.name||T('Arman'))}</div>
-      <div class="field"><label class="label" for="pname">${T('Takma ad')}</label><input type="text" id="pname" maxlength="18" value="${esc(P.name||NET.myName||'')}" placeholder="${esc(NET.myName||T('Oyuncu'))}"></div>
-      <div class="field"><label class="label" for="pini">${T('Armadaki kısaltma')}</label><input type="text" id="pini" maxlength="3" value="${esc(a.i)}"></div>
-      ${(()=>{const mr=myRating();return mr?`<div class="rankcard" style="--rk:${rankTier(mr.r).c}"><span class="label">${T('Rank')}</span><b>${rankTier(mr.r).n}</b><span>${Math.round(mr.r)} ${T('puan')} · ${T('{n} dereceli maç',{n:mr.n})}</span></div>`:`<p class="small">${T('Rank için online hızlı maç oyna.')}</p>`})()}
-      <p class="small">${T('Sayaçlar ve son maçlar yalnızca online maçları gösterir.')}</p>
-      <div class="wdl"><div style="background:var(--ok)"><b>${S.w}</b><span>${T('Galibiyet')}</span></div><div style="background:var(--dim)"><b>${S.d}</b><span>${T('Beraberlik')}</span></div><div style="background:var(--red)"><b>${S.l}</b><span>${T('Mağlubiyet')}</span></div></div>
+      <div class="field"><label class="label" for="pname">${T('Takma ad')} ${g?LOCK:''}</label><input type="text" id="pname" maxlength="18" value="${esc(g?NET.myName||'':P.name||NET.myName||'')}" placeholder="${esc(NET.myName||T('Oyuncu'))}" ${g?'disabled':''}></div>
+      <div class="field"><label class="label" for="pini">${T('Armadaki kısaltma')} ${g?LOCK:''}</label><input type="text" id="pini" maxlength="3" value="${esc(a.i)}" ${g?'disabled':''}></div>
+      ${mr?rankHTML(mr.r,mr.n):(NET.st==='on'?'':`<p class="small">${T('Rank için online hızlı maç oyna.')}</p>`)}
+      ${wlHTML(S.w,S.l,P.tw)}
     </div>
     <div class="col panel">
       <h2>${T('Armanı tasarla')}</h2>
+      ${lockNote}
       <div class="field"><span class="label">${T('Şekil')}</span><div class="opts">${shp}</div></div>
       <div class="field"><span class="label">${T('Desen')}</span><div class="opts">${pat}</div></div>
       <div class="field"><span class="label">${T('Birinci renk')}</span><div class="opts">${sw('c1')}</div></div>
-      <div class="field"><span class="label">${T('İkinci renk')}</span><div class="opts">${sw('c2')}</div></div>
+      <div class="field"><span class="label">${T('İkinci renk')} ${g?LOCK:''}</span><div class="opts">${sw('c2')}</div></div>
       <p class="small">${T('Maçta takımın birinci renginle görünür. Rakibinle renkleriniz çakışırsa ikinci rengin kullanılır.')}</p>
       <button class="cta" data-act="armsave">${T('Kaydet')}</button>
     </div>
     <div class="col">
-      <span class="label">${T('Son maçlar')}</span><div class="games">${games}</div>
+      <span class="label">${T('Son 10 maç')}</span><div class="games">${gamesHTML(P.games,true)}</div>
       <div class="favs"><span class="label">${T('En çok seçtiğin')}</span><span>${fav?`<b>${esc(fav[0])}</b> · ${T('{n} maç',{n:fav[1]})}`:'—'}</span><span>${T('Favori formasyon')}: ${ffm?esc(fmN(ffm[0])):'—'}</span></div>
     </div>
   </div>`;
 }
-function openProfile(){PEDIT={...myArm()};stopTimer();G={screen:'profile'};render()}
+/* rakibin profili: yalnizca goruntuleme (arma tasarimi, ad ve kisaltma yok) */
+function renderPeerProfile(){
+  const V=PVIEW,p=V.data;
+  const back=`<button class="ghost sm" data-act="pback" style="align-self:flex-start">← ${T('Geri')}</button>`;
+  if(!p)return`${topbarHTML()}<div class="prof peer"><div class="col">${back}<p class="small">${V.err?T('Profil yüklenemedi.'):T('Yükleniyor…')}</p></div></div>`;
+  const arm=p.arm?normArm(p.arm):normArm({s:'shield',p:'plain',c1:'#8c96a3',c2:'#fbf6ea',i:initials(p.nm||'?')});
+  return`${topbarHTML()}<div class="prof peer">
+    <div class="col">
+      ${back}
+      <div class="big">${armaSVG(arm,120,p.nm||'')}</div>
+      <h2 class="pnm">${esc(p.nm||T('Oyuncu'))}</h2>
+      ${rankHTML(p.rt,p.rg)}
+      ${wlHTML(p.w,p.l,p.tw)}
+    </div>
+    <div class="col">
+      <span class="label">${T('Son 10 maç')}</span><div class="games">${gamesHTML(p.g,false)}</div>
+    </div>
+  </div>`;
+}
+async function openPeerProfile(uid){
+  if(!uid||!NET.acct||!NET.acct.getPub)return;
+  if(NET.acct.uid&&uid===NET.acct.uid()){PVIEW=null;openProfile();return}
+  const prev=PVIEW;PVIEW={uid,data:null,prev};G={screen:'profile'};render();
+  const d=await NET.acct.getPub(uid);if(!PVIEW||PVIEW.uid!==uid)return;
+  if(d)PVIEW.data=d;else PVIEW.err=true;render();
+}
+function openProfile(){PVIEW=null;PEDIT={...(PROFILE.arm||myArm())};stopTimer();G={screen:'profile'};render()}
 function profileClick(a,el){
-  if(a==='arm'){PEDIT=PEDIT||{...myArm()};readProfileInputs();PEDIT[el.dataset.k]=el.dataset.v;render();sfx('tick');return true}
-  if(a==='armsave'){readProfileInputs();PROFILE.arm=normArm(PEDIT);saveProfile();MENU.n1=PROFILE.name;lobbyPresence();if(NET.acct&&PROFILE.name)NET.acct.setName(PROFILE.name);toast(T('Profil kaydedildi'));sfx('select');PEDIT=null;G={screen:'menu'};render();return true}
+  if(a==='pview'){openPeerProfile(el.dataset.u);return true}
+  if(a==='pback'){const p=PVIEW&&PVIEW.prev;if(p){PVIEW=p;render()}else openProfile();return true}
+  if(a==='arm'){if(el.disabled)return true;PEDIT=PEDIT||{...(PROFILE.arm||myArm())};readProfileInputs();PEDIT[el.dataset.k]=el.dataset.v;render();sfx('tick');return true}
+  if(a==='armsave'){readProfileInputs();PROFILE.arm=normArm(PEDIT);saveProfile(true);MENU.n1=PROFILE.name;lobbyPresence();if(NET.acct&&PROFILE.name&&!isGuest())NET.acct.setName(PROFILE.name);pushPub();toast(T('Profil kaydedildi'));sfx('select');PEDIT=null;G={screen:'menu'};render();return true}
   return false;
 }
 function readProfileInputs(){
   const n=document.getElementById('pname'),i=document.getElementById('pini');
-  if(n)PROFILE.name=n.value.trim().slice(0,18);
-  if(i&&PEDIT)PEDIT.i=i.value;
+  if(n&&!n.disabled)PROFILE.name=n.value.trim().slice(0,18);
+  if(i&&PEDIT&&!i.disabled)PEDIT.i=i.value;
 }

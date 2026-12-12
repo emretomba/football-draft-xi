@@ -6,7 +6,7 @@
 //  db   : kisiye ozel kayit (/store/data/users/<uid>/...), arkadas listesi burada
 import {initializeApp} from './vendor/firebase-app.js';
 import {getAuth,onAuthStateChanged,signInAnonymously,GoogleAuthProvider,linkWithPopup,signInWithCredential,signOut,deleteUser,reauthenticateWithPopup} from './vendor/firebase-auth.js';
-import {getDatabase,ref,set,get,remove,onValue,onDisconnect,serverTimestamp} from './vendor/firebase-database.js';
+import {getDatabase,ref,set,get,remove,onValue,onDisconnect,serverTimestamp,runTransaction} from './vendor/firebase-database.js';
 
 const finish=v=>{window.DXNET=v;if(window.__dxnetResolve)window.__dxnetResolve(v)};
 const cfg=window.FIREBASE_CONFIG;
@@ -17,6 +17,8 @@ function rand(n){const a='abcdefghijklmnopqrstuvwxyz0123456789';let s='';const b
 // Google ile girmeyenlere 8 karakterlik rastgele ad (harf + rakam, karisan karakterler yok)
 function randName(){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';const b=crypto.getRandomValues(new Uint8Array(8));for(const x of b)s+=a[x%a.length];return s}
 const isRandName=n=>/^[A-HJ-NP-Z2-9]{8}$/.test(n||'');
+// misafir adlari sirayla: unknown0001 ... unknown9999 (sonra basa doner)
+const isGuestName=n=>/^unknown\d{4}$/.test(n||'');
 const clean=s=>String(s||'').replace(/[\u0000-\u001f\u007f]/g,'').trim().slice(0,18);
 
 const STALE=120000;
@@ -41,7 +43,12 @@ async function start(){
   // isim: once kayitli takma ad, yoksa Google adi
   let myName='';
   try{const s=await get(ref(db,'users/'+uid+'/name'));myName=clean(s.val())}catch(e){}
-  if(!myName||(isRandName(myName)&&google()&&gname())){myName=gname()||randName();set(ref(db,'users/'+uid+'/name'),myName).catch(()=>{})}
+  if(google()&&gname()&&(!myName||isRandName(myName)||isGuestName(myName))){myName=gname();set(ref(db,'users/'+uid+'/name'),myName).catch(()=>{})}
+  else if(!google()&&(!myName||isRandName(myName))){
+    try{const t=await runTransaction(ref(db,'meta/guestSeq'),n=>((typeof n==='number'?n:0)%9999)+1);
+      myName='unknown'+String(t.snapshot.val()).padStart(4,'0')}catch(e){myName=randName()}
+    set(ref(db,'users/'+uid+'/name'),myName).catch(()=>{});
+  }
   // rank: Elo puani ve dereceli mac sayisi (/users/<uid>/rating, /rg)
   let rating={r:1000,n:0};
   try{const [a,b]=await Promise.all([get(ref(db,'users/'+uid+'/rating')),get(ref(db,'users/'+uid+'/rg'))]);
@@ -108,6 +115,12 @@ async function start(){
 
   const account={
     isGoogle:google,
+    guest:()=>!google(),
+    uid:()=>uid,
+    // herkese acik profil ozeti (/users/<uid>/pub): ad, arma, G/M, turnuvalar, son 10 mac
+    async savePub(p){try{await set(ref(db,'users/'+uid+'/pub'),{...p,ts:serverTimestamp()})}catch(e){console.warn('profil yayınlanamadı',e)}},
+    async getPub(u){u=u||uid;try{const [p,n,rt,rg]=await Promise.all(['pub','name','rating','rg'].map(k=>get(ref(db,'users/'+u+'/'+k))));
+      return{...(p.val()||{}),nm:n.val()||'',rt:typeof rt.val()==='number'?rt.val():null,rg:rg.val()|0,uid:u}}catch(e){return null}},
     label:()=>google()?((U.providerData.find(p=>p.providerId==='google.com')||{}).email||'Google hesabı'):'',
     rating:()=>({...rating}),
     async setRating(r,n){rating={r:Math.max(0,Math.min(5000,Math.round(r))),n:Math.max(0,n|0)};
@@ -115,7 +128,7 @@ async function start(){
     async setName(n){n=clean(n);if(!n||n===myName)return;myName=n;names[uid]=n;try{await set(ref(db,'users/'+uid+'/name'),n)}catch(e){}},
     async linkGoogle(){
       const prov=new GoogleAuthProvider();
-      try{await linkWithPopup(U,prov);if(!myName||isRandName(myName))await account.setName(gname());location.reload()}
+      try{await linkWithPopup(U,prov);if(!myName||isRandName(myName)||isGuestName(myName))await account.setName(gname());location.reload()}
       catch(e){
         if(e&&(e.code==='auth/credential-already-in-use'||e.code==='auth/email-already-in-use')){
           const c=GoogleAuthProvider.credentialFromError(e);if(c){await signInWithCredential(auth,c);location.reload();return}

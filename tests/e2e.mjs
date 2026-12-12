@@ -52,8 +52,11 @@ async function open(ctx,base,errs){
   const pg=await ctx.newPage();
   pg.on('pageerror',e=>errs.push(String(e)));
   await pg.goto(base);await pg.waitForFunction("NET.st!=='wait'",null,{timeout:20000});
+  if(!welcomeChecked&&await pg.evaluate("NET.st==='on'")){welcomeChecked=true;ok(await pg.evaluate("!!document.querySelector('.welcome [data-act=glink]')&&!!document.querySelector('.welcome [data-act=wskip]')"),'ilk açılışta Google ile giriş / girmeden devam seçenekleri');}
+  await pg.evaluate("PROFILE.welcomed=true;saveProfile();render()");
   await pg.evaluate(FAST);return pg;
 }
+let welcomeChecked=false;
 async function play(pages,errs,until='result',max=5000){
   for(let i=0;i<max;i++){
     const st=await Promise.all(pages.map(p=>p.evaluate('G.screen')));
@@ -91,7 +94,9 @@ try{
     console.log('Online');
     let p1=await open(ctx,base,errs),p2=await open(ctx,base,errs);
     ok(await p1.evaluate("NET.st")==='on','bağlandı');
-    ok((await Promise.all([p1,p2].map(p=>p.evaluate("/^[A-Z2-9]{8}$/.test(NET.myName)")))).every(Boolean),'Google ile girmeyenlere 8 karakterlik rastgele ad');
+    const nm=await Promise.all([p1,p2].map(p=>p.evaluate("NET.myName")));
+    ok(nm.every(n=>/^unknown\d{4}$/.test(n))&&nm[0]!==nm[1],`misafirlere sıralı ad (${nm.join(', ')})`);
+    ok(await p1.evaluate("isGuest()&&myArm().p==='plain'&&myArm().i==='UNK'"),'misafir arması kilitli (desensiz, UNK)');
     for(const p of[p1,p2])await p.evaluate("MENU.mode='quick';render();document.querySelector('[data-act=start]').click()");
     // draft ortasinda: rakibin sahadaki yerlesimi iki ekranda ayni
     for(let i=0;i<3000;i++){const r=await Promise.all([p1,p2].map(p=>p.evaluate('G.screen==="game"&&G.phase==="draft"&&G.round>=7')));if(r.every(Boolean)||errs.length)break;await Promise.all([p1,p2].map(p=>p.evaluate(STEP)));await sleep(25)}
@@ -100,7 +105,10 @@ try{
     await play([p1,p2],errs);await same(p1,p2,'hızlı maç');
     const rt=await Promise.all([p1,p2].map(p=>p.evaluate("DXNET.account.rating()")));
     ok(rt.every(x=>x.n===1)&&rt.some(x=>x.r>1000)&&rt.some(x=>x.r<1000)&&Math.abs(rt[0].r+rt[1].r-2000)<=1,`hızlı maç rank puanını değiştirdi (${rt.map(x=>x.r).join(' / ')})`);
-    ok((await p1.evaluate("PROFILE.games[0]&&PROFILE.games[0].m"))==='ranked','dereceli maç profile yazıldı');
+    ok(await p1.evaluate("!!(PROFILE.games[0]&&PROFILE.games[0].vsu)"),'son maçlarda rakibin hesabı kayıtlı');
+    await p1.evaluate("window._g=G;openPeerProfile(PROFILE.games[0].vsu)");await sleep(300);
+    ok(await p1.evaluate("!!(PVIEW&&PVIEW.data&&typeof PVIEW.data.w==='number'&&PVIEW.data.g&&PVIEW.data.g.length===1&&!document.getElementById('pname'))"),'rakibin profili açıldı (yalnızca görüntüleme)');
+    await p1.evaluate("G=window._g;PVIEW=null;render()");
     for(const p of[p1,p2])await p.evaluate("document.querySelector('[data-act=rematch]').click()");
     await sleep(400);await play([p1,p2],errs);await same(p1,p2,'rövanş');
     ok((await Promise.all([p1,p2].map(p=>p.evaluate("DXNET.account.rating().n")))).every(n=>n===2),'rövanş da dereceli sayıldı');

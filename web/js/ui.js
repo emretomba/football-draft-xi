@@ -53,10 +53,21 @@ function modalHTML(){
   return'';
 }
 function aboutHTML(){return modalHTML()}
+/* ilk acilis: Google ile giris ya da girmeden devam */
+function welcomeHTML(){
+  if(G.screen!=='menu'||NET.st!=='on'||PROFILE.welcomed||NATIVE||!isGuest())return'';
+  return`<div class="veil welcome"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="wlc">
+    <div class="wlogo">${armaSVG({s:'round',p:'plain',c1:'#c8322b',c2:'#fbf6ea',i:'XI'},64)}</div>
+    <h3 id="wlc">${T('Football Draft XI’e hoş geldin')}</h3>
+    <p>${T('Google ile giriş yaparsan adın, arman ve ilerlemen her cihazda seninle gelir; ad, kısaltma, desen ve ikinci renk seçimleri açılır.')}</p>
+    <div class="wbtns"><button class="cta" data-act="glink">${T('Google ile giriş yap')}</button><button class="ghost" data-act="wskip">${T('Giriş yapmadan devam et')}</button></div>
+    <p class="small">${T('Giriş yapmadan da her modu oynayabilirsin; sonradan Google ile giriş yaparsan ilerlemen aynen kalır.')}</p>
+  </div></div>`;
+}
 function acctHTML(){
   const A=NET.acct;if(!A)return'';
   if(A.isGoogle())return`<div class="acct"><span>Google: <b>${esc(A.label())}</b></span><button class="ghost sm" data-act="gout">${T('Çıkış')}</button></div>`;
-  return`<div class="acct"><span>${T('Misafir olarak oynuyorsun')}${NATIVE?'':' · '+T('arkadaş listen her cihazda kalsın istersen')}</span>${NATIVE?'':`<button class="ghost sm" data-act="glink">${T('Google ile bağla')}</button>`}</div>`;
+  return`<div class="acct"><span>${T('Misafir olarak oynuyorsun')}${NATIVE?'':' · '+T('arkadaş listen her cihazda kalsın istersen')}</span>${NATIVE?'':`<button class="ghost sm" data-act="glink">${T('Google ile giriş yap')}</button>`}</div>`;
 }
 function netNoteHTML(){
   if(NET.st==='wait')return`<div class="netnote"><span class="spin s"></span> ${T('Online bağlantı kuruluyor…')}</div>`;
@@ -75,7 +86,7 @@ function socialHTML(){
     return h};
   const frRows=fr.map(id=>{const p=on.find(x=>x.by===id);if(p)seen.add(p.peer);
     return`<li><span class="pn">${esc(idName(id))}</span><span class="ps ${p?'on':''}">${p?stTxt(p.presence.st):T('çevrimdışı')}</span>${btns(p,null)}<button class="ghost sm x" data-act="fdel" data-id="${esc(id)}" aria-label="${T('Listeden çıkar')}">×</button></li>`}).join('');
-  const onRows=on.filter(p=>!seen.has(p.peer)).map(p=>`<li><span class="pn">${esc(peerName(p))} ${rankBadge(p.presence&&p.presence.rt,true)}${p.isMe?` <small>(${T('diğer sekmen')})</small>`:''}</span><span class="ps on">${stTxt(p.presence&&p.presence.st)}</span>${btns(p,p.by)}</li>`).join('');
+  const onRows=on.filter(p=>!seen.has(p.peer)).map(p=>`<li><span class="pn">${p.by&&!p.isMe?`<button class="lnk" data-act="pview" data-u="${esc(p.by)}">${esc(peerName(p))}</button>`:esc(peerName(p))} ${rankBadge(p.presence&&p.presence.rt,true)}${p.isMe?` <small>(${T('diğer sekmen')})</small>`:''}</span><span class="ps on">${stTxt(p.presence&&p.presence.st)}</span>${btns(p,p.by)}</li>`).join('');
   return`<div class="social">
     <div><h4>${T('Arkadaşların')}</h4><ul>${frRows||`<li class="empty">${T('Henüz arkadaş yok. Çevrimiçi listeden ya da maç sonunda + Arkadaş ile ekle.')}</li>`}</ul></div>
     <div><h4>${T('Şu an çevrimiçi')}</h4><ul>${onRows||`<li class="empty">${T('Kimse yok. Linki paylaş, arkadaşın açınca burada görünür.')}</li>`}</ul></div></div>`;
@@ -183,7 +194,7 @@ function render(){
   else if(sc==='lobby')h=renderLobby();
   else if(sc==='profile')h=renderProfile();
   else h=renderMenu();
-  if(sc!=='game')h+=inviteHTML()+modalHTML();
+  if(sc!=='game')h+=inviteHTML()+modalHTML()+welcomeHTML();
   app.innerHTML=h;
   setScene(sc==='game'?'game':'menu');
   if(TIMER){const bar=document.querySelector('.timer');if(bar){const left=TIMER.sec-(performance.now()-TIMER.t0)/1000;bar.querySelector('i').style.transform=`scaleX(${Math.max(0,left/TIMER.sec)})`}}

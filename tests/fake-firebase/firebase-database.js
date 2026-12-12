@@ -22,3 +22,4 @@ export async function get(r){return snap(at(r.p))}
 export function onValue(r,cb){if(r.p==='.info/connected'){setTimeout(()=>cb(snap(true)),20);return()=>{}}
   let last;const l=()=>{const v=JSON.stringify(at(r.p));if(v!==last){last=v;cb(snap(at(r.p)))}};L.add(l);setTimeout(l,15);return()=>L.delete(l)}
 export function onDisconnect(r){return{remove:async()=>{dis.set(r.p,1)},cancel:async()=>{dis.delete(r.p)}}}
+export async function runTransaction(r,fn){const v=fn(at(r.p)===undefined?null:JSON.parse(JSON.stringify(at(r.p))));if(v===undefined)return{committed:false,snapshot:snap(at(r.p))};await set(r,v);return{committed:true,snapshot:snap(v)}}

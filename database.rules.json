@@ -7,8 +7,12 @@
           "$peer": {
             ".write": "auth != null && $peer.length <= 24 && (!data.exists() || data.child('by').val() === auth.uid) && (!newData.exists() || newData.child('by').val() === auth.uid)",
             ".validate": "!newData.exists() || (newData.hasChildren(['by','t']) && newData.child('t').isNumber())",
-            "by": {".validate": "newData.val() === auth.uid"},
-            "t": {".validate": "newData.isNumber()"},
+            "by": {
+              ".validate": "newData.val() === auth.uid"
+            },
+            "t": {
+              ".validate": "newData.isNumber()"
+            },
             "p": {}
           }
         }
@@ -18,10 +22,24 @@
       "$uid": {
         ".read": "auth != null",
         ".write": "auth != null && auth.uid === $uid",
-        "name": {".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 18"},
-        "rating": {".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5000"},
-        "rg": {".validate": "newData.isNumber() && newData.val() >= 0"},
-        "$other": {".validate": false}
+        "name": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 18"
+        },
+        "rating": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5000"
+        },
+        "rg": {
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        },
+        "$other": {
+          ".validate": false
+        },
+        "pub": {
+          ".validate": "newData.hasChildren(['ts'])",
+          "g": {
+            ".validate": "newData.hasChildren() || !newData.exists()"
+          }
+        }
       }
     },
     "store": {
@@ -32,6 +50,13 @@
             ".write": "auth != null && auth.uid === $uid"
           }
         }
+      }
+    },
+    "meta": {
+      "guestSeq": {
+        ".read": "auth != null",
+        ".write": "auth != null",
+        ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 9999"
       }
     }
   }

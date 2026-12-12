@@ -1314,7 +1314,7 @@ const CODE_CH='abcdefghjkmnpqrstuvwxyz23456789';
 const newCode=()=>Array.from({length:5},()=>CODE_CH[urnd(CODE_CH.length)]).join('');
 const STAGE_BOT=['kolay','normal','zor'];
 const ST_TXT={idle:T('menüde'),q:T('maç arıyor'),room:T('odada bekliyor'),game:T('maçta')};
-function myName(){return(PROFILE.name||MENU.n1||NET.myName||T('Oyuncu')).slice(0,18)}
+function myName(){if(isGuest()&&NET.myName)return NET.myName;return(PROFILE.name||MENU.n1||NET.myName||T('Oyuncu')).slice(0,18)}
 function peerName(p){const pr=(p&&p.presence)||{};return String(pr.nm||(p&&p.by&&NET.names[p.by])||'Oyuncu').slice(0,18)}
 function others(){return NET.peers.filter(p=>p.kind==='viewer'&&!p.sameTab)}
 function idName(id){const p=others().find(x=>x.by===id);return p?peerName(p):(NET.names[id]||T('Arkadaş'))}
@@ -1351,6 +1351,7 @@ async function netInit(){
   try{if(NET.user){NET.uid=await NET.user.id();const me=await NET.user.me();NET.myName=(me&&me.name||'').split(' ')[0]}}catch(e){}
   try{NET.db=await c.use('db')}catch(e){}
   NET.st='on';
+  syncPub().then(()=>{if(isGuest())pushPub();render()}).catch(()=>{});
   room.onPeers(ch=>{
     NET.peers=ch.peers;const me=ch.peers.find(p=>p.sameTab);if(me)NET.peer=me.peer;
     resolveNames(ch.peers.map(p=>p.by));checkInvites();lobbyTick(true);
@@ -1461,7 +1462,7 @@ function startOnlineMatch(g){
   NET.myIn=[];NET.rin=[];NET.rpos=0;NET.waiter=null;
   g.nr.presence({ep:g.ep,in:[]}).catch(()=>{});
   const pair=[NET.peer,g.partner].sort();
-  newMatch({mode:'online',seed:g.name+'|'+pair.join('|')+'#'+g.ep,side:NET.peer===pair[0]?'A':'B',n1:myName(),n2:g.pnm,arm2:g.parm,ranked:!!g.quick});
+  newMatch({mode:'online',seed:g.name+'|'+pair.join('|')+'#'+g.ep,side:NET.peer===pair[0]?'A':'B',n1:myName(),n2:g.pnm,arm2:g.parm,ranked:!!g.quick,oppUid:g.by||null});
   if(g.quick)G.rank=rankStart(g.prt);
   playMatch();
   const p=g.nr.peers().find(x=>x.peer===g.partner),pr=(p&&p.presence)||{};
@@ -1588,6 +1589,8 @@ document.addEventListener('click',e=>{
   if(a==='music'){toggleMusic();return}
   if(a==='lang'){setLang(LANG==='tr'?'en':'tr');return}
   if(a==='profile'){openProfile();return}
+  if(a==='wskip'){PROFILE.welcomed=true;saveProfile();render();return}
+  if(a==='glink'&&!PROFILE.welcomed){PROFILE.welcomed=true;saveProfile()}
   if(profileClick(a,el))return;
   if(a==='rules'){MODAL='rules';render();return}
   if(a==='tutstart'){MODAL=null;startTutorial();return}
