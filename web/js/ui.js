@@ -75,7 +75,7 @@ function socialHTML(){
     return h};
   const frRows=fr.map(id=>{const p=on.find(x=>x.by===id);if(p)seen.add(p.peer);
     return`<li><span class="pn">${esc(idName(id))}</span><span class="ps ${p?'on':''}">${p?stTxt(p.presence.st):T('çevrimdışı')}</span>${btns(p,null)}<button class="ghost sm x" data-act="fdel" data-id="${esc(id)}" aria-label="${T('Listeden çıkar')}">×</button></li>`}).join('');
-  const onRows=on.filter(p=>!seen.has(p.peer)).map(p=>`<li><span class="pn">${esc(peerName(p))}${p.isMe?` <small>(${T('diğer sekmen')})</small>`:''}</span><span class="ps on">${stTxt(p.presence&&p.presence.st)}</span>${btns(p,p.by)}</li>`).join('');
+  const onRows=on.filter(p=>!seen.has(p.peer)).map(p=>`<li><span class="pn">${esc(peerName(p))} ${rankBadge(p.presence&&p.presence.rt,true)}${p.isMe?` <small>(${T('diğer sekmen')})</small>`:''}</span><span class="ps on">${stTxt(p.presence&&p.presence.st)}</span>${btns(p,p.by)}</li>`).join('');
   return`<div class="social">
     <div><h4>${T('Arkadaşların')}</h4><ul>${frRows||`<li class="empty">${T('Henüz arkadaş yok. Çevrimiçi listeden ya da maç sonunda + Arkadaş ile ekle.')}</li>`}</ul></div>
     <div><h4>${T('Şu an çevrimiçi')}</h4><ul>${onRows||`<li class="empty">${T('Kimse yok. Linki paylaş, arkadaşın açınca burada görünür.')}</li>`}</ul></div></div>`;

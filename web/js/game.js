@@ -430,8 +430,9 @@ function autoFor(kind,t){
 }
 function act(t,kind,ctx={}){
   G.turn=t;
-  if(G.remote&&G.remote[t]){G.ui={kind:'ai',t,what:kind};render();return remoteNext(t,kind,ctx)}
-  if(!G.human[t]){G.ui={kind:'ai',t,what:kind};render();return pause(G.aiDelay).then(()=>aiAct(t,kind,ctx))}
+  const idle=v=>{if(G.ui&&G.ui.kind==='ai'&&G.ui.t===t)G.ui={kind:'wait'};return v};
+  if(G.remote&&G.remote[t]){G.ui={kind:'ai',t,what:kind};render();return remoteNext(t,kind,ctx).then(idle)}
+  if(!G.human[t]){G.ui={kind:'ai',t,what:kind};render();return pause(G.aiDelay).then(()=>aiAct(t,kind,ctx)).then(idle)}
   return new Promise(res=>{
     let fired=false;
     const done=v=>{if(fired)return;fired=true;stopTimer();G.ui={kind:'wait'};if(G.online)sendIn(encIn(kind,v));res(Object.assign({req:!!G.req},v))};
@@ -531,7 +532,7 @@ async function playMatch(){
   await formationPhase();
   G.phase='draft';
   for(let rd=1;rd<=ROUNDS;rd++){
-    G.round=rd;G.taken=[];G.skipRd=new Set();
+    G.round=rd;G.taken=[];G.skipRd=new Set();G.turn=SEQ[rd];G.ui={kind:'wait'};
     const un=unseen(),rich=un.filter(x=>avail(x).length>=6);const j=choice(rich.length?rich:un);G.j=j;G.seen.add(j);G.table=compose(avail(j),0,rd===ROUNDS);
     if(rd===1)await banner('captain');
     if(rd===HIDDEN_ROUND){G.phase='hidden';await banner('hidden')}
@@ -550,7 +551,7 @@ async function orderedRound(rd){
       const r=await act(t,'pick',{k,used});
       if(r.dice){if(r.dice==='shuffle')used.add('shuffle:'+G.j);applyDice(t,r.dice,k);used.add('any');
         if(r.dice!=='shuffle')await revealCombo(G.j,r.dice);await deal(liveTable().length);continue}
-      take(t,r.card,r.slot);feed(t,`<b>${esc(r.card.name)}</b> ${fmtS(r.card.stars)}★${rd===1?' · kaptan':''}`);render();await pause(G.human[t]?450:900);
+      take(t,r.card,r.slot);G.ui={kind:'wait'};G.turn=other(first);feed(t,`<b>${esc(r.card.name)}</b> ${fmtS(r.card.stars)}★${rd===1?' · kaptan':''}`);render();await pause(G.human[t]?450:900);
       if(rd===1){render();await captainPop(t,r.card)}
       break;
     }
@@ -660,7 +661,7 @@ function rerollNote(t,what){
   return overlay(`<div class="rr"><span class="sig ok">⟳</span><h3>${T('{n} zar attı',{n:esc(G.names[t])})}</h3><p>${what}</p></div>`,'rr-ovl',2300);
 }
 async function formationPhase(){
-  G.phase='formation';G.fexcl=null;G.hrr=false;
+  G.phase='formation';G.fexcl=null;G.hrr=false;G.turn='A';G.ui={kind:'wait'};
   await banner('formation');await deal(4);
   for(const t of['A','B']){
     while(true){
@@ -675,7 +676,7 @@ async function formationPhase(){
     }
   }
   G.fexcl=null;
-  for(const t of['A','B'])if(G.human[t])G.lineup[t]=Array(DB.fms[G.fm[t]].length).fill(null);
+  for(const t of['A','B'])if(G.human[t]||G.remote[t])G.lineup[t]=Array(DB.fms[G.fm[t]].length).fill(null);
   render();await pause(500);
 }
 async function managerPhase(){
@@ -707,7 +708,7 @@ async function managerPhase(){
 }
 async function arrangePhase(){
   G.phase='arrange';
-  for(const t of['A','B'])if(!G.human[t]||!G.lineup[t]||G.lineup[t].some(x=>!x)){G.lineup[t]=null;G.lineup[t]=[...lineupOf(t)]}
+  for(const t of['A','B'])if((!G.human[t]&&!G.remote[t])||!G.lineup[t]||G.lineup[t].some(x=>!x)){G.lineup[t]=null;G.lineup[t]=[...lineupOf(t)]}
   G.ready={A:!G.human.A,B:!G.human.B};G.asel={A:null,B:null};
   if(G.online){
     const me=G.me,rem=other(me);
@@ -1092,7 +1093,8 @@ function boardHTML(){
   else{rd=`${G.round}<small>/11</small>`;tag=roundTag()}
   const[L,Rr]=LR();
   const combo=(G.phase==='draft'||G.phase==='hidden')&&G.j!=null?`<span class="combo">${ERA[XIM[G.j].era]} ${lgChip(XIM[G.j].orig)}</span>`:'';
-  return`<div class="board">${teamHTML(L,'L')}<div class="mid"><span class="rd">${rd}</span>${combo}<span class="tag">${esc(tag)}</span></div>${teamHTML(Rr,'R')}</div>`;
+  const tools=`<span class="mtools"><button class="mt ${PROFILE.sfx?'':'off'}" data-act="sfx" aria-pressed="${PROFILE.sfx}" aria-label="${T('Efekt sesleri')}" title="${T('Efekt sesleri')}">${PROFILE.sfx?ICON.sound:ICON.mute}</button><button class="mt ${PROFILE.music?'':'off'}" data-act="music" aria-pressed="${PROFILE.music}" aria-label="${T('Müzik')}" title="${T('Müzik')}">${PROFILE.music?ICON.music:ICON.musicoff}</button></span>`;
+  return`<div class="board">${teamHTML(L,'L')}<div class="mid"><span class="rd">${rd}</span>${combo}<span class="tag">${esc(tag)}</span>${tools}</div>${teamHTML(Rr,'R')}</div>`;
 }
 function promptHTML(){
   const u=G.ui,t=u.t||G.turn;const nm=esc(G.names[t]||'');
@@ -1259,6 +1261,7 @@ function renderResult(){
     verdict=r.pens?(won?T('Penaltılarda {a}-{b} kazandın',{a:r.pens.score[0],b:r.pens.score[1]}):T('Penaltılarda {a}-{b} kaybettin',{a:r.pens.score[0],b:r.pens.score[1]})):r.et?(won?T('Uzatmalarda kazandın'):T('Uzatmalarda kaybettin')):''}
   else stamp=T('{n} KAZANDI',{n:esc(wn).toLocaleUpperCase(LANG)});
   const [L,Rr]=LR();const PW={A:r.pA,B:1-r.pA};
+  const rk=G.rank&&G.rank.r1!=null?`<p class="rankline">${T('Dereceli maç')} · ${rankBadge(G.rank.r1)} <b class="${G.rank.d>=0?'up':'dn'}">${G.rank.d>=0?'+':''}${G.rank.d}</b></p>`:'';
   const why=(r.decided==='upset'?`<b class="upset">${T('SÜRPRİZ!')}</b> ${T('Düşük puanlı takım kazandı')} · `:'')+T('Fark {n} puan',{n:fmt(Math.abs(r.TA.total-r.TB.total))})+wpBar(PW[L],L,Rr);
   const TT={A:r.TA,B:r.TB},cc=x=>x==='A'?'ca':'cb';
   const row=(lbl,k,cls='big')=>`<tr class="${cls}"><td>${lbl}</td><td class="${cc(L)}">${fmt(TT[L][k])}</td><td class="${cc(Rr)}">${fmt(TT[Rr][k])}</td></tr>`;
@@ -1286,7 +1289,7 @@ function renderResult(){
   return`<div class="result">
     <div class="rhead"><span class="stamp-big ${scls}">${stamp}</span><div class="actions">${actions}</div><span></span></div>
     <div class="score">${side(L)}<div class="s">${L==='A'?r.gA:r.gB}<em>–</em>${L==='A'?r.gB:r.gA}</div>${side(Rr,true)}</div>
-    ${verdict?`<div class="verdict">${verdict}</div>`:''}<div class="whyline">${why}</div>
+    ${verdict?`<div class="verdict">${verdict}</div>`:''}<div class="whyline">${why}</div>${rk}
     ${tourBlock}
     <div class="twocol">
       <div class="box2"><h3>${T('Maç raporu')}</h3><div class="events">${ev}</div>${r.pens?`<p class="small" style="margin-top:10px">${T('Uzatmalar da yetmedi. Penaltılarda {n} {a}-{b} kazandı.',{n:esc(wn),a:r.pens.score[0],b:r.pens.score[1]})}</p>${pensDotsHTML(r,false)}`:r.et?`<p class="small" style="margin-top:10px">${T('90 dakika {a}-{b} bitti, {n} uzatmalarda kazandı.',{n:esc(wn),a:r.ft[0],b:r.ft[1]})}</p>`:''}</div>
@@ -1315,6 +1318,26 @@ function myName(){return(PROFILE.name||MENU.n1||NET.myName||T('Oyuncu')).slice(0
 function peerName(p){const pr=(p&&p.presence)||{};return String(pr.nm||(p&&p.by&&NET.names[p.by])||'Oyuncu').slice(0,18)}
 function others(){return NET.peers.filter(p=>p.kind==='viewer'&&!p.sameTab)}
 function idName(id){const p=others().find(x=>x.by===id);return p?peerName(p):(NET.names[id]||T('Arkadaş'))}
+/* ---- rank (Elo): yalnizca online hizli maclar sayilir ----
+   Mac basinda kayip varsayilip yazilir (yarida birakan puan kaybeder), mac bitince gercek sonuc yazilir.
+   Sunucu olmadigi icin puani her oyuncu kendi hesabina yazar. */
+const RANK_TIERS=[[0,'bronze','Bronz','#a0643a'],[900,'silver','Gümüş','#8c96a3'],[1100,'gold','Altın','#d4a017'],[1300,'plat','Platin','#3fa3a0'],[1500,'diamond','Elmas','#5b6cff']];
+function rankTier(r){let t=RANK_TIERS[0];for(const x of RANK_TIERS)if(r>=x[0])t=x;return{k:t[1],n:T(t[2]),c:t[3]}}
+function myRating(){try{if(NET.acct&&NET.acct.rating)return NET.acct.rating()}catch(e){}return null}
+function rankBadge(r,small){if(typeof r!=='number')return'';const t=rankTier(r);return`<span class="rank ${small?'sm':''}" style="--rk:${t.c}" title="${t.n} · ${Math.round(r)}">${t.n}${small?'':' · '+Math.round(r)}</span>`}
+function rankStart(prt){
+  const me=myRating();if(!me||!NET.acct)return null;
+  const opp=typeof prt==='number'?prt:1000,E=1/(1+Math.pow(10,(opp-me.r)/400)),K=me.n<10?40:24;
+  const R={r0:me.r,n0:me.n,opp,E,K};
+  NET.acct.setRating(me.r+K*(0-E),me.n+1);
+  return R;
+}
+function rankFinish(out){
+  const R=G.rank;if(!R||R.done||!NET.acct)return;R.done=true;
+  const S=out==='w'?1:out==='d'?.5:0,nr=Math.round(R.r0+R.K*(S-R.E));R.r1=nr;R.d=nr-Math.round(R.r0);
+  NET.acct.setRating(nr,R.n0+1);
+  const g=NET.game;if(g&&g.nr&&!g.gone)g.nr.presence({rt:nr}).catch(()=>{});lobbyPresence();
+}
 function fmtT(ms){const s=Math.max(0,Math.floor(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 
 async function netInit(){
@@ -1357,7 +1380,7 @@ function delFriend(id){NET.friends=NET.friends.filter(x=>x!==id);saveFriends();n
 function lobbyPresence(){
   if(!NET.room)return;const L=NET.lob,g=NET.game;
   const st=g&&g.started&&!g.gone?'game':L?(L.kind==='friend'?'room':'q'):'idle';
-  NET.room.presence({nm:myName(),st,q:L&&L.q?L.q:null,since:L?L.since:null,inv:NET.inv||null}).catch(()=>{});
+  const mr=myRating();NET.room.presence({nm:myName(),st,q:L&&L.q?L.q:null,since:L?L.since:null,inv:NET.inv||null,rt:mr?mr.r:null}).catch(()=>{});
 }
 function netRender(force){
   if(!G||G.screen==='game')return;
@@ -1401,7 +1424,7 @@ async function openGameRoom(name,{partner=null,friend=false}={}){
   let nr;try{nr=await NET.room.join(name)}catch(e){if(NET.game===g){NET.game=null;toast('Odaya girilemedi');if(friend){cancelLobby();G={screen:'menu'};render()}}return}
   if(NET.game!==g){try{nr.leave()}catch(e){}return}
   g.nr=nr;
-  nr.presence({nm:myName(),w:partner,hello:1,since:g.since,ep:0,in:[],arm:myArm()}).catch(()=>{});
+  const mr=myRating();nr.presence({nm:myName(),w:partner,hello:1,since:g.since,ep:0,in:[],arm:myArm(),rt:mr?mr.r:null}).catch(()=>{});
   g.unsub=nr.onPeers(ch=>onGamePeers(g,ch),()=>{if(NET.game===g&&g.started)partnerGone(T('Bağlantı koptu — maça yapay zekâyla devam'))});
 }
 function onGamePeers(g,ch){
@@ -1423,13 +1446,14 @@ function onGamePeers(g,ch){
   const p=ps.find(x=>x.peer===g.partner);
   if(!p){if(!g.missAt)g.missAt=Date.now();return}
   g.missAt=0;
-  const pr=p.presence||{};g.prm=+pr.rm||0;
+  const pr=p.presence||{};g.prm=+pr.rm||0;if(typeof pr.rt==='number')g.prt=pr.rt;
   if(pr.ep===g.ep&&Array.isArray(pr.in)){NET.rin=pr.in;pumpRemote()}
   if(G.screen==='result'){if(g.rm&&(g.prm===g.rm||pr.ep===g.rm))startRematch();else netRender()}
 }
 function beginOnline(g,p){
   g.started=true;g.ep=1;g.by=p.by||null;g.pnm=peerName(p);g.deadline=0;g.parm=p.presence&&p.presence.arm||null;
-  const L=NET.lob;NET.lob=null;NET.inv=null;NET.invite=null;lobbyPresence();
+  g.prt=p.presence&&typeof p.presence.rt==='number'?p.presence.rt:null;
+  const L=NET.lob;g.quick=!!(L&&L.kind==='quick');NET.lob=null;NET.inv=null;NET.invite=null;lobbyPresence();
   if(!(L&&L.kind==='tour'))TOUR=null;
   startOnlineMatch(g);
 }
@@ -1437,7 +1461,8 @@ function startOnlineMatch(g){
   NET.myIn=[];NET.rin=[];NET.rpos=0;NET.waiter=null;
   g.nr.presence({ep:g.ep,in:[]}).catch(()=>{});
   const pair=[NET.peer,g.partner].sort();
-  newMatch({mode:'online',seed:g.name+'|'+pair.join('|')+'#'+g.ep,side:NET.peer===pair[0]?'A':'B',n1:myName(),n2:g.pnm,arm2:g.parm});
+  newMatch({mode:'online',seed:g.name+'|'+pair.join('|')+'#'+g.ep,side:NET.peer===pair[0]?'A':'B',n1:myName(),n2:g.pnm,arm2:g.parm,ranked:!!g.quick});
+  if(g.quick)G.rank=rankStart(g.prt);
   playMatch();
   const p=g.nr.peers().find(x=>x.peer===g.partner),pr=(p&&p.presence)||{};
   if(pr.ep===g.ep&&Array.isArray(pr.in)){NET.rin=pr.in;pumpRemote()}
