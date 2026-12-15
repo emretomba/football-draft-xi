@@ -362,6 +362,7 @@ const EN={
   "Turnuva kur · link al":"Create tournament · get link",
   "Turnuva kodu ya da linki":"Tournament code or link",
   "Başlat":"Start",
+  "Tam ekran oyna":"Play full screen","Safari’de Paylaş → Ana Ekrana Ekle: oyun tarayıcı çubukları olmadan tam ekran açılır.":"In Safari tap Share → Add to Home Screen: the game opens full screen without the browser bars.",
   "dereceli":"ranked","Dereceli maç":"Ranked match","Rank":"Rank","puan":"pts","{n} dereceli maç":"{n} ranked matches",
   "Rank için online hızlı maç oyna.":"Play online quick matches to get a rank.",
   "Sayaçlar ve son maçlar yalnızca online maçları gösterir.":"Counters and recent matches only include online matches.",

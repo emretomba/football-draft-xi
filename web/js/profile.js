@@ -58,7 +58,7 @@ function loadProfile(){
     stats:Object.assign({w:0,d:0,l:0},p.stats||{}),games:Array.isArray(p.games)?p.games.slice(0,10):[],
     picks:p.picks&&typeof p.picks==='object'?p.picks:{},fms:p.fms&&typeof p.fms==='object'?p.fms:{},
     tut:!!p.tut,lang:p.lang||null,sfx:p.sfx!==false,music:p.music!==false,v:p.v|0,
-    tw:p.tw|0,tp:p.tp|0,ts:+p.ts||0,welcomed:!!p.welcomed};
+    tw:p.tw|0,tp:p.tp|0,ts:+p.ts||0,welcomed:!!p.welcomed,a2hs:!!p.a2hs};
 }
 let PROFILE=loadProfile();
 (function migrate(){
@@ -124,7 +124,7 @@ function gamesHTML(list,own){
   if(!list||!list.length)return`<p class="small">${own?T('Henüz online maç yok. İlk maçından sonra burada görünür.'):T('Henüz online maç yok.')}</p>`;
   return list.slice(0,10).map(g=>{
     if(g.k==='tour'){
-      const rr=(g.rr||[]).map(x=>`<i class="rr ${x}">${x==='w'?'W':'L'}</i>`).join('');
+      const rr=(g.rr||[]).map(x=>`<i class="twl ${x}">${x==='w'?'W':'L'}</i>`).join('');
       return`<div class="g tourg"><span class="r" style="background:${g.won?'var(--mustard)':'var(--ink)'}">🏆</span><span class="vs">${T('Turnuva')} · <b>${g.won?T('Şampiyon'):esc(TOUR_END(g.st))}</b></span><span class="rrs">${rr}</span></div>`;
     }
     const vs=g.vsu?`<button class="lnk" data-act="pview" data-u="${esc(g.vsu)}">${esc(g.vs)}</button>`:esc(g.vs);

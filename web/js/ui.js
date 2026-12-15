@@ -154,12 +154,16 @@ function renderMenu(){
     <button class="cta" data-act="start" ${net?'':'disabled'}>${T('Oda kur · link al')}</button>
     <div class="field"><label class="label" for="code">${T('Arkadaşının oda kodu ya da linki')}</label><div class="joinrow"><input type="text" id="code" maxlength="80" placeholder="${T('ör. k7m2p')}" value="${esc(M.code)}" autocomplete="off"><button class="ghost" data-act="fjoin" ${net?'':'disabled'}>${T('Katıl')}</button></div></div>
     ${socialHTML()}`;
-  const tut=!PROFILE.tut?`<div class="tutcard"><div><b>${T('Yeni misin?')}</b><span>${T('Öğretici maçta adım adım öğren (bota karşı).')}</span></div><button class="ghost sm" data-act="tutstart">${T('Başla')}</button><button class="ghost sm x" data-act="tutskip" aria-label="${T('Geç')}">×</button></div>`:'';
+  // iPhone/iPad Safari: tam ekran icin ana ekrana ekleme ipucu (tarayici cubuklari ekrani daraltiyor)
+  const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const a2hs=ios&&!navigator.standalone&&!NATIVE&&!PROFILE.a2hs?`<div class="tutcard a2hs"><div><b>${T('Tam ekran oyna')}</b><span>${T('Safari’de Paylaş → Ana Ekrana Ekle: oyun tarayıcı çubukları olmadan tam ekran açılır.')}</span></div><button class="ghost sm x" data-act="a2hsx" aria-label="${T('Kapat')}">×</button></div>`:'';
+  const tut=a2hs?a2hs:!PROFILE.tut?`<div class="tutcard"><div><b>${T('Yeni misin?')}</b><span>${T('Öğretici maçta adım adım öğren (bota karşı).')}</span></div><button class="ghost sm" data-act="tutstart">${T('Başla')}</button><button class="ghost sm x" data-act="tutskip" aria-label="${T('Geç')}">×</button></div>`:'';
   const pos=[[0,40,-9],[100,20,-4],[200,6,1],[300,16,6]];
   return`${topbarHTML()}<div class="menu">
     <div class="brand"><span class="kick">${T('Futbol draft albümü')}</span><h1><small>FOOTBALL</small>DRAFT<br><span>XI</span></h1>
       <p>${T('Beş dönem, {l} lig, {c} kart. Rakibinle aynı masadan sırayla seç, en güçlü on biri sen kur.',{l:LG_FAMILIES.length,c:CARD_COUNT})}</p>
       <div class="fan" aria-hidden="true">${fan.map((c,i)=>rcHTML(c,{size:'m',cls:'static',style:`left:${pos[i][0]}px;top:${pos[i][1]}px;transform:rotate(${pos[i][2]}deg)`})).join('')}</div>
+      ${tut?`<div class="sidetut">${tut}</div>`:''}
     </div>
     <div class="panel">
       ${tut}

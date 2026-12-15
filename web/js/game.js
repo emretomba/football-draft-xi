@@ -1595,6 +1595,7 @@ document.addEventListener('click',e=>{
   if(a==='music'){toggleMusic();return}
   if(a==='lang'){setLang(LANG==='tr'?'en':'tr');return}
   if(a==='profile'){openProfile();return}
+  if(a==='a2hsx'){PROFILE.a2hs=true;saveProfile();render();return}
   if(a==='wskip'){PROFILE.welcomed=true;saveProfile();render();return}
   if(a==='glink'&&!PROFILE.welcomed){PROFILE.welcomed=true;saveProfile()}
   if(profileClick(a,el))return;
