@@ -1115,7 +1115,8 @@ function promptHTML(){
   let pd='';
   if(u.kind==='pick'&&G.human[t]&&!G.revealing){const die=(k,l)=>{const ok=diceAllowed(t,k,u.ctx),tip=ok?l:l+' · '+diceWhy(t,k,u.ctx);return`<button class="wdie ${ok?'':'off'}" data-act="dice" data-kind="${k}" ${ok?'':'aria-disabled="true"'} aria-label="${tip}" title="${tip}">${DIE_SVG}</button>`};
     pd=`<span class="pdice">${die('era',T('Dönemi çevir'))}${die('league',T('Ligi çevir'))}${die('shuffle',T('Masayı karıştır'))}</span>`}
-  return`<div class="prompt t${t}"><span class="dot"></span><span>${txt}</span>${pd}</div>${timer}`;
+  const cf=(u.kind==='pick'||u.kind==='hidden')&&G.human[t]&&!G.revealing?'<span class="fitln carfit"></span>':'';
+  return`<div class="prompt t${t}"><span class="dot"></span><span>${txt}</span>${pd}${cf}</div>${timer}`;
 }
 function reqBar(label){
   const u=G.ui,t=u.t;if(!G.human[t]||!u.ctx||u.ctx.again)return'';
@@ -1216,7 +1217,7 @@ function midHTML(){
     const offMsg=G.excl===c?T('Rakibe gitti'):(dis?T('İkinci kaleci alınamaz'):'');
     return rowHTML(c,{disabled:!canAct||dis,off:dis,eval:ev,offMsg,deal,canSel:canAct&&!dis,sel:canAct&&G.pickSel===c.id,cap:G.round===1&&canAct,free:ev?freeSet:null});
   }).join('');
-  return`${head}${promptHTML()}<div class="tablecol t${t} ${sp}">${rows}</div>
+  return`${head}${promptHTML()}<div class="tablecol car t${t} ${sp}"><i class="cpad"></i>${rows}<i class="cpad"></i></div>
     ${humanTurn&&u.kind==='hidden'?reqBar(T('Masayı karıştır · 1 zar')):''}${mstrip()}`;
 }
 /* yan panel: bir takimin sahasi */
@@ -1231,6 +1232,7 @@ function sideHTML(t,opt={}){
   return`<div class="sqd t${t} ${mode?'active':''}" id="side${t}"><header><span class="tn">${armaSVG(G.arms&&G.arms[t],20,G.names[t])}<span>${esc(G.names[t])}</span></span><span class="label">${fmN(G.fm[t])}${G.mgr[t]?' · '+esc(G.mgr[t].name):''}</span></header>
     ${G.fm[t]?pitchHTML(t,{mode}):'<div class="pitch"><span class="hw"></span><span class="circ"></span></div>'}${pitchListHTML(t,mode)}
     <div class="sumrow"><div class="st"><span>${T('Yıldız')}</span><b>${fmt(TT.stars)}</b></div><i>+</i><div class="st k" title="${T('Uyruk')} +${fmt(TT.nat)} · ${T('Kaptan')} +${fmt(TT.cap)} · ${T('Lig')} +${fmt(TT.lg)} · ${T('Era')} +${fmt(TT.era)}${G.mgr[t]?' · '+T('Direktör')+' +'+fmt(TT.mgr):''}"><span>${T('Kimya')}</span><b>${fmt(TT.chem)}</b></div>${TT.fb?`<i>+</i><div class="st f" title="${T('Formasyon bonusu')}"><span>${T('Formasyon')}</span><b>${fmt(TT.fb)}</b></div>`:''}<i>=</i><div class="st t"><span>${T('Puan')}</span><b>${fmt(TT.total)}</b></div></div>
+    ${opt.static?`<div class="chemln">${T('Kimya')}: ${T('uyruk')} +${fmt(TT.nat)} · ${T('kaptan')} +${fmt(TT.cap)} · ${T('lig')} +${fmt(TT.lg)} · ${T('era')} +${fmt(TT.era)}${G.mgr[t]?' · '+T('direktör')+' +'+fmt(TT.mgr):''}</div>`:''}
     ${arr?`<div class="arrbar">${G.ready[t]?`<span class="okc">${T('Hazır')} ✓</span>`:`<button class="ghost" data-act="reset" data-t="${t}">${T('En iyi diziliş')}</button><button class="go t${t}" data-act="arrready" data-t="${t}">${T('Hazırım')}</button>`}</div>`:''}
   </div>`;
 }
@@ -1241,7 +1243,8 @@ function veilHTML(){
 }
 function renderGame(){
   const[L,Rr]=LR();
-  return`<div class="game ${G.revealing?'rev':''}">${boardHTML()}<div class="arena"><div class="atop">${topHTML()}</div>
+  const drf=(G.phase==='draft'||G.phase==='hidden')&&G.j!=null;
+  return`<div class="game ${G.revealing?'rev':''} ${drf?'drf':''}">${boardHTML()}<div class="arena"><div class="atop">${topHTML()}</div>
     <div class="aside sideL">${sideHTML(L)}</div>
     <section class="midc ${special()}">${midHTML()}</section>
     <div class="aside sideR">${sideHTML(Rr)}</div></div></div>`+veilHTML();
@@ -1288,22 +1291,26 @@ function renderResult(){
       actions=`${TOUR.kind==='priv'?'':`<button class="cta" data-act="tour">${T('Yeni turnuva')}</button>`}${friendBtn()}<button class="ghost" data-act="menu">${T('Menü')}</button>`;
     }else actions=`<button class="cta" data-act="next">${T('Sıradaki: {s}',{s:STAGES[TOUR.stage+1]})}</button>${friendBtn()}<button class="ghost" data-act="menu">${T('Menü')}</button>`;
   }else actions=resultActions();
+  if(G.rtabFor!==r){G.rtabFor=r;G.rtab='m'}
+  const rt=G.rtab||'m';
+  const tabs=`<div class="rtabs" role="tablist">${[['m',T('Maç')],['s',T('Kadrolar')],...(tourBlock?[['t',T('Turnuva')]]:[])].map(([k,l])=>`<button role="tab" class="${k===rt?'on':''}" aria-selected="${k===rt}" data-act="rtab" data-k="${k}">${l}</button>`).join('')}</div>`;
   const side=(t,R)=>`<div class="side ${R?'R':''} t${t}">${armaSVG(G.arms&&G.arms[t],40,G.names[t])}<div><b>${esc(G.names[t])}</b><span>${fmN(G.fm[t])} · ${flag(G.mgr[t].nat)} ${esc(G.mgr[t].name)}</span></div></div>`;
-  return`<div class="result">
+  return`<div class="result" data-rt="${rt}">
     <div class="rhead"><span class="stamp-big ${scls}">${stamp}</span><div class="actions">${actions}</div><span></span></div>
     <div class="score">${side(L)}<div class="s">${L==='A'?r.gA:r.gB}<em>–</em>${L==='A'?r.gB:r.gA}</div>${side(Rr,true)}</div>
-    ${verdict?`<div class="verdict">${verdict}</div>`:''}<div class="whyline">${why}</div>${rk}
-    ${tourBlock}
-    <div class="twocol">
+    ${tabs}
+    ${verdict?`<div class="verdict" data-tab="m">${verdict}</div>`:''}<div class="whyline" data-tab="m">${why}</div>${rk?`<div data-tab="m">${rk}</div>`:''}
+    ${tourBlock?`<div class="tblock" data-tab="t">${tourBlock}</div>`:''}
+    <div class="twocol" data-tab="m">
       <div class="box2"><h3>${T('Maç raporu')}</h3><div class="events">${ev}</div>${r.pens?`<p class="small" style="margin-top:10px">${T('Uzatmalar da yetmedi. Penaltılarda {n} {a}-{b} kazandı.',{n:esc(wn),a:r.pens.score[0],b:r.pens.score[1]})}</p>${pensDotsHTML(r,false)}`:r.et?`<p class="small" style="margin-top:10px">${T('90 dakika {a}-{b} bitti, {n} uzatmalarda kazandı.',{n:esc(wn),a:r.ft[0],b:r.ft[1]})}</p>`:''}</div>
       <div class="box2 mvp"><h3>${T('Maçın yıldızı')}</h3>${rcHTML(mv.c,{size:'m',cls:'static'})}<span class="small">${[mv.g?T('{n} gol',{n:mv.g}):'',mv.a?T('{n} asist',{n:mv.a}):''].filter(Boolean).join(' · ')||T('Sahanın en iyisi')}</span></div>
-      <div class="box2"><h3>${T('Puan dökümü')}</h3><table class="brk"><tr><th></th><th class="${cc(L)}">${esc(shortName(G.names[L]))}</th><th class="${cc(Rr)}">${esc(shortName(G.names[Rr]))}</th></tr>
+      <div class="box2 brkbox"><h3>${T('Puan dökümü')}</h3><table class="brk"><tr><th></th><th class="${cc(L)}">${esc(shortName(G.names[L]))}</th><th class="${cc(Rr)}">${esc(shortName(G.names[Rr]))}</th></tr>
         ${row(T('Yıldız'),'stars')}${row(T('Kimya'),'chem','big k')}
         <tr class="sub"><td>${T('uyruk · kaptan · lig · era · direktör')}</td><td class="${cc(L)}">${[TT[L].nat,TT[L].cap,TT[L].lg,TT[L].era,TT[L].mgr].map(fmt).join(' · ')}</td><td class="${cc(Rr)}">${[TT[Rr].nat,TT[Rr].cap,TT[Rr].lg,TT[Rr].era,TT[Rr].mgr].map(fmt).join(' · ')}</td></tr>
         ${TT[L].fb||TT[Rr].fb?row(T('Formasyon bonusu'),'fb'):''}
         <tr class="tot"><td>${T('Puan')}</td><td class="${cc(L)}">${fmt(TT[L].total)}</td><td class="${cc(Rr)}">${fmt(TT[Rr].total)}</td></tr></table></div>
     </div>
-    <div class="squads">${[L,Rr].map(squadHTML).join('')}</div>
+    <div class="squads" data-tab="s">${[L,Rr].map(squadHTML).join('')}</div>
   </div>`;
 }
 
@@ -1636,6 +1643,7 @@ document.addEventListener('click',e=>{
   if(a==='tour'){const k=TOUR&&TOUR.kind;leaveGame();leaveTourRoom();if(k==='pub'){TOUR=null;startPubTour();return}TOUR=newTour(false);startTourMatch();return}
   if(a==='ready'&&G.veil){G.veil.resolve();return}
   if(a==='skip'){skipAnims();return}
+  if(a==='rtab'){const k=el.dataset.k;G.rtab=k;const R=document.querySelector('.result');if(R){R.dataset.rt=k;R.querySelectorAll('.rtabs button').forEach(b=>{const on=b.dataset.k===k;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)})}return}
   if(a==='peek'){peekCard(el);return}
   if(!u.resolve)return;
   if((a==='card'||a==='sel')&&(u.kind==='pick'||u.kind==='hidden')){
@@ -1678,3 +1686,45 @@ document.addEventListener('click',e=>{
   }
 });
 addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.peek').forEach(x=>x.remove())});
+
+/* ---- telefon: kart karuseli (kisa yatay ekran) ----
+   Ortadaki kart buyuk ve net, bir yanindakiler soluk ve egik (yelpaze); kaydirarak gezilir. */
+const CAR_MQ=window.matchMedia?matchMedia('(orientation:landscape) and (max-height:540px)'):null;
+const CAR={key:'',i:0};
+function carTiles(el){return[...el.querySelectorAll(':scope>.tile')]}
+function carPaint(el){
+  const on=CAR_MQ&&CAR_MQ.matches,tiles=carTiles(el);
+  if(!on){tiles.forEach(t=>{t.style.transform='';t.style.opacity='';t.style.zIndex=''});return}
+  const c=el.scrollLeft+el.clientWidth/2;let best=0,bd=1e9;
+  tiles.forEach((t,k)=>{
+    const w=t.offsetWidth||1,d=(t.offsetLeft+w/2-c)/(w*.78),a=Math.abs(d),m=Math.min(a,1);
+    if(a<bd){bd=a;best=k}
+    t.style.transform=`translateY(${(m*10).toFixed(1)}px) rotate(${(Math.max(-1.4,Math.min(1.4,d))*9).toFixed(2)}deg) scale(${(1-.2*m).toFixed(3)})`;
+    t.style.opacity=a<=1?(1-.55*a).toFixed(3):Math.max(0,.45-(a-1)*.9).toFixed(3);
+    t.style.zIndex=String(20-Math.round(a*4));
+    t.classList.toggle('cur',a<.5);
+  });
+  const cf=document.querySelector('.carfit'),ct=tiles[best];if(cf){const f=ct&&ct.querySelector('.fitln');const h=f?f.innerHTML:'';if(cf.innerHTML!==h)cf.innerHTML=h}
+  return best;
+}
+function carGo(el,i,smooth){const t=carTiles(el)[i];if(!t)return;el.scrollTo({left:t.offsetLeft+t.offsetWidth/2-el.clientWidth/2,behavior:smooth?'smooth':'auto'})}
+function carInit(){
+  const el=document.querySelector('.tablecol.car');if(!el)return;
+  const key=(G.table||[]).map(c=>c.id).join(',');
+  if(key!==CAR.key){CAR.key=key;CAR.i=0}
+  const tiles=carTiles(el);
+  if(G.pickSel){const k=tiles.findIndex(t=>t.querySelector('[data-id="'+G.pickSel+'"]'));if(k>=0)CAR.i=k}
+  CAR.i=Math.min(CAR.i,Math.max(0,tiles.length-1));
+  if(CAR_MQ&&CAR_MQ.matches)carGo(el,CAR.i,false);
+  carPaint(el);
+  let raf=0;
+  el.addEventListener('scroll',()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const b=carPaint(el);if(b!=null)CAR.i=b})},{passive:true});
+  // yan karta dokunulunca once ortaya gelir
+  el.addEventListener('click',e=>{
+    if(!(CAR_MQ&&CAR_MQ.matches))return;
+    const tile=e.target.closest('.tile');if(!tile)return;const k=carTiles(el).indexOf(tile);
+    if(k>=0&&k!==CAR.i){e.stopPropagation();e.preventDefault();CAR.i=k;carGo(el,k,true)}
+  },true);
+}
+if(CAR_MQ){const f=()=>{const el=document.querySelector('.tablecol.car');if(el){carGo(el,CAR.i,false);carPaint(el)}};
+  CAR_MQ.addEventListener?CAR_MQ.addEventListener('change',f):CAR_MQ.addListener(f);window.addEventListener('resize',f)}

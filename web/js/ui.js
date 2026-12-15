@@ -211,5 +211,6 @@ function render(){
   app.innerHTML=h;
   setScene(sc==='game'?'game':'menu');
   if(TIMER){const bar=document.querySelector('.timer');if(bar){const left=TIMER.sec-(performance.now()-TIMER.t0)/1000;bar.querySelector('i').style.transform=`scaleX(${Math.max(0,left/TIMER.sec)})`}}
+  if(sc==='game'&&typeof carInit==='function')carInit();
   if(typeof tutAfterRender==='function')tutAfterRender();
 }
