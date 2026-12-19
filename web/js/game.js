@@ -1234,7 +1234,9 @@ function sideHTML(t,opt={}){
     if(u.kind==='arrange'&&G.human[t]&&!(G.ready&&G.ready[t]))mode='arrange';
   }
   const arr=!opt.static&&u.kind==='arrange'&&G.human[t];
-  return`<div class="sqd t${t} ${mode?'active':''}" id="side${t}"><header><span class="tn">${armaSVG(G.arms&&G.arms[t],20,G.names[t])}<span>${esc(G.names[t])}</span></span><span class="label">${fmN(G.fm[t])}${G.mgr[t]?' · '+esc(G.mgr[t].name):''}</span></header>
+  const turn=!opt.static&&G.screen==='game'&&G.turn===t&&u.kind&&u.kind!=='wait'&&u.kind!=='arrange';
+  const spips=opt.static?'':`<span class="spips" title="${T('Kalan zar')}">${Array.from({length:DICE},(_,i)=>`<span class="pip ${i<G.dice[t]?'full':''}"></span>`).join('')}</span>`;
+  return`<div class="sqd t${t} ${mode?'active':''} ${turn?'turn':''}" id="side${t}"><header><span class="tn">${armaSVG(G.arms&&G.arms[t],20,G.names[t])}<span>${esc(G.names[t])}</span></span>${spips}<span class="label">${fmN(G.fm[t])}${G.mgr[t]?' · '+esc(G.mgr[t].name):''}</span></header>
     ${G.fm[t]?pitchHTML(t,{mode}):'<div class="pitch"><span class="hw"></span><span class="circ"></span></div>'}${pitchListHTML(t,mode)}
     <div class="sumrow"><div class="st"><span>${T('Yıldız')}</span><b>${fmt(TT.stars)}</b></div><i>+</i><div class="st k" title="${T('Uyruk')} +${fmt(TT.nat)} · ${T('Kaptan')} +${fmt(TT.cap)} · ${T('Lig')} +${fmt(TT.lg)} · ${T('Era')} +${fmt(TT.era)}${G.mgr[t]?' · '+T('Direktör')+' +'+fmt(TT.mgr):''}"><span>${T('Kimya')}</span><b>${fmt(TT.chem)}</b></div>${TT.fb?`<i>+</i><div class="st f" title="${T('Formasyon bonusu')}"><span>${T('Formasyon')}</span><b>${fmt(TT.fb)}</b></div>`:''}<i>=</i><div class="st t"><span>${T('Puan')}</span><b>${fmt(TT.total)}</b></div></div>
     ${opt.static?`<div class="chemln">${T('Kimya')}: ${T('uyruk')} +${fmt(TT.nat)} · ${T('kaptan')} +${fmt(TT.cap)} · ${T('lig')} +${fmt(TT.lg)} · ${T('era')} +${fmt(TT.era)}${G.mgr[t]?' · '+T('direktör')+' +'+fmt(TT.mgr):''}</div>`:''}
@@ -1719,8 +1721,17 @@ function carInit(){
   {const ts=carTiles(el),cu=ts[CAR.i];if(cu&&cu.classList.contains('gone')){const k=ts.findIndex(t=>!t.classList.contains('gone')&&!t.classList.contains('off'));if(k>=0)CAR.i=k}}
   if(G.pickSel){const k=carTiles(el).findIndex(t=>t.querySelector('[data-id="'+G.pickSel+'"]'));if(k>=0)CAR.i=k}
   carShow(el);
-  let x0=null,y0=0;
-  el.addEventListener('touchstart',e=>{const p=e.touches[0];x0=p.clientX;y0=p.clientY},{passive:true});
-  el.addEventListener('touchend',e=>{if(x0==null)return;const p=e.changedTouches[0],dx=p.clientX-x0,dy=p.clientY-y0;x0=null;
-    if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.3)carMove(dx<0?1:-1)},{passive:true});
+  let x0=null,y0=0,dx=0,horiz=null,tile=null;
+  const n=()=>carTiles(el).length;
+  el.addEventListener('touchstart',e=>{const p=e.touches[0];x0=p.clientX;y0=p.clientY;dx=0;horiz=null;tile=el.querySelector(':scope>.tile.cur');if(tile){tile.classList.remove('snap','slide-l','slide-r');tile.classList.add('drag')}},{passive:true});
+  el.addEventListener('touchmove',e=>{if(x0==null||!tile)return;const p=e.touches[0];dx=p.clientX-x0;const dy=p.clientY-y0;
+    if(horiz===null&&(Math.abs(dx)>6||Math.abs(dy)>6))horiz=Math.abs(dx)>Math.abs(dy);if(!horiz)return;
+    const edge=(dx>0&&CAR.i===0)||(dx<0&&CAR.i===n()-1),v=edge?dx*.3:dx;
+    tile.style.transform=`translateX(${v}px) rotate(${v*.03}deg)`;tile.style.opacity=String(Math.max(.35,1-Math.abs(v)/320))},{passive:true});
+  const end=()=>{if(x0==null)return;x0=null;if(!tile)return;const t0=tile;tile=null;t0.classList.remove('drag');
+    const go=horiz&&Math.abs(dx)>45&&!((dx>0&&CAR.i===0)||(dx<0&&CAR.i===n()-1));
+    if(!go){t0.classList.add('snap');t0.style.transform='';t0.style.opacity='';return}
+    const d=dx<0?1:-1;t0.classList.add('snap');t0.style.transform=`translateX(${-d*110}%) rotate(${-d*6}deg)`;t0.style.opacity='0';
+    setTimeout(()=>{t0.classList.remove('snap');t0.style.transform='';t0.style.opacity='';carMove(d)},150)};
+  el.addEventListener('touchend',end,{passive:true});el.addEventListener('touchcancel',end,{passive:true});
 }

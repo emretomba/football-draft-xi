@@ -1002,16 +1002,16 @@ input:disabled{opacity:.7;cursor:not-allowed}
 }
 
 /* ======== TELEFON YATAY v3: ust satirda takimlar + etiketli zarlar, yanlarda saha, ortada tek kart ======== */
-.wtools,.prd,.carr,.ccount{display:none}
+.wtools,.prd,.carr,.ccount,.sqd .spips{display:none}
 @keyframes carInL{from{transform:translateX(34px);opacity:.25}to{transform:none;opacity:1}}
 @keyframes carInR{from{transform:translateX(-34px);opacity:.25}to{transform:none;opacity:1}}
 @media (orientation:landscape) and (max-height:540px){
-  #app .game{display:grid;grid-template-columns:minmax(0,1fr) 96px minmax(250px,300px) 96px minmax(0,1fr);
-    grid-template-rows:auto minmax(0,1fr);grid-template-areas:"tL wh wh wh tR" "sL sL mc sR sR";
-    gap:6px 8px;height:calc(var(--appH,100dvh) - 8px);padding:4px 8px;max-width:none;margin:0}
-  #app .game.ph-formation,#app .game.ph-manager,#app .game.ph-rps,#app .game.ph-penalty{grid-template-columns:minmax(0,.72fr) 40px minmax(0,1.6fr) 40px minmax(0,.72fr)}
+  #app .game{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,300px) minmax(0,1fr);
+    grid-template-rows:auto minmax(0,1fr);grid-template-areas:"wh wh wh" "sL mc sR";
+    gap:6px 8px;height:calc(var(--appH,100dvh) - 16px);padding:4px 8px;max-width:none;margin:0}
+  #app .game.ph-formation,#app .game.ph-manager,#app .game.ph-rps,#app .game.ph-penalty{grid-template-columns:minmax(0,.75fr) minmax(0,1.6fr) minmax(0,.75fr)}
   #app .game>.board,#app .game>.arena{display:contents}
-  #app .board>.team.L{grid-area:tL}#app .board>.team.R{grid-area:tR}
+  #app .board>.team{display:none}
   #app .board>.mid{grid-area:wh;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:10px;padding:3px 10px;margin:0;min-width:0}
   #app .board>.mid .rd{font-size:22px}#app .board>.mid .tag{font-size:11px}#app .board>.mid .mtools{margin:0;display:flex;gap:4px}
   #app .arena>.atop{display:none}
@@ -1062,6 +1062,9 @@ input:disabled{opacity:.7;cursor:not-allowed}
     --cw:min(calc(100cqw - 84px),calc((100cqh - 32px)*.7))}
   #app .tablecol.car>.tile{grid-column:2;grid-row:1;display:none;width:var(--cw);gap:3px}
   #app .tablecol.car>.tile.cur{display:flex}
+  #app .tablecol.car{touch-action:pan-y}
+  #app .tablecol.car>.tile.drag{transition:none!important}
+  #app .tablecol.car>.tile.snap{transition:transform .18s ease-out,opacity .18s ease-out}
   #app .tablecol.car>.tile.slide-l{animation:carInL .2s ease-out}
   #app .tablecol.car>.tile.slide-r{animation:carInR .2s ease-out}
   #app .tablecol.car .tile .rc{--w:var(--cw)}
@@ -1076,38 +1079,56 @@ input:disabled{opacity:.7;cursor:not-allowed}
   #app .ccount i.on{opacity:1}
   /* yan paneller: masaustundeki gibi saha */
   #app .aside{min-height:0;min-width:0;display:flex}
-  #app .sqd{flex:1;min-height:0;min-width:0;padding:4px;gap:4px;display:flex;flex-direction:column;box-shadow:2px 2px 0 var(--sh)}
-  #app .sqd header,#app .sqd .sumrow,#app .sqd .plist,#app .sqd .chemln{display:none}
-  #app .sqd .pitch{display:block;flex:1 1 0;width:100%;height:auto;min-height:0;aspect-ratio:auto}
-  #app .sqd .pitch .circ{width:20%}
-  #app .sqd .pitch::after{height:10%}
-  #app .sqd .slot{width:27%;gap:1px}
-  #app .sqd .slot:not(.empty) .sp{display:none}
-  #app .sqd .slot.tgt .sp{font-size:8.5px;line-height:1.3;padding:0 4px}
-  #app .sqd .slot .disc{min-width:30px;padding:1px 5px;flex-direction:row;gap:3px;border-width:1.5px}
-  #app .sqd .slot .disc .v{font-size:13px}
-  #app .sqd .slot .disc .stars{display:none}
-  #app .sqd .slot .sn{display:flex;font-size:9.5px;padding:0 4px;max-width:150%;border-width:1px}
-  #app .sqd .slot .sn .nm{font-size:min(10px,calc(var(--k,3)*.85cqw))}
-  #app .sqd .slot .sn em{display:none}
-  #app .sqd .slot .sn .flag{width:11px;height:8px}
-  #app .sqd .slot .cb{width:14px;height:14px;font-size:8px;top:-6px;right:-9px;border-width:1px}
-  #app .sqd .slot.empty .disc{min-width:30px;padding:3px 4px;font-size:9.5px;border-width:1.5px}
-  #app .sqd .slot.tgt .disc{font-size:11.5px;padding:2px 5px}
-  #app .sqd .slot.tgt.bad .disc{font-size:9px}
-  #app .sqd .arrbar{display:flex;gap:6px;justify-content:center}
-  #app .sqd .arrbar .ghost,#app .sqd .arrbar .go{min-height:28px;padding:2px 10px;font-size:12px}
+  #app .game .sqd{flex:1;min-height:0;min-width:0;padding:4px;gap:4px;display:flex;flex-direction:column;box-shadow:2px 2px 0 var(--sh)}
+  #app .game .sqd .plist,#app .game .sqd .chemln{display:none}
+  #app .game .sqd.turn{box-shadow:0 0 0 3px var(--team),2px 2px 0 var(--sh)}
+  #app .game .sqd header{display:flex;gap:6px;min-height:0;padding:0 2px;align-items:center}
+  #app .game .sqd header .label{margin-left:auto}
+  #app .game .sqd .sumrow:has(.st.f) .st:not(.t) span{display:none}
+  #app .game.ph-formation .sqd .sumrow>:not(.t),#app .game.ph-manager .sqd .sumrow>:not(.t),#app .game.ph-rps .sqd .sumrow>:not(.t),#app .game.ph-penalty .sqd .sumrow>:not(.t){display:none}
+  #app .game .sqd header .tn{font-size:12px;gap:5px}#app .game .sqd header .tn svg{width:16px;height:auto}
+  #app .game .sqd header .label{font-size:9.5px;letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  #app .game .sqd .spips{display:inline-flex;gap:2px;flex:none}#app .game .sqd .spips .pip{width:8px;height:8px}
+  #app .game .sqd .sumrow{display:flex;gap:4px;align-items:center;justify-content:center;flex-wrap:nowrap}
+  #app .game .sqd .sumrow i{font-size:11px;font-style:normal}
+  #app .game .sqd .sumrow .st{display:flex;flex-direction:row;align-items:baseline;gap:4px;padding:1px 7px;min-height:0;border-width:1.5px;box-shadow:none}
+  #app .game .sqd .sumrow .st span{font-size:8.5px;letter-spacing:.06em}#app .game .sqd .sumrow .st b{font-size:13px;line-height:1.15}
+  #app .game .sqd .pitch{display:block;flex:1 1 0;width:100%;height:auto;min-height:0;aspect-ratio:auto}
+  #app .game .sqd .pitch .circ{width:20%}
+  #app .game .sqd .pitch::after{height:10%}
+  #app .game .sqd .slot{width:27%;gap:1px}
+  #app .game .sqd .slot:not(.empty) .sp{display:none}
+  #app .game .sqd .slot.tgt .sp{font-size:8.5px;line-height:1.3;padding:0 4px}
+  #app .game .sqd .slot .disc{min-width:30px;padding:1px 5px;flex-direction:row;gap:3px;border-width:1.5px}
+  #app .game .sqd .slot .disc .v{font-size:13px}
+  #app .game .sqd .slot .disc .stars{display:none}
+  #app .game .sqd .slot .sn{display:flex;font-size:9.5px;padding:0 4px;max-width:150%;border-width:1px}
+  #app .game .sqd .slot .sn .nm{font-size:min(10px,calc(var(--k,3)*.85cqw))}
+  #app .game .sqd .slot .sn em{display:none}
+  #app .game .sqd .slot .sn .flag{width:11px;height:8px}
+  #app .game .sqd .slot .cb{width:14px;height:14px;font-size:8px;top:-6px;right:-9px;border-width:1px}
+  #app .game .sqd .slot.empty .disc{display:grid;place-items:center;text-align:center;min-width:32px;min-height:20px;padding:2px 5px;font-size:9.5px;line-height:1;border-width:1.5px}
+  #app .game .sqd .slot .disc{justify-content:center;align-items:center}
+  #app .game .sqd .slot.tgt .disc{font-size:11.5px;padding:2px 5px}
+  #app .game .sqd .slot.tgt.bad .disc{font-size:9px}
+  #app .game .sqd .arrbar{display:flex;gap:6px;justify-content:center}
+  #app .game .sqd .arrbar .ghost,#app .game .sqd .arrbar .go{min-height:28px;padding:2px 10px;font-size:12px}
   /* formasyon / direktor: genis orta alan, tum saha gorunur */
   #app .choices.fms,#app .choices.mgrs{flex:1 1 0;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:minmax(0,1fr);gap:8px}
   #app .choices .choice{min-height:0;overflow:hidden;padding:6px;gap:4px;container-type:size;box-shadow:2px 2px 0 var(--sh)}
   #app .choices.fms .choice{align-items:center;text-align:center}
   #app .choices.fms .choice h3{font-size:13px;line-height:1.05;max-width:100%;min-height:2.1em;display:flex;align-items:center;justify-content:center}
-  #app .choices.fms .choice .mini{flex:none;--ph:min(calc((100cqw - 4px)*1.176),calc(100cqh - 48px));height:var(--ph);width:calc(var(--ph)*.85);max-width:none;aspect-ratio:auto}
-  #app .choices .choice>*{flex-shrink:0}
+  #app .choices.fms .choice .mini{flex:1 1 0;min-height:0;width:100%;height:auto;max-width:none;aspect-ratio:auto}
+  #app .choices.fms .choice .mini .slot .disc{width:10px;height:10px}
+  #app .choices .choice>*:not(.mini){flex-shrink:0}
   #app .choices .choice{justify-content:flex-start}
   #app .choices.fms .pitch.mini .slot .disc{width:9px;height:9px}
   #app .choices .choice .fbb{margin:0;font-size:10px}
   #app .choices .choice .val{font-size:11.5px}
+  #app .choices.mgrs{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:6px}
+  #app .choices.mgrs .choice{container-type:normal;flex-direction:column;flex-wrap:nowrap;align-content:normal;align-items:stretch;justify-content:flex-start;gap:3px;padding:5px 8px}
+  #app .choices.mgrs .choice p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  #app .choices.mgrs .choice .lgs{gap:3px}
   #app .choices.mgrs .choice .mn{font-size:13px;gap:5px}#app .choices.mgrs .choice .mn .flag{width:18px;height:13px}
   #app .choices.mgrs .choice p{font-size:11px;line-height:1.25;overflow:hidden}
   #app .choices.mgrs .choice .val small{display:block;font-size:10px}
