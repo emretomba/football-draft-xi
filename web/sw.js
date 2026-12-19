@@ -1,5 +1,5 @@
 // Football Draft XI service worker: oyun dosyalarini onbellege alir, internet yokken de bot/ayni ekran modlari acilir.
-const V='footballdraftxi-v19';
+const V='footballdraftxi-v20';
 const SHELL=['./','index.html','firebase-config.js','net-firebase.js','manifest.webmanifest',
   'vendor/firebase-app.js','vendor/firebase-auth.js','vendor/firebase-database.js','vendor/firebase-app-check.js','icons/icon-192.png','icons/icon-512.png','privacy.html','fonts/fonts.css','css/style.css',
   'js/data.js','js/profile.js','js/i18n.js','js/audio.js','js/game.js','js/ui.js','js/tour.js','js/tutorial.js','js/main.js',
@@ -11,5 +11,5 @@ self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET'||u.origin!==location.origin)return; // Firebase ve fontlar dogrudan aga gider
   // once ag (yeni surum hemen gelsin), ag yoksa onbellek
   e.respondWith(fetch(e.request).then(r=>{if(r.ok){const c=r.clone();caches.open(V).then(x=>x.put(e.request,c))}return r})
-    .catch(()=>caches.match(e.request).then(r=>r||caches.match('index.html'))));
+    .catch(()=>caches.match(e.request,{ignoreSearch:true}).then(r=>r||caches.match('index.html'))));
 });

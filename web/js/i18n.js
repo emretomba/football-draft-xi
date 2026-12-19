@@ -243,6 +243,8 @@ const EN={
   "Formasyonları yenile · 1 zar":"Refresh formations · 1 die",
   "Kadronda oyuncu olarak var":"Already in your squad as a player",
   "Maç":"Match",
+  "Önceki kart":"Previous card",
+  "Sonraki kart":"Next card",
   "Kadrolar":"Squads",
   "direktör":"manager",
   "Rakibin kadrosunda oyuncu":"A player in your opponent's squad",

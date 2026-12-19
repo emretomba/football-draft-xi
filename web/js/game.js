@@ -979,7 +979,7 @@ function rowHTML(c,o={}){
   const cap=o.cap?`<span class="capb" title="${T('Kaptan adayı')}">C</span>`:'';
   const cls=[o.deal>=0?'deal':'',o.deal>=0&&c.stars>=5?'legend-in':'',dis?'dis':'',tk?'taken':'',o.off?'off':'',sel?'sel':''].join(' ');
   const attrs=`role="button" tabindex="${dis?-1:0}" aria-disabled="${dis}" aria-pressed="${!!sel}" data-act="card" data-id="${c.id}"`;
-  return`<div class="tile">${rcHTML(c,{size:'m',cls,attrs,style:o.deal>=0?`--i:${o.deal}`:'',extra:stamp+cap})}<div class="fitln">${fit}</div></div>`;
+  return`<div class="tile ${o.taken?'gone':o.off?'off':''}">${rcHTML(c,{size:'m',cls,attrs,style:o.deal>=0?`--i:${o.deal}`:'',extra:stamp+cap})}<div class="fitln">${fit}</div></div>`;
 }
 function shortName(n){return n.length>14?n.split(' ')[0]:n}
 const DIE_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.5" cy="8.5" r="1.3" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/></svg>';
@@ -1094,8 +1094,11 @@ function boardHTML(){
   else{rd=`${G.round}<small>/11</small>`;tag=roundTag()}
   const[L,Rr]=LR();
   const combo=(G.phase==='draft'||G.phase==='hidden')&&G.j!=null?`<span class="combo">${ERA[XIM[G.j].era]} ${lgChip(XIM[G.j].orig)}</span>`:'';
-  const tools=`<span class="mtools"><button class="mt ${PROFILE.sfx?'':'off'}" data-act="sfx" aria-pressed="${PROFILE.sfx}" aria-label="${T('Efekt sesleri')}" title="${T('Efekt sesleri')}">${PROFILE.sfx?ICON.sound:ICON.mute}</button><button class="mt ${PROFILE.music?'':'off'}" data-act="music" aria-pressed="${PROFILE.music}" aria-label="${T('Müzik')}" title="${T('Müzik')}">${PROFILE.music?ICON.music:ICON.musicoff}</button></span>`;
+  const tools=soundTools();
   return`<div class="board">${teamHTML(L,'L')}<div class="mid"><span class="rd">${rd}</span>${combo}<span class="tag">${esc(tag)}</span>${tools}</div>${teamHTML(Rr,'R')}</div>`;
+}
+function soundTools(){
+  return`<span class="mtools"><button class="mt ${PROFILE.sfx?'':'off'}" data-act="sfx" aria-pressed="${PROFILE.sfx}" aria-label="${T('Efekt sesleri')}" title="${T('Efekt sesleri')}">${PROFILE.sfx?ICON.sound:ICON.mute}</button><button class="mt ${PROFILE.music?'':'off'}" data-act="music" aria-pressed="${PROFILE.music}" aria-label="${T('Müzik')}" title="${T('Müzik')}">${PROFILE.music?ICON.music:ICON.musicoff}</button></span>`;
 }
 function promptHTML(){
   const u=G.ui,t=u.t||G.turn;const nm=esc(G.names[t]||'');
@@ -1115,8 +1118,8 @@ function promptHTML(){
   let pd='';
   if(u.kind==='pick'&&G.human[t]&&!G.revealing){const die=(k,l)=>{const ok=diceAllowed(t,k,u.ctx),tip=ok?l:l+' · '+diceWhy(t,k,u.ctx);return`<button class="wdie ${ok?'':'off'}" data-act="dice" data-kind="${k}" ${ok?'':'aria-disabled="true"'} aria-label="${tip}" title="${tip}">${DIE_SVG}</button>`};
     pd=`<span class="pdice">${die('era',T('Dönemi çevir'))}${die('league',T('Ligi çevir'))}${die('shuffle',T('Masayı karıştır'))}</span>`}
-  const cf=(u.kind==='pick'||u.kind==='hidden')&&G.human[t]&&!G.revealing?'<span class="fitln carfit"></span>':'';
-  return`<div class="prompt t${t}"><span class="dot"></span><span>${txt}</span>${pd}${cf}</div>${timer}`;
+  const prd=(G.phase==='draft'||G.phase==='hidden')?`<b class="prd" title="${esc(roundTag())}">${G.round}/11</b>`:'';
+  return`<div class="prompt t${t}"><span class="dot"></span>${prd}<span class="ptx">${txt}</span>${pd}</div>${timer}`;
 }
 function reqBar(label){
   const u=G.ui,t=u.t;if(!G.human[t]||!u.ctx||u.ctx.again)return'';
@@ -1155,6 +1158,7 @@ function topHTML(){
   return`<div class="wheels ${sp}" ${R?'data-act="skip"':''}>${seal}
     <div class="wrow"><div class="wpair">${die('era',T('Dönemi çevir'))}${era}</div><span class="x">×</span><div class="wpair">${lg}${die('league',T('Ligi çevir'))}</div></div>
     <div class="wsub">${R?`<span class="label">${T('Atlamak için dokun')}</span>`:`${die('shuffle',T('Masayı karıştır'))}${shuffleNote}${mine&&G.dice[t]<=0?`<span class="note">${T('Zarın kalmadı')}</span>`:''}${mine&&G.dice[t]>0?['era','league'].filter(k=>!diceAllowed(t,k,u.ctx)).map(k=>`<span class="note">${diceWhy(t,k,u.ctx)}</span>`).join(''):''}`}</div>
+    <span class="wtools">${soundTools()}</span>
   </div>`;
 }
 /* orta sutun */
@@ -1217,7 +1221,8 @@ function midHTML(){
     const offMsg=G.excl===c?T('Rakibe gitti'):(dis?T('İkinci kaleci alınamaz'):'');
     return rowHTML(c,{disabled:!canAct||dis,off:dis,eval:ev,offMsg,deal,canSel:canAct&&!dis,sel:canAct&&G.pickSel===c.id,cap:G.round===1&&canAct,free:ev?freeSet:null});
   }).join('');
-  return`${head}${promptHTML()}<div class="tablecol car t${t} ${sp}"><i class="cpad"></i>${rows}<i class="cpad"></i></div>
+  const arrows=G.table.length>1?`<button class="carr prev" data-act="carp" data-d="-1" aria-label="${T('Önceki kart')}">${ICON_ARR}</button><button class="carr next" data-act="carp" data-d="1" aria-label="${T('Sonraki kart')}">${ICON_ARR}</button><span class="ccount"></span>`:'';
+  return`${head}${promptHTML()}<div class="tablecol car t${t} ${sp}">${rows}${arrows}</div>
     ${humanTurn&&u.kind==='hidden'?reqBar(T('Masayı karıştır · 1 zar')):''}${mstrip()}`;
 }
 /* yan panel: bir takimin sahasi */
@@ -1244,7 +1249,7 @@ function veilHTML(){
 function renderGame(){
   const[L,Rr]=LR();
   const drf=(G.phase==='draft'||G.phase==='hidden')&&G.j!=null;
-  return`<div class="game ${G.revealing?'rev':''} ${drf?'drf':''}">${boardHTML()}<div class="arena"><div class="atop">${topHTML()}</div>
+  return`<div class="game ph-${G.phase} ${G.revealing?'rev':''} ${drf?'drf':''}">${boardHTML()}<div class="arena"><div class="atop">${topHTML()}</div>
     <div class="aside sideL">${sideHTML(L)}</div>
     <section class="midc ${special()}">${midHTML()}</section>
     <div class="aside sideR">${sideHTML(Rr)}</div></div></div>`+veilHTML();
@@ -1643,6 +1648,7 @@ document.addEventListener('click',e=>{
   if(a==='tour'){const k=TOUR&&TOUR.kind;leaveGame();leaveTourRoom();if(k==='pub'){TOUR=null;startPubTour();return}TOUR=newTour(false);startTourMatch();return}
   if(a==='ready'&&G.veil){G.veil.resolve();return}
   if(a==='skip'){skipAnims();return}
+  if(a==='carp'){carMove(+el.dataset.d);return}
   if(a==='rtab'){const k=el.dataset.k;G.rtab=k;const R=document.querySelector('.result');if(R){R.dataset.rt=k;R.querySelectorAll('.rtabs button').forEach(b=>{const on=b.dataset.k===k;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)})}return}
   if(a==='peek'){peekCard(el);return}
   if(!u.resolve)return;
@@ -1687,44 +1693,34 @@ document.addEventListener('click',e=>{
 });
 addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.peek').forEach(x=>x.remove())});
 
-/* ---- telefon: kart karuseli (kisa yatay ekran) ----
-   Ortadaki kart buyuk ve net, bir yanindakiler soluk ve egik (yelpaze); kaydirarak gezilir. */
-const CAR_MQ=window.matchMedia?matchMedia('(orientation:landscape) and (max-height:540px)'):null;
+/* ---- telefon: tek kart, oklarla gezilir (kisa yatay ekran) ----
+   Orta alanda bir kart buyuk gosterilir; sol/sag ok ya da kaydirma ile yandaki karta gecilir. */
+const ICON_ARR='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const CAR={key:'',i:0};
 function carTiles(el){return[...el.querySelectorAll(':scope>.tile')]}
-function carPaint(el){
-  const on=CAR_MQ&&CAR_MQ.matches,tiles=carTiles(el);
-  if(!on){tiles.forEach(t=>{t.style.transform='';t.style.opacity='';t.style.zIndex=''});return}
-  const c=el.scrollLeft+el.clientWidth/2;let best=0,bd=1e9;
-  tiles.forEach((t,k)=>{
-    const w=t.offsetWidth||1,d=(t.offsetLeft+w/2-c)/(w*.78),a=Math.abs(d),m=Math.min(a,1);
-    if(a<bd){bd=a;best=k}
-    t.style.transform=`translateY(${(m*10).toFixed(1)}px) rotate(${(Math.max(-1.4,Math.min(1.4,d))*9).toFixed(2)}deg) scale(${(1-.2*m).toFixed(3)})`;
-    t.style.opacity=a<=1?(1-.55*a).toFixed(3):Math.max(0,.45-(a-1)*.9).toFixed(3);
-    t.style.zIndex=String(20-Math.round(a*4));
-    t.classList.toggle('cur',a<.5);
-  });
-  const cf=document.querySelector('.carfit'),ct=tiles[best];if(cf){const f=ct&&ct.querySelector('.fitln');const h=f?f.innerHTML:'';if(cf.innerHTML!==h)cf.innerHTML=h}
-  return best;
+function carShow(el){
+  const tiles=carTiles(el),n=tiles.length;if(!n)return;
+  CAR.i=Math.max(0,Math.min(CAR.i,n-1));
+  tiles.forEach((t,k)=>t.classList.toggle('cur',k===CAR.i));
+  const c=el.querySelector('.ccount');if(c)c.innerHTML=tiles.map((_,k)=>`<i class="${k===CAR.i?'on':''}"></i>`).join('');
+  const p=el.querySelector('.carr.prev'),nx=el.querySelector('.carr.next');
+  if(p)p.disabled=CAR.i===0;if(nx)nx.disabled=CAR.i===n-1;
 }
-function carGo(el,i,smooth){const t=carTiles(el)[i];if(!t)return;el.scrollTo({left:t.offsetLeft+t.offsetWidth/2-el.clientWidth/2,behavior:smooth?'smooth':'auto'})}
+function carMove(d){
+  const el=document.querySelector('.tablecol.car');if(!el)return;
+  const n=carTiles(el).length,j=Math.max(0,Math.min(n-1,CAR.i+d));if(j===CAR.i)return;
+  CAR.i=j;carShow(el);sfx('tick');
+  const t=carTiles(el)[j];if(t){t.classList.remove('slide-l','slide-r');void t.offsetWidth;t.classList.add(d>0?'slide-l':'slide-r')}
+}
 function carInit(){
   const el=document.querySelector('.tablecol.car');if(!el)return;
   const key=(G.table||[]).map(c=>c.id).join(',');
   if(key!==CAR.key){CAR.key=key;CAR.i=0}
-  const tiles=carTiles(el);
-  if(G.pickSel){const k=tiles.findIndex(t=>t.querySelector('[data-id="'+G.pickSel+'"]'));if(k>=0)CAR.i=k}
-  CAR.i=Math.min(CAR.i,Math.max(0,tiles.length-1));
-  if(CAR_MQ&&CAR_MQ.matches)carGo(el,CAR.i,false);
-  carPaint(el);
-  let raf=0;
-  el.addEventListener('scroll',()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const b=carPaint(el);if(b!=null)CAR.i=b})},{passive:true});
-  // yan karta dokunulunca once ortaya gelir
-  el.addEventListener('click',e=>{
-    if(!(CAR_MQ&&CAR_MQ.matches))return;
-    const tile=e.target.closest('.tile');if(!tile)return;const k=carTiles(el).indexOf(tile);
-    if(k>=0&&k!==CAR.i){e.stopPropagation();e.preventDefault();CAR.i=k;carGo(el,k,true)}
-  },true);
+  {const ts=carTiles(el),cu=ts[CAR.i];if(cu&&cu.classList.contains('gone')){const k=ts.findIndex(t=>!t.classList.contains('gone')&&!t.classList.contains('off'));if(k>=0)CAR.i=k}}
+  if(G.pickSel){const k=carTiles(el).findIndex(t=>t.querySelector('[data-id="'+G.pickSel+'"]'));if(k>=0)CAR.i=k}
+  carShow(el);
+  let x0=null,y0=0;
+  el.addEventListener('touchstart',e=>{const p=e.touches[0];x0=p.clientX;y0=p.clientY},{passive:true});
+  el.addEventListener('touchend',e=>{if(x0==null)return;const p=e.changedTouches[0],dx=p.clientX-x0,dy=p.clientY-y0;x0=null;
+    if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.3)carMove(dx<0?1:-1)},{passive:true});
 }
-if(CAR_MQ){const f=()=>{const el=document.querySelector('.tablecol.car');if(el){carGo(el,CAR.i,false);carPaint(el)}};
-  CAR_MQ.addEventListener?CAR_MQ.addEventListener('change',f):CAR_MQ.addListener(f);window.addEventListener('resize',f)}
