@@ -1136,6 +1136,12 @@ input:disabled{opacity:.7;cursor:not-allowed}
   #app .result .squads .sqd header{display:flex;align-items:center;gap:6px;min-height:0}
   #app .result .squads .sqd header .tn{font-size:12px;gap:5px}#app .result .squads .sqd header .tn svg{width:16px;height:auto}
   #app .result .squads .sqd header .label{font-size:9.5px;margin-left:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  #app .result .squads .sqd .pitch{display:block;flex:none;width:100%;height:calc(var(--appH,100dvh) - 176px);min-height:120px;aspect-ratio:auto}
-  #app .result .squads .sqd .sumrow{margin:0}
+  #app .result .squads .sqd .pitch{display:block;flex:none;width:100%;height:calc(var(--appH,100dvh) - 200px);min-height:110px;aspect-ratio:auto}
+  /* puan: ustte yildiz + kimya (+ formasyon), altinda ortali toplam, en altta kimya dokumu */
+  #app .result .squads .sqd .sumrow{margin:0;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 5px}
+  #app .result .squads .sqd .sumrow::after{content:"";order:1;flex-basis:100%;height:0}
+  #app .result .squads .sqd .sumrow .st.t{order:2}
+  #app .result .squads .sqd .sumrow i:has(+ .st.t){display:none}
+  #app .result .squads .sqd .sumrow .st{flex:none;padding:1px 9px}
+  #app .result .squads .sqd .chemln{margin-top:4px;line-height:1.3}
 }
