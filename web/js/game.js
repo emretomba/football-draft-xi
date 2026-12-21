@@ -1044,7 +1044,7 @@ function pitchHTML(t,{size='',mode=''}={}){
   const asel=mode==='arrange'?G.asel[t]:null;
   const selC=asel!==null&&asel!==undefined?lu[asel]:null;
   return`<div class="pitch ${size} ${pickC?'placing':''}"><span class="hw"></span><span class="circ"></span>${slots.map((s,i)=>{
-    const c=lu[i];const[x,y]=xy[i];const pos=`left:${x}%;top:${y}%`;
+    const c=lu[i];const[x,y]=xy[i];const pos=`left:${x}%;top:${y}%;--sx:${x};--sy:${y}`;
     if(!c){
       if(pickC){
         const good=natural(pickC,s),nr=nearPos(pickC,s),[v]=eff(pickC,s),armed=G.oopArm==='s'+i;
@@ -1221,8 +1221,7 @@ function midHTML(){
     const offMsg=G.excl===c?T('Rakibe gitti'):(dis?T('İkinci kaleci alınamaz'):'');
     return rowHTML(c,{disabled:!canAct||dis,off:dis,eval:ev,offMsg,deal,canSel:canAct&&!dis,sel:canAct&&G.pickSel===c.id,cap:G.round===1&&canAct,free:ev?freeSet:null});
   }).join('');
-  const arrows=G.table.length>1?`<button class="carr prev" data-act="carp" data-d="-1" aria-label="${T('Önceki kart')}">${ICON_ARR}</button><button class="carr next" data-act="carp" data-d="1" aria-label="${T('Sonraki kart')}">${ICON_ARR}</button><span class="ccount"></span>`:'';
-  return`${head}${promptHTML()}<div class="tablecol car t${t} ${sp}">${rows}${arrows}</div>
+  return`${head}${promptHTML()}<div class="tablecol car t${t} ${sp}"><i class="cpad"></i>${rows}<i class="cpad"></i></div><div class="ccount"></div>
     ${humanTurn&&u.kind==='hidden'?reqBar(T('Masayı karıştır · 1 zar')):''}${mstrip()}`;
 }
 /* yan panel: bir takimin sahasi */
@@ -1650,7 +1649,6 @@ document.addEventListener('click',e=>{
   if(a==='tour'){const k=TOUR&&TOUR.kind;leaveGame();leaveTourRoom();if(k==='pub'){TOUR=null;startPubTour();return}TOUR=newTour(false);startTourMatch();return}
   if(a==='ready'&&G.veil){G.veil.resolve();return}
   if(a==='skip'){skipAnims();return}
-  if(a==='carp'){carMove(+el.dataset.d);return}
   if(a==='rtab'){const k=el.dataset.k;G.rtab=k;const R=document.querySelector('.result');if(R){R.dataset.rt=k;R.querySelectorAll('.rtabs button').forEach(b=>{const on=b.dataset.k===k;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)})}return}
   if(a==='peek'){peekCard(el);return}
   if(!u.resolve)return;
@@ -1695,43 +1693,47 @@ document.addEventListener('click',e=>{
 });
 addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.peek').forEach(x=>x.remove())});
 
-/* ---- telefon: tek kart, oklarla gezilir (kisa yatay ekran) ----
-   Orta alanda bir kart buyuk gosterilir; sol/sag ok ya da kaydirma ile yandaki karta gecilir. */
-const ICON_ARR='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+/* ---- telefon: yelpaze karusel (kisa yatay ekran) ----
+   Kartlar parmakla kaydirilir; ortadaki buyuk ve net, bir yanindakiler egik ve soluk.
+   Tarayicinin kendi kaydirmasi (scroll-snap) kullanilir, yalniz transform/opacity degisir: akici. */
+const CAR_MQ=window.matchMedia?matchMedia('(orientation:landscape) and (max-height:540px)'):null;
 const CAR={key:'',i:0};
 function carTiles(el){return[...el.querySelectorAll(':scope>.tile')]}
-function carShow(el){
-  const tiles=carTiles(el),n=tiles.length;if(!n)return;
-  CAR.i=Math.max(0,Math.min(CAR.i,n-1));
-  tiles.forEach((t,k)=>t.classList.toggle('cur',k===CAR.i));
-  const c=el.querySelector('.ccount');if(c)c.innerHTML=tiles.map((_,k)=>`<i class="${k===CAR.i?'on':''}"></i>`).join('');
-  const p=el.querySelector('.carr.prev'),nx=el.querySelector('.carr.next');
-  if(p)p.disabled=CAR.i===0;if(nx)nx.disabled=CAR.i===n-1;
+function carPaint(el){
+  const tiles=carTiles(el);
+  if(!(CAR_MQ&&CAR_MQ.matches)){tiles.forEach(t=>{t.style.transform='';t.style.opacity='';t.style.zIndex='';t.classList.remove('cur')});return null}
+  const c=el.scrollLeft+el.clientWidth/2;let best=0,bd=1e9;
+  tiles.forEach((t,k)=>{
+    const w=t.offsetWidth||1,d=(t.offsetLeft+w/2-c)/(w*.8),a=Math.abs(d),m=Math.min(a,1);
+    if(a<bd){bd=a;best=k}
+    t.style.transform=`translate3d(0,${(m*12).toFixed(1)}px,0) rotate(${(Math.max(-1.3,Math.min(1.3,d))*10).toFixed(2)}deg) scale(${(1-.2*m).toFixed(3)})`;
+    t.style.opacity=(a<=1?1-.55*a:Math.max(0,.45-(a-1)*1.1)).toFixed(3);
+    t.style.zIndex=String(20-Math.round(a*4));
+  });
+  tiles.forEach((t,k)=>t.classList.toggle('cur',k===best));
+  const dots=el.parentElement&&el.parentElement.querySelector('.ccount');
+  if(dots&&dots.dataset.i!==String(best)){dots.dataset.i=best;dots.innerHTML=tiles.map((_,k)=>`<i class="${k===best?'on':''}"></i>`).join('')}
+  return best;
 }
-function carMove(d){
-  const el=document.querySelector('.tablecol.car');if(!el)return;
-  const n=carTiles(el).length,j=Math.max(0,Math.min(n-1,CAR.i+d));if(j===CAR.i)return;
-  CAR.i=j;carShow(el);sfx('tick');
-  const t=carTiles(el)[j];if(t){t.classList.remove('slide-l','slide-r');void t.offsetWidth;t.classList.add(d>0?'slide-l':'slide-r')}
-}
+function carGo(el,i,smooth){const t=carTiles(el)[i];if(!t)return;el.scrollTo({left:t.offsetLeft+t.offsetWidth/2-el.clientWidth/2,behavior:smooth?'smooth':'auto'})}
 function carInit(){
   const el=document.querySelector('.tablecol.car');if(!el)return;
-  const key=(G.table||[]).map(c=>c.id).join(',');
+  const tiles=carTiles(el),key=(G.table||[]).map(c=>c.id).join(',');
   if(key!==CAR.key){CAR.key=key;CAR.i=0}
-  {const ts=carTiles(el),cu=ts[CAR.i];if(cu&&cu.classList.contains('gone')){const k=ts.findIndex(t=>!t.classList.contains('gone')&&!t.classList.contains('off'));if(k>=0)CAR.i=k}}
-  if(G.pickSel){const k=carTiles(el).findIndex(t=>t.querySelector('[data-id="'+G.pickSel+'"]'));if(k>=0)CAR.i=k}
-  carShow(el);
-  let x0=null,y0=0,dx=0,horiz=null,tile=null;
-  const n=()=>carTiles(el).length;
-  el.addEventListener('touchstart',e=>{const p=e.touches[0];x0=p.clientX;y0=p.clientY;dx=0;horiz=null;tile=el.querySelector(':scope>.tile.cur');if(tile){tile.classList.remove('snap','slide-l','slide-r');tile.classList.add('drag')}},{passive:true});
-  el.addEventListener('touchmove',e=>{if(x0==null||!tile)return;const p=e.touches[0];dx=p.clientX-x0;const dy=p.clientY-y0;
-    if(horiz===null&&(Math.abs(dx)>6||Math.abs(dy)>6))horiz=Math.abs(dx)>Math.abs(dy);if(!horiz)return;
-    const edge=(dx>0&&CAR.i===0)||(dx<0&&CAR.i===n()-1),v=edge?dx*.3:dx;
-    tile.style.transform=`translateX(${v}px) rotate(${v*.03}deg)`;tile.style.opacity=String(Math.max(.35,1-Math.abs(v)/320))},{passive:true});
-  const end=()=>{if(x0==null)return;x0=null;if(!tile)return;const t0=tile;tile=null;t0.classList.remove('drag');
-    const go=horiz&&Math.abs(dx)>45&&!((dx>0&&CAR.i===0)||(dx<0&&CAR.i===n()-1));
-    if(!go){t0.classList.add('snap');t0.style.transform='';t0.style.opacity='';return}
-    const d=dx<0?1:-1;t0.classList.add('snap');t0.style.transform=`translateX(${-d*110}%) rotate(${-d*6}deg)`;t0.style.opacity='0';
-    setTimeout(()=>{t0.classList.remove('snap');t0.style.transform='';t0.style.opacity='';carMove(d)},150)};
-  el.addEventListener('touchend',end,{passive:true});el.addEventListener('touchcancel',end,{passive:true});
+  if(G.pickSel){const k=tiles.findIndex(t=>t.querySelector('[data-id="'+G.pickSel+'"]'));if(k>=0)CAR.i=k}
+  {const cu=tiles[CAR.i];if(cu&&cu.classList.contains('gone')){const k=tiles.findIndex(t=>!t.classList.contains('gone')&&!t.classList.contains('off'));if(k>=0)CAR.i=k}}
+  CAR.i=Math.min(CAR.i,Math.max(0,tiles.length-1));
+  if(CAR_MQ&&CAR_MQ.matches)carGo(el,CAR.i,false);
+  carPaint(el);
+  let raf=0;
+  el.addEventListener('scroll',()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const b=carPaint(el);if(b!=null)CAR.i=b})},{passive:true});
+  // yandaki karta dokununca once ortaya gelir (secilmez)
+  el.addEventListener('click',e=>{
+    if(!(CAR_MQ&&CAR_MQ.matches))return;
+    const t=e.target.closest('.tile');if(!t||t.classList.contains('cur'))return;
+    const k=carTiles(el).indexOf(t);if(k<0)return;
+    e.stopPropagation();e.preventDefault();CAR.i=k;carGo(el,k,true);
+  },true);
 }
+if(CAR_MQ){const f=()=>{const el=document.querySelector('.tablecol.car');if(el){carGo(el,CAR.i,false);carPaint(el)}};
+  CAR_MQ.addEventListener?CAR_MQ.addEventListener('change',f):CAR_MQ.addListener(f);window.addEventListener('resize',f)}

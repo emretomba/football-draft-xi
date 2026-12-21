@@ -1002,7 +1002,6 @@ input:disabled{opacity:.7;cursor:not-allowed}
 }
 
 /* ======== TELEFON YATAY v3: ust satirda takimlar + etiketli zarlar, yanlarda saha, ortada tek kart ======== */
-.wtools,.prd,.carr,.ccount,.sqd .spips{display:none}
 @keyframes carInL{from{transform:translateX(34px);opacity:.25}to{transform:none;opacity:1}}
 @keyframes carInR{from{transform:translateX(-34px);opacity:.25}to{transform:none;opacity:1}}
 @media (orientation:landscape) and (max-height:540px){
@@ -1057,26 +1056,8 @@ input:disabled{opacity:.7;cursor:not-allowed}
   #app .midc>.dicebar .die svg{width:15px;height:15px}
   #app .midc:has(>.dicebar>.die) .prompt{padding-right:190px}
   /* tek kart + oklar */
-  #app .tablecol.car{flex:1 1 0;min-height:0;display:grid;grid-template-columns:34px minmax(0,1fr) 34px;grid-template-rows:minmax(0,1fr) auto;
     align-items:center;justify-items:center;gap:2px 4px;container-type:size;perspective:none;padding:0;overflow:hidden;
     --cw:min(calc(100cqw - 84px),calc((100cqh - 32px)*.7))}
-  #app .tablecol.car>.tile{grid-column:2;grid-row:1;display:none;width:var(--cw);gap:3px}
-  #app .tablecol.car>.tile.cur{display:flex}
-  #app .tablecol.car{touch-action:pan-y}
-  #app .tablecol.car>.tile.drag{transition:none!important}
-  #app .tablecol.car>.tile.snap{transition:transform .18s ease-out,opacity .18s ease-out}
-  #app .tablecol.car>.tile.slide-l{animation:carInL .2s ease-out}
-  #app .tablecol.car>.tile.slide-r{animation:carInR .2s ease-out}
-  #app .tablecol.car .tile .rc{--w:var(--cw)}
-  #app .tablecol.car .fitln{display:flex;flex-wrap:nowrap;white-space:nowrap;min-height:0;font-size:11.5px;max-width:none}
-  #app .tablecol.car .fitln .k{display:none}
-  #app .carr{display:grid;place-items:center;grid-row:1;width:34px;height:64px;padding:0;border-radius:10px;border:2px solid var(--ink);background:var(--paper2);color:var(--ink);box-shadow:2px 2px 0 var(--sh);cursor:pointer}
-  #app .carr.prev{grid-column:1}#app .carr.prev svg{transform:scaleX(-1)}
-  #app .carr.next{grid-column:3}
-  #app .carr:disabled{opacity:.25;box-shadow:none;cursor:default}
-  #app .ccount{grid-column:1/4;grid-row:2;display:flex;gap:5px;justify-content:center;color:var(--ink)}
-  #app .ccount i{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.28}
-  #app .ccount i.on{opacity:1}
   /* yan paneller: masaustundeki gibi saha */
   #app .aside{min-height:0;min-width:0;display:flex}
   #app .game .sqd{flex:1;min-height:0;min-width:0;padding:4px;gap:4px;display:flex;flex-direction:column;box-shadow:2px 2px 0 var(--sh)}
@@ -1132,4 +1113,40 @@ input:disabled{opacity:.7;cursor:not-allowed}
   #app .choices.mgrs .choice .mn{font-size:13px;gap:5px}#app .choices.mgrs .choice .mn .flag{width:18px;height:13px}
   #app .choices.mgrs .choice p{font-size:11px;line-height:1.25;overflow:hidden}
   #app .choices.mgrs .choice .val small{display:block;font-size:10px}
+  /* yelpaze karusel */
+  #app .tablecol.car{display:flex;flex:1 1 0;min-height:0;position:relative;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;
+    align-items:center;gap:0;padding:0;container-type:size;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;perspective:none;
+    --cw:min(calc(100cqw*.47),calc((100cqh - 24px)*.7))}
+  #app .tablecol.car::-webkit-scrollbar{display:none}
+  #app .tablecol.car>.cpad{display:block;flex:0 0 calc(50% - var(--cw)/2);height:1px}
+  #app .tablecol.car>.tile{display:flex;flex:0 0 var(--cw);width:var(--cw);scroll-snap-align:center;margin-inline:calc(var(--cw)*-.1);
+    transform-origin:50% 120%;will-change:transform,opacity;position:relative;gap:3px;backface-visibility:hidden}
+  #app .tablecol.car>.tile:first-of-type{margin-left:0}
+  #app .tablecol.car .tile .rc{--w:var(--cw)}
+  #app .tablecol.car .fitln{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;min-height:0;font-size:11px;max-width:none;width:calc(var(--cw) + 40px);margin-inline:-20px;opacity:0;transition:opacity .15s}
+  #app .tablecol.car .tile.cur .fitln{opacity:1}
+  #app .tablecol.car .fitln .k{display:inline-flex}
+  #app .ccount{display:flex;gap:5px;justify-content:center;color:var(--ink);flex:none}
+  #app .ccount i{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.28}
+  #app .ccount i.on{opacity:1}
+  /* mac sonu kadrolari: yatay dizilis, solda kaleci sagda forvetler; oyuncu yazilari dondurulmez */
+  #app .result .squads .sqd .plist{display:none}
+  #app .result .squads .sqd .pitch{display:block;width:100%;aspect-ratio:auto;height:calc(var(--appH,100dvh) - 210px);min-height:110px;
+    background:repeating-linear-gradient(90deg,var(--pitch1) 0 10%,var(--pitch2) 10% 20%)}
+  #app .result .squads .pitch .circ{left:auto;right:3.5%;top:50%;width:auto;height:30%;transform:translate(50%,-50%)}
+  #app .result .squads .pitch::after{left:3.5%;right:auto;top:28%;bottom:auto;width:9%;height:44%;border:2px solid var(--pline);border-left:0}
+  #app .result .squads .pitch .slot{left:calc((100 - var(--sy)) * .9% + 5%) !important;top:calc(var(--sx) * .86% + 7%) !important;width:max-content;flex-direction:row;align-items:center;gap:2px}
+  #app .result .squads .pitch .slot .sp{display:none}
+  #app .result .squads .pitch .slot .disc{min-width:26px;padding:0 4px;flex-direction:row;gap:2px;border-width:1.5px;justify-content:center}
+  #app .result .squads .pitch .slot .disc .v{font-size:11.5px}
+  #app .result .squads .pitch .slot .disc .stars{display:none}
+  #app .result .squads .pitch .slot .sn{display:flex;font-size:9px;padding:0 3px;border-width:1px;max-width:58px;margin:0}
+  #app .result .squads .pitch .slot .sn .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #app .result .squads .pitch .slot .sn .nm{font-size:9px}
+  #app .result .squads .pitch .slot .sn em{display:none}
+  #app .result .squads .pitch .slot .sn .flag{width:10px;height:7px}
+  #app .result .squads .pitch .slot .cb{width:12px;height:12px;font-size:7px;top:-5px;right:-8px;border-width:1px}
+  #app .result .squads .sqd{gap:3px;padding:4px 6px}
+  #app .result .squads .sqd header{display:none}
+  #app .result .squads .sqd .sumrow{margin:0}
 }
