@@ -75,6 +75,19 @@ async function same(p1,p2,label){
 
 const browser=await chromium.launch();
 try{
+  // 0) telefon kurallari masaustune sizmasin
+  {
+    const css=(await import('node:fs')).readFileSync(new URL('../web/css/style.css',import.meta.url),'utf8').replace(/\/\*[^]*?\*\//g,'');
+    let d=0,neg=false;for(const ch of css){if(ch==='{')d++;else if(ch==='}'&&--d<0)neg=true}
+    ok(!neg&&d===0,'CSS parantezleri dengeli');
+    const srv=await serve(false),ctx=await browser.newContext({viewport:{width:1920,height:911}}),pg=await ctx.newPage();
+    await pg.goto(`http://localhost:${srv.address().port}/`);await sleep(600);
+    await pg.evaluate("PROFILE.welcomed=true;PROFILE.tut=true;saveProfile();MENU.mode='bot';render();document.querySelector('[data-act=start]').click()");
+    let m=null;for(let i=0;i<400&&!m;i++){await pg.evaluate(STEP);await sleep(30);
+      m=await pg.evaluate("(()=>{const p=document.querySelector('.game .sqd .pitch'),c=document.querySelector('.choices.fms .mini');return p&&c?[p.offsetHeight,c.offsetHeight,document.querySelector('.game .spips')?.offsetHeight|0]:null})()")}
+    ok(m&&m[0]>300&&m[1]>100&&m[2]===0,`masaüstü düzeni: sahalar ve formasyonlar görünüyor (${m})`);
+    await ctx.close();srv.close();
+  }
   // 1) internetsiz/ayarsiz: bot ve ayni ekran
   {
     const srv=await serve(false),base=`http://localhost:${srv.address().port}/`;

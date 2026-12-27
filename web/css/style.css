@@ -1002,8 +1002,7 @@ input:disabled{opacity:.7;cursor:not-allowed}
 }
 
 /* ======== TELEFON YATAY v3: ust satirda takimlar + etiketli zarlar, yanlarda saha, ortada tek kart ======== */
-@keyframes carInL{from{transform:translateX(34px);opacity:.25}to{transform:none;opacity:1}}
-@keyframes carInR{from{transform:translateX(-34px);opacity:.25}to{transform:none;opacity:1}}
+.wtools,.prd,.ccount,.sqd .spips,.tablecol>.cpad{display:none}
 @media (orientation:landscape) and (max-height:540px){
   #app .game{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,300px) minmax(0,1fr);
     grid-template-rows:auto minmax(0,1fr);grid-template-areas:"wh wh wh" "sL mc sR";
@@ -1055,9 +1054,6 @@ input:disabled{opacity:.7;cursor:not-allowed}
   #app .midc>.dicebar .die{min-height:24px;height:24px;padding:0 9px;font-size:11px;gap:5px;box-shadow:none}
   #app .midc>.dicebar .die svg{width:15px;height:15px}
   #app .midc:has(>.dicebar>.die) .prompt{padding-right:190px}
-  /* tek kart + oklar */
-    align-items:center;justify-items:center;gap:2px 4px;container-type:size;perspective:none;padding:0;overflow:hidden;
-    --cw:min(calc(100cqw - 84px),calc((100cqh - 32px)*.7))}
   /* yan paneller: masaustundeki gibi saha */
   #app .aside{min-height:0;min-width:0;display:flex}
   #app .game .sqd{flex:1;min-height:0;min-width:0;padding:4px;gap:4px;display:flex;flex-direction:column;box-shadow:2px 2px 0 var(--sh)}
@@ -1144,6 +1140,7 @@ input:disabled{opacity:.7;cursor:not-allowed}
   #app .result .squads .sqd .sumrow i:has(+ .st.t){display:none}
   #app .result .squads .sqd .sumrow .st{flex:none;padding:1px 9px}
   #app .result .squads .sqd .chemln{margin-top:4px;line-height:1.3}
+}
 
 
 /* ======== 2D MAC MOTORU ======== */
