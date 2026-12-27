@@ -30,6 +30,8 @@ function serve(online){
   });
 }
 
+// 2D mac: tum hareketlerin ozeti; online iki ekranda birebir ayni olmali
+const SIM=`(()=>{if(!G.online||!G.result)return'-';const M=new Match2D(G.result,'A');let h=2166136261;while(M.t<M.tl.end){M.step();h=Math.imul(h^h32(M.ball.x+'|'+M.ball.y+'|'+M.P.map(p=>p.x+','+p.y).join()),16777619)}return M.tl.end+':'+(h>>>0)})()`;
 const FAST="(()=>{const _nm=newMatch;newMatch=function(o){_nm(o);G.fast=true;G.aiDelay=0}})()";
 // insan yerine rastgele ama gecerli tiklamalar
 const STEP=`(()=>{if(document.querySelector('.ovl'))return;const k=G.ui&&G.ui.kind;const R=n=>Math.floor(Math.random()*n);
@@ -68,6 +70,7 @@ async function play(pages,errs,until='result',max=5000){
 async function same(p1,p2,label){
   const [a,b]=await Promise.all([p1.evaluate(SUM),p2.evaluate(SUM)]);
   ok(a&&a===b,`${label}: iki ekran ayni (${a?JSON.parse(a).g.join('-'):'sonuc yok'})`);
+  const [sa,sb]=await Promise.all([p1.evaluate(SIM),p2.evaluate(SIM)]);if(sa!=='-')ok(sa===sb,`${label}: 2D maç görüntüsü iki ekranda aynı`);
 }
 
 const browser=await chromium.launch();

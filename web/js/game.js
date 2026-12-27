@@ -796,95 +796,91 @@ function shootout(winner){
   const k={A:[true,true,true,true,true],B:[true,true,true,true,false]};if(winner==='B')[k.A,k.B]=[k.B,k.A];
   return{first:'A',kicks:k,score:[5,4]};
 }
-function pensDotsHTML(r,live){
-  if(!r.pens||!r.pens.kicks)return'';const[L,Rr]=LR();
+function pensDotsHTML(r,live,lr){
+  if(!r.pens||!r.pens.kicks)return'';const[L,Rr]=lr||LR();
   const row=t=>`<div class="pn-row t${t}"><b>${esc(G.names[t])}</b><span class="pn-dots">${[0,1,2,3,4].map(i=>{const v=r.pens.kicks[t][i];return`<i class="${live||v===undefined?'':v?'g':'m'}" data-k="${t}${i}"></i>`}).join('')}</span><em data-pc="${t}">${live?0:r.pens.kicks[t].filter(Boolean).length}</em></div>`;
   return`<div class="pens">${row(L)}${row(Rr)}</div>`;
 }
 async function matchShow(r){
   if(G.fast)return;
-  const[L,Rr]=LR();const TT={A:r.TA,B:r.TB},PW={A:r.pA,B:1-r.pA};
+  // online: iki oyuncu da ayni goruntuyu izler (A hep solda, soldan saga hucum eder)
+  const[L,Rr]=G.online?['A','B']:LR();const TT={A:r.TA,B:r.TB},PW={A:r.pA,B:1-r.pA};
   const d=document.createElement('div');d.className='mshow';
-  const team=t=>`<div class="ms-team t${t}">${armaSVG(G.arms&&G.arms[t],46,G.names[t])}<b>${esc(G.names[t])}</b><span>${T('{n} puan',{n:fmt(TT[t].total)})}</span></div>`;
+  const team=t=>`<div class="ms-team t${t}">${armaSVG(G.arms&&G.arms[t],46,G.names[t])}<div><b>${esc(G.names[t])}${G.online&&t===G.me?` <small>(${T('sen')})</small>`:''}</b><span><i class="sw"></i>${T('{n} puan',{n:fmt(TT[t].total)})}</span></div></div>`;
   d.innerHTML=`<div class="ms-box">
-    <div class="ms-top"><span class="ms-live"><i></i>${T('CANLI')} · FOOTBALL DRAFT XI</span><button class="ghost sm" id="msSkip">${T('Atla')}</button></div>
+    <div class="ms-top"><span class="ms-live"><i></i>${T('CANLI')}</span><button class="ghost sm" id="msSkip">${T('Atla')}</button></div>
     <div class="ms-head">${team(L)}<div class="ms-board"><span class="ms-score"><span id="msL">0</span> – <span id="msR">0</span></span><span class="ms-clock" id="msClock">0'</span></div>${team(Rr)}</div>
-    <div><div class="ms-line" id="msLine"><i id="msProg"></i></div><div class="ms-ticks" id="msTicks"><span>0'</span><span>45'</span><span>90'</span></div></div>
-    <div class="ms-kick" id="msKick"></div>
-    <div class="ms-low"><div class="ms-ev" id="msEv"></div>
-      <div class="ms-wp"><span class="label" style="color:#c9bfa6">${T('Kazanma şansı')}</span><div class="bar"><i class="t${L}" id="wpL" style="width:50%">${pct(50)}</i><i class="t${Rr}" id="wpR" style="width:50%">${pct(50)}</i></div></div></div>
+    <div class="ms-main">
+      <div class="ms-pitch"><canvas id="msPitch" role="img" aria-label="${T('2D maç görünümü')}"></canvas><div class="ms-kick" id="msKick"></div></div>
+      <div class="ms-ev" id="msEv"></div>
+      <div class="ms-wp"><span class="label" style="color:#c9bfa6">${T('Kazanma şansı')}</span><div class="bar"><i class="t${L}" id="wpL" style="width:50%">${pct(50)}</i><i class="t${Rr}" id="wpR" style="width:50%">${pct(50)}</i></div></div>
+    </div>
+    <div class="ms-time"><div class="ms-line" id="msLine"><i id="msProg"></i></div><div class="ms-ticks" id="msTicks"><span>0'</span><span>45'</span><span>90'</span></div></div>
   </div>`;
   document.body.appendChild(d);
   let skip=false;const $=id=>d.querySelector('#'+id);
   $('msSkip').onclick=()=>{skip=true};
-  const wait=async ms=>{let t=0;while(t<ms&&!skip){await sleep(30);t+=30}};
+  // sekme arka plandayken de mac ilerlesin: cizim karesi gelmezse zamanlayici
+  const frame=()=>new Promise(res=>{let f=0;const go=()=>{if(!f){f=1;clearTimeout(to);res()}};const to=setTimeout(go,120);requestAnimationFrame(go)});
   const lab=x=>x<1?'<1':x>99?'>99':x;
   const setWP=v=>{$('wpL').style.width=v+'%';$('wpR').style.width=(100-v)+'%';$('wpL').textContent=pct(lab(v));$('wpR').textContent=pct(lab(100-v))};
-  // 1) kazanma sansi + baslama dudugu
-  const target=Math.round(PW[L]*100),t0=performance.now();
-  while(!skip){const k=Math.min(1,(performance.now()-t0)/900),e=1-Math.pow(1-k,3);setWP(Math.round(50+(target-50)*e));if(k>=1)break;await sleep(30)}
-  setWP(target);
-  $('msKick').textContent=T('Başlama düdüğü');sfx('whistle');
-  await wait(600);$('msKick').textContent='';
-  // 2) dakika dakika (~9 sn)
-  const evs=[...r.events].sort((a,b)=>evOrd(a)-evOrd(b)),reg=evs.filter(e=>!e.et);
-  const end=Math.max(90,...reg.map(e=>e.min),90+1+urnd(4));
-  const sc={A:0,B:0};let ei=0,D=90;const clock=$('msClock'),prog=$('msProg'),list=$('msEv'),line=$('msLine');
-  const goal=async e=>{sc[e.side]++;
-      $('msL').textContent=sc[L];$('msR').textContent=sc[Rr];
-      const box=d.querySelector('.ms-score');box.classList.remove('bump');void box.offsetWidth;box.classList.add('bump');
-      line.insertAdjacentHTML('beforeend',`<span class="mk t${e.side}" data-m="${e.et?e.min:Math.min(90,e.min)}" style="left:${Math.min(100,(e.et?e.min:Math.min(90,e.min))/D*100)}%;background:var(--team)"></span>`);
-      const st=document.createElement('span');st.className='ms-gol';st.textContent=T('GOL!');d.querySelector('.ms-head').appendChild(st);
-      list.querySelectorAll('.e.new').forEach(x=>x.classList.remove('new'));
-      list.insertAdjacentHTML('afterbegin',`<div class="e new t${e.side}"><i class="sw"></i><b>${evMin(e)}</b><span>${flag(e.scorer.nat)} ${esc(e.scorer.name)} ${e.assist?`<span class="as">(${esc(e.assist.name)})</span>`:''}</span></div>`);
-      sfx('goal');haptic('goal');
-      await wait(900);st.remove();};
-  for(let m=1;m<=end&&!skip;m++){
-    clock.textContent=m>90?`90+${m-90}'`:`${m}'`;prog.style.width=Math.min(100,m/90*100)+'%';
-    if(m===46){$('msKick').textContent=T('İkinci yarı');sfx('whistle')}
-    if(m===52)$('msKick').textContent='';
-    while(ei<evs.length&&!evs[ei].et&&evs[ei].min<=m)await goal(evs[ei++]);
-    await wait(m>85?130:92);
-  }
-  if(r.et){
-    // uzatmalar: cizgi 120'ye genisler
-    while(ei<evs.length&&!evs[ei].et){const e=evs[ei++];sc[e.side]++}
-    $('msL').textContent=sc[L];$('msR').textContent=sc[Rr];
-    clock.textContent="90'";$('msKick').textContent=T('Uzatmalar');sfx('whistle');
-    D=120;$('msTicks').innerHTML="<span>0'</span><span>45'</span><span>90'</span><span>120'</span>";$('msTicks').classList.add('et');
-    line.querySelectorAll('.mk').forEach(x=>x.style.left=(x.dataset.m/D*100)+'%');prog.style.width=(90/D*100)+'%';
-    skip||await wait(900);if(!skip)$('msKick').textContent='';
-    const eEnd=120+urnd(3);
-    for(let m=91;m<=eEnd&&!skip;m++){
-      clock.textContent=m>120?`120+${m-120}'`:`${m}'`;prog.style.width=Math.min(100,m/D*100)+'%';
-      if(m===106){$('msKick').textContent=T('Uzatmanın ikinci yarısı');sfx('whistle')}
-      if(m===111)$('msKick').textContent='';
-      while(ei<evs.length&&evs[ei].min<=m)await goal(evs[ei++]);
-      await wait(m>115?150:110);
+  const M=new Match2D(r,L),V=new Pitch2D($('msPitch'),L),tl=M.tl,target=Math.round(PW[L]*100);
+  const sc={A:0,B:0},clock=$('msClock'),prog=$('msProg'),list=$('msEv'),line=$('msLine'),kick=$('msKick');let D=90,gol=null,golT=0;
+  const toET=()=>{if(D===120)return;D=120;$('msTicks').innerHTML="<span>0'</span><span>45'</span><span>90'</span><span>120'</span>";$('msTicks').classList.add('et');line.querySelectorAll('.mk').forEach(x=>x.style.left=(x.dataset.m/D*100)+'%')};
+  const onGoal=(e,t)=>{sc[e.side]++;$('msL').textContent=sc[L];$('msR').textContent=sc[Rr];
+    const box=d.querySelector('.ms-score');box.classList.remove('bump');void box.offsetWidth;box.classList.add('bump');
+    const m=e.et?e.min:Math.min(90,e.min);
+    line.insertAdjacentHTML('beforeend',`<span class="mk t${e.side}" data-m="${m}" style="left:${Math.min(100,m/D*100)}%;background:var(--team)"></span>`);
+    if(gol)gol.remove();gol=document.createElement('span');gol.className='ms-gol';gol.textContent=T('GOL!');d.querySelector('.ms-pitch').appendChild(gol);golT=t+M2_GOAL-80;
+    list.querySelectorAll('.e.new').forEach(x=>x.classList.remove('new'));
+    list.insertAdjacentHTML('afterbegin',`<div class="e new t${e.side}"><i class="sw"></i><b>${evMin(e)}</b><span>${flag(e.scorer.nat)} ${esc(e.scorer.name)} ${e.assist?`<span class="as">(${esc(e.assist.name)})</span>`:''}</span></div>`);
+    sfx('goal');haptic('goal')};
+  // tek saat: her sey baslangictan gecen sureye bagli, yavas cihaz geri kalmaz
+  const t0=performance.now();let ci=0,whis=false;
+  while(!skip){
+    const t=performance.now()-t0;
+    if(t<M2_PRE){const k=Math.min(1,t/900),e=1-Math.pow(1-k,3);setWP(Math.round(50+(target-50)*e))}
+    if(!whis&&t>=900){whis=true;setWP(target);kick.textContent=T('Başlama düdüğü');sfx('whistle')}
+    while(ci<tl.cues.length&&tl.cues[ci].t<=t){const c=tl.cues[ci++];
+      if(c.k==='goal')onGoal(c.e,c.t);
+      else if(c.k==='et'){clock.textContent="90'";kick.textContent=T('Uzatmalar');sfx('whistle');toET();prog.style.width=(90/D*100)+'%'}
+      else{const m=c.m,x=D===120;clock.textContent=x?(m>120?`120+${m-120}'`:`${m}'`):m>90?`90+${m-90}'`:`${m}'`;prog.style.width=Math.min(100,m/D*100)+'%';
+        if(m===1||m===52||x&&(m===91||m===111))kick.textContent='';
+        if(m===46){kick.textContent=T('İkinci yarı');sfx('whistle')}
+        if(x&&m===106){kick.textContent=T('Uzatmanın ikinci yarısı');sfx('whistle')}}
     }
+    if(gol&&t>=golT){gol.remove();gol=null}
+    V.draw(M,M.advance(Math.min(t,tl.end)));
+    if(t>=tl.end)break;
+    await frame();
   }
+  if(gol)gol.remove();setWP(target);
+  let base=skip?performance.now():t0+tl.end;
+  const until=async(ms,fn)=>{const s=base;base+=ms;while(!skip){const q=(performance.now()-s)/ms;if(fn)fn(Math.min(1,q));if(q>=1)break;await frame()}if(skip)base=performance.now()};
+  const rest=async(ms,fn)=>{skip=false;base=performance.now();await until(ms,fn);skip=false};
   $('msL').textContent=r[L==='A'?'gA':'gB'];$('msR').textContent=r[L==='A'?'gB':'gA'];
-  clock.textContent=r.et?T('UZ'):T('MS');prog.style.width='100%';
-  if(r.et&&D===90){$('msTicks').innerHTML="<span>0'</span><span>45'</span><span>90'</span><span>120'</span>";$('msTicks').classList.add('et');D=120;line.querySelectorAll('.mk').forEach(x=>x.style.left=(x.dataset.m/D*100)+'%')}
-  $('msKick').textContent=r.et&&r.pens?T('Uzatmalar bitti · berabere'):r.et?T('Uzatmalar bitti'):T('Maç bitti');sfx('whistle');
+  clock.textContent=r.et?T('UZ'):T('MS');prog.style.width='100%';if(r.et)toET();
+  kick.textContent=r.et&&r.pens?T('Uzatmalar bitti · berabere'):r.et?T('Uzatmalar bitti'):T('Maç bitti');sfx('whistle');
   if(r.pens&&r.pens.kicks){
-    const w=r.pens.side,P=r.pens,cnt={A:0,B:0};skip||await sleep(900);
-    $('msKick').textContent=T('Penaltılar');
-    d.querySelector('.ms-low').insertAdjacentHTML('beforebegin',pensDotsHTML(r,true));
-    const box=d.querySelector('.pens'),sec=other(P.first);
+    const w=r.pens.side,P=r.pens,cnt={A:0,B:0};await until(930);
+    kick.textContent='';d.classList.add('pn');
+    list.innerHTML=`<span class="label" style="color:#c9bfa6">${T('Penaltılar')}</span>`+pensDotsHTML(r,true,[L,Rr]);
+    const box=d.querySelector('.pens'),sec=other(P.first),R=m2Rand(m2Seed(r)^0x9E37);
+    const order=t=>M.P.filter(p=>p.team===t&&!p.gk).sort((a,b)=>b.rel-a.rel||a.n-b.n);
     for(let i=0;i<5;i++)for(const t of[P.first,sec]){
       const v=P.kicks[t][i];if(v===undefined)continue;
-      const dot=box.querySelector(`[data-k="${t}${i}"]`);
-      if(!skip){dot.classList.add('cur');await wait(700)}
+      const k={side:t===L?0:1,p:order(t)[i],v,y:(R()<.5?-1:1)*(.6+R()*.4),q:0},dot=box.querySelector(`[data-k="${t}${i}"]`);
+      if(!skip)dot.classList.add('cur');
+      await until(740,q=>{k.q=q;V.pen(M,k)});
       dot.classList.remove('cur');dot.classList.add(v?'g':'m');
       if(v){cnt[t]++;box.querySelector(`[data-pc="${t}"]`).textContent=cnt[t]}
-      if(!skip){sfx(v?'goal':'save');haptic(v?'goal':'light');await wait(v?650:800)}
+      if(!skip){sfx(v?'goal':'save');haptic(v?'goal':'light')}
+      k.q=1;if(!skip)V.pen(M,k);await until(v?680:830,()=>V.pen(M,k));
     }
-    $('msKick').innerHTML=T('Penaltılar · {n} {a}-{b}',{n:esc(G.names[w]),a:P.score[0],b:P.score[1]});
+    kick.innerHTML=T('Penaltılar · {n} {a}-{b}',{n:esc(G.names[w]),a:P.score[0],b:P.score[1]});
     if(!skip){burstAt(box.querySelector('.pn-row.t'+w));sfx('stamp')}
-    skip=false;await wait(1800);
-  }else if(r.pens){const w=r.pens.side;skip||await sleep(700);$('msKick').innerHTML=T('Penaltılar · {n} {a}-{b}',{n:esc(G.names[w]),a:r.pens.score[0],b:r.pens.score[1]});skip=false;await wait(1000)}
-  else{skip=false;await wait(1000)}
+    await rest(1800);
+  }else await rest(1000);
   d.classList.add('out');await sleep(280);d.remove();
 }
 function burstAt(el){
