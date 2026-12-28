@@ -296,9 +296,9 @@ function diceOptions(){
   if(G.phase==='manager')return{manager:true};
   const live=liveTable(),pool=avail(G.j).filter(c=>!live.includes(c));
   const cur=XIM[G.j];
-  const sk=G.skipRd||new Set(),un=unseen().filter(j=>!sk.has(j));
-  const era=un.filter(j=>XIM[j].lg===cur.lg&&XIM[j].era!==cur.era&&avail(j).length>=5);
-  const league=un.filter(j=>XIM[j].era===cur.era&&XIM[j].lg!==cur.lg&&avail(j).length>=5);
+  // once bu macta gelmemis XI'ler; hic kalmadiysa zar bosa kilitlenmesin, daha once cikmis bir XI'e donulebilir
+  const sk=G.skipRd||new Set(),ok=f=>{const l=[];for(let j=0;j<XI.length;j++)if(j!==G.j&&!sk.has(j)&&f(XIM[j])&&avail(j).length>=5)l.push(j);const fresh=l.filter(j=>!G.seen.has(j));return fresh.length?fresh:l};
+  const era=ok(x=>x.lg===cur.lg&&x.era!==cur.era),league=ok(x=>x.era===cur.era&&x.lg!==cur.lg);
   return{shuffle:pool.length>0,era,league};
 }
 function applyDice(t,kind,k){
@@ -312,9 +312,11 @@ function applyDice(t,kind,k){
     G.mgrOffer=offerMgr([...G.mgrOffer,G.mexcl].filter(Boolean));feed(t,T('zar attı — yeni teknik direktör adayları'));return;
   }
   if(kind==='shuffle'){reshuffleTable();feed(t,T('zar attı — masa karıştırıldı'));return}
-  const o=diceOptions()[kind];const j=choice(o),prev=G.j,had=G.taken.length>0;G.j=j;G.seen.add(j);
+  const o=diceOptions()[kind];const j=choice(o),prev=G.j,had=G.taken.length>0,back=G.seen.has(j);G.j=j;G.seen.add(j);
   // zarla atlanan ve kart alinmamis XI ileriki turlarda tekrar gelebilir (bu tur icinde geri donulmez)
-  if(!had&&prev!=null){G.seen.delete(prev);(G.skipRd=G.skipRd||new Set()).add(prev)}
+  G.skipRd=G.skipRd||new Set();G.backRd=G.backRd||new Set();if(prev!=null)G.skipRd.add(prev);
+  if(!had&&prev!=null&&!G.backRd.has(prev))G.seen.delete(prev);
+  if(back)G.backRd.add(j);
   G.table=compose(avail(j),k,last);G.taken=[];
   feed(t,`${kind==='era'?T('zar attı — dönem değişti:'):T('zar attı — lig değişti:')} <b>${lgName(XIM[j].orig)} · ${ERA[XIM[j].era]}</b>`);
 }
@@ -339,8 +341,8 @@ function reshuffleTable(){
 function diceWhy(t,kind,ctx){   // zar butonu neden kapali: butonun ipucunda gorunur
   if(G.dice[t]<=0)return T('Zar kalmadı');
   if(kind==='shuffle'&&ctx&&ctx.used&&ctx.used.has('shuffle:'+G.j))return T('Bu XI zaten karıştırıldı');
-  if(kind==='era')return T('Bu ligin gelmemiş başka dönemi kalmadı');
-  if(kind==='league')return T('Bu dönemin gelmemiş başka ligi kalmadı');
+  if(kind==='era')return T('Bu ligin gelebilecek başka dönemi kalmadı');
+  if(kind==='league')return T('Bu dönemin gelebilecek başka ligi kalmadı');
   return T('Masada karıştırılacak kart kalmadı');
 }
 function diceAllowed(t,kind,ctx){
@@ -532,7 +534,7 @@ async function playMatch(){
   await formationPhase();
   G.phase='draft';
   for(let rd=1;rd<=ROUNDS;rd++){
-    G.round=rd;G.taken=[];G.skipRd=new Set();G.turn=SEQ[rd];G.ui={kind:'wait'};
+    G.round=rd;G.taken=[];G.skipRd=new Set();G.backRd=new Set();G.turn=SEQ[rd];G.ui={kind:'wait'};
     const un=unseen(),rich=un.filter(x=>avail(x).length>=6);const j=choice(rich.length?rich:un);G.j=j;G.seen.add(j);G.table=compose(avail(j),0,rd===ROUNDS);
     if(rd===1)await banner('captain');
     if(rd===HIDDEN_ROUND){G.phase='hidden';await banner('hidden')}

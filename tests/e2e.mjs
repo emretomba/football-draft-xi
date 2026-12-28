@@ -83,9 +83,17 @@ try{
     const srv=await serve(false),ctx=await browser.newContext({viewport:{width:1920,height:911}}),pg=await ctx.newPage();
     await pg.goto(`http://localhost:${srv.address().port}/`);await sleep(600);
     await pg.evaluate("PROFILE.welcomed=true;PROFILE.tut=true;saveProfile();MENU.mode='bot';render();document.querySelector('[data-act=start]').click()");
-    let m=null;for(let i=0;i<400&&!m;i++){await pg.evaluate(STEP);await sleep(30);
+    let m=null;for(let i=0;i<600&&!m;i++){await pg.evaluate(`if(!(G.ui&&G.ui.kind==='formation')){${STEP}}`);await sleep(30);
       m=await pg.evaluate("(()=>{const p=document.querySelector('.game .sqd .pitch'),c=document.querySelector('.choices.fms .mini');return p&&c?[p.offsetHeight,c.offsetHeight,document.querySelector('.game .spips')?.offsetHeight|0]:null})()")}
     ok(m&&m[0]>300&&m[1]>100&&m[2]===0,`masaüstü düzeni: sahalar ve formasyonlar görünüyor (${m})`);
+    // Bundesliga'nin yalniz 3 donemi var: digerleri ciktiysa da donem zari atilabilmeli
+    const dz=await pg.evaluate(`(()=>{const J=e=>XIM.findIndex(x=>x.lg==='bundesliga'&&x.era===e),a=J('00s'),b=J('10s'),c=J('20s'),S=G;
+      G=Object.assign({},S,{phase:'draft',used:new Set(),lock:new Set(),seen:new Set([a,b,c]),skipRd:new Set(),backRd:new Set(),taken:[],table:[],sq:{A:[],B:[]},dice:{A:3,B:3},fast:true,round:5,j:a,feed:[]});
+      for(const x of[b,c])XI[x].slice(0,2).forEach(k=>{G.used.add(k.id);G.lock.add(k.rid)});
+      const r=[];r.push(diceAllowed('A','era',{}));applyDice('A','era',0);const f=G.j;r.push([b,c].includes(f),G.table.every(k=>!G.used.has(k.id)));
+      applyDice('A','era',0);r.push([b,c].includes(G.j)&&G.j!==f,!diceAllowed('A','era',{}),G.seen.has(b)&&G.seen.has(c));
+      G.seen.delete(b);G.j=a;G.skipRd=new Set();r.push(diceOptions().era.join()===String(b));G=S;return r})()`);
+    ok(dz.every(Boolean),`dönem zarı: çıkmış döneme dönebiliyor, gelmemişe öncelik veriyor (${dz})`);
     await ctx.close();srv.close();
   }
   // 1) internetsiz/ayarsiz: bot ve ayni ekran
