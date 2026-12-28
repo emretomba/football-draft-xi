@@ -14,6 +14,7 @@ function topbarHTML(){
     <div class="tools">
       <button class="iconbtn ${PROFILE.sfx?'':'off'}" data-act="sfx" aria-pressed="${PROFILE.sfx}" aria-label="${T('Efekt sesleri')}" title="${T('Efekt sesleri')}">${PROFILE.sfx?ICON.sound:ICON.mute}</button>
       <button class="iconbtn ${PROFILE.music?'':'off'}" data-act="music" aria-pressed="${PROFILE.music}" aria-label="${T('Müzik')}" title="${T('Müzik')}">${PROFILE.music?ICON.music:ICON.musicoff}</button>
+      ${NET.st==='on'?`<button class="iconbtn" data-act="board" aria-label="${T('Sıralama')}" title="${T('Sıralama')}">🏆</button>`:''}
       <button class="iconbtn" data-act="lang" aria-label="${LANG==='tr'?'Switch to English':'Türkçeye geç'}" style="font-family:var(--f-ui);font-weight:700;font-size:13px">${LANG==='tr'?'EN':'TR'}</button>
       <button class="chip" data-act="profile" aria-label="${T('Profil ve arma')}">${armaSVG(myArm(),26)}<span>${esc(nm)}</span></button>
     </div></div>`;
@@ -43,7 +44,7 @@ function modalHTML(){
       [T('Mevki'),T('Kendi mevkisinde tam yıldız, yakın mevkide 1 yıldız eksik, uzak mevkide 2 yıldız. Kaleye geçen saha oyuncusu 1.5 yıldız.')],
       [T('3 zar'),T('Kendi seçiminde dönemi ya da ligi değiştirebilir, formasyon ve direktör seçeneklerini yenileyebilirsin; bunları zarın oldukça tekrar kullanabilirsin. Aynı XI\'i ise bir kez karıştırabilirsin. Zarlar herkese açık.')],
       [T('Kart renkleri'),T('3.0 nane, 3.5 mercan (tarama), 4.0 hardal (nokta), 4.5 lacivert yaldız, 5.0 kırmızı çizgili efsane.')],
-      [T('Kazanan'),T('Puanı yüksek olanın şansı büyüktür ama garanti değildir. Her 0.25 puan fark düşük puanlının şansını %2.5 azaltır (en az %2). 90 dakika berabere biterse 120. dakikaya kadar uzatma oynanır, yine eşitse penaltılara gidilir.')]];
+      [T('Kazanan'),T('Puanı yüksek olanın şansı büyüktür ama garanti değildir. 1 puan fark yaklaşık %58, 3 puan %73, 5 puan %84 kazanma şansı demektir. 90 dakika berabere biterse 120. dakikaya kadar uzatma oynanır, yine eşitse penaltılara gidilir.')]];
     return`<div class="veil sheetwrap" data-act="aboutx"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="rlt">
       <div class="sheethead"><h3 id="rlt">${T('Nasıl oynanır')}</h3><button class="ghost sm" data-act="aboutx">${T('Kapat')}</button></div>
       <ul>${R.map(([a,b])=>`<li><b>${a}:</b> ${b}</li>`).join('')}</ul>
@@ -122,7 +123,7 @@ function resultActions(){
   if(G.online){
     const g=NET.game,ok=g&&g.started&&!g.gone;
     const want=ok&&g.rm,theirs=ok&&g.prm===g.ep+1;
-    return(ok?`<button class="cta" data-act="rematch" ${want?'disabled':''}>${want?T('Rakip bekleniyor…'):theirs?T('Rövanşı kabul et'):T('Rövanş iste')}</button>`:`<span class="gone">${T('Rakip odadan ayrıldı')}</span>`)+friendBtn()+`<button class="ghost" data-act="menu">${T('Menü')}</button>`;
+    return(ok?`<button class="cta" data-act="rematch" ${want?'disabled':''}>${want?T('Rakip bekleniyor…'):theirs?T('Rövanşı kabul et'):T('Rövanş iste')}</button>`:`<span class="gone">${T('Rakip odadan ayrıldı')}</span>`)+emoteBtn('ghost')+friendBtn()+`<button class="ghost" data-act="menu">${T('Menü')}</button>`;
   }
   return`<button class="cta" data-act="again">${T('Rövanş')}</button><button class="ghost" data-act="menu">${T('Menü')}</button>`;
 }
@@ -139,7 +140,7 @@ function renderMenu(){
   else if(M.mode==='tour'){
     const tm=['pub','priv','bot'].includes(M.tmode)?M.tmode:'pub';
     const sg=`<div class="field"><span class="label">${T('Turnuva türü')}</span>${seg('tmode',tm,[['pub',T('Herkese açık')],['priv',T('Özel · davetle')],['bot',T('Botlarla')]])}</div>`;
-    if(tm==='pub')body=`${sg}<p class="small">${T('8 kişi dolunca başlar. Dereceli: şampiyon olursan hızlı maç galibiyetinin 4 katı puan kazanırsın, kazanamazsan mağlubiyetin 1,5 katını kaybedersin.')}</p>
+    if(tm==='pub')body=`${sg}<p class="small">${T('4 kişi dolunca yarı finalden başlar. Dereceli: şampiyon olursan hızlı maç galibiyetinin 4 katı puan kazanırsın, kazanamazsan mağlubiyetin 1,5 katını kaybedersin.')}</p>
       ${netNoteHTML()}<button class="cta" data-act="start" ${net?'':'disabled'}>${T('Turnuva sırasına gir')}</button>`;
     else if(tm==='priv')body=`${sg}<p class="small">${T('Turnuvayı kur, arkadaşlarını davet et ve hazır olunca başlat. Boş yerler botlarla dolar. Derecesizdir.')}</p>
       ${netNoteHTML()}<button class="cta" data-act="start" ${net?'':'disabled'}>${T('Turnuva kur · link al')}</button>
@@ -206,6 +207,8 @@ function render(){
   else if(sc==='lobby')h=renderLobby();
   else if(sc==='profile')h=renderProfile();
   else if(sc==='twait')h=renderTourWait();
+  else if(sc==='resume')h=renderResume();
+  else if(sc==='board')h=renderBoard();
   else h=renderMenu();
   if(sc!=='game')h+=inviteHTML()+modalHTML()+welcomeHTML();
   app.innerHTML=h;

@@ -23,7 +23,9 @@
 - **Three dice:** change the era or the league of the table, re-roll the formation or manager offers (each can be used again while you have dice left), or shuffle the table (once per XI).
 - **Scoring:** stars depend on position fit. A player in his own position gets full stars, a nearby position −1★, and a far position counts as 2★. Chemistry comes from shared nationality, league and era, the captain (players sharing his nationality, league or era add a bonus) and the manager. A formation bonus balances the formations that use wide midfielders.
 - **Match:** the win probability follows the score gap. The result plays out in a ~15-second 2D match view: 22 players and the ball move on the pitch, goals are scored by the right player, and both online players see the same match. A draw after 90 minutes goes to extra time up to 120, then to a kick-by-kick shootout (up to five each).
-- **Modes:** quick match (online matchmaking), vs bot (Easy / Normal / Hard), tournament (public 8-player ranked bracket, private invite-only bracket filled with bots, or escalating bots), play a friend (room link, code, invite, same screen).
+- **Reconnect:** close the page or lose connection and you have 45 seconds to return to the same match where you left off.
+- **Rank and leaderboard:** database rules accept a win only when both players report the same result; the top 50 are on the 🏆 screen. Errors and daily counters are stored under `logs` and `stats`.
+- **Modes:** quick match (online matchmaking), vs bot (Easy / Normal / Hard), tournament (public 4-player ranked bracket, private invite-only bracket filled with bots, or escalating bots), play a friend (room link, code, invite, same screen).
 
 | Draft | Live score · extra time | Result |
 |---|---|---|

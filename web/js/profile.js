@@ -91,10 +91,10 @@ async function syncPub(){
 }
 function myArm(){if(!PROFILE.arm){PROFILE.arm=normArm({s:'shield',p:'split',c1:'#c8322b',c2:'#fbf6ea',i:initials(PROFILE.name||NET.myName||'XI')});saveProfile()}return isGuest()?normArm({...PROFILE.arm,...GUEST_ARM}):PROFILE.arm}
 function recordMatch(){
-  const r=G.result,me=G.me;if(!r||!me||G.recorded)return;G.recorded=true;
+  const r=G.result,me=G.me;if(!r||!me||G.recorded)return;G.recorded=true;track(G.online?'done_online':'done_bot');
   const opp=other(me),res=r.winner===me?(r.gA===r.gB?'d':'w'):(r.gA===r.gB?'d':'l');
   // penaltilarla biten beraberlikte kazanan galip sayilir
-  const out=r.pens?(r.winner===me?'w':'l'):res;
+  const out=G.rank&&G.rank.done?(G.rank.d>0?'w':'l'):r.pens?(r.winner===me?'w':'l'):res;
   // bot ve tek ekran maclari profildeki sonuclara ve G/B/M sayaclarina yazilmaz; yalnizca online maclar
   let pub=false;
   if(G.online){
@@ -109,7 +109,7 @@ function recordMatch(){
   if(TOUR&&TOUR.online&&TOUR.over&&!TOUR.logged){
     TOUR.logged=true;const champ=TOUR.res[STAGES.length-1]==='won';
     PROFILE.tp=(PROFILE.tp|0)+1;if(champ)PROFILE.tw=(PROFILE.tw|0)+1;
-    PROFILE.games.unshift({k:'tour',tk:TOUR.kind||null,st:TOUR.stage,won:champ,rr:TOUR.res.filter(Boolean).map(x=>x==='won'?'w':'l'),ts:Date.now()});pub=true;
+    PROFILE.games.unshift({k:'tour',tk:TOUR.kind||null,st:TOUR.stage,won:champ,rr:TOUR.res.filter(x=>x==='won'||x==='lost').map(x=>x==='won'?'w':'l'),ts:Date.now()});pub=true;
   }
   PROFILE.games=PROFILE.games.slice(0,10);
   (G.sq[me]||[]).forEach(c=>{PROFILE.picks[c.name]=(PROFILE.picks[c.name]||0)+1});

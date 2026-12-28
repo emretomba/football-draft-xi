@@ -1,11 +1,13 @@
 // Football Draft XI — © 2026 Emre Tomba. All rights reserved. Unauthorized copying or redistribution is prohibited (see LICENSE).
 /* ================== ONLINE TURNUVALAR ==================
-   pub  : herkese acik; kuyrukta 8 kisi olunca baslar, dereceli (kazanan 4x, kazanamayan 1.5x puan)
+   pub  : herkese acik; kuyrukta 4 kisi olunca yari finalden baslar (PUB_SIZE), dereceli (kazanan 4x, kazanamayan 1.5x puan)
    priv : ozel; kurucu davet eder ve baslatir, bos yerler botlarla dolar, derecesiz
-   Sunucu yok: 8 kisilik agac (slotlar) herkeste ayni tohumla kurulur. Her mac iki oyuncunun
+   Sunucu yok: agac (slotlar) herkeste ayni tohumla kurulur. Her mac iki oyuncunun
    ayni adli odaya girmesiyle oynanir (tm-<turnuva>-<tur>-<mac>); sonuclar turnuva odasindaki
    varlik kaydina (res) yazilir, agaci herkes bu kayitlardan hesaplar. */
-const TOUR_SIZE=8,TWAIT_MS=[90000,300000,300000];
+const TOUR_SIZE=8,PUB_SIZE=4,TWAIT_MS=[90000,300000,300000];
+/* agac 8'den kucukse ilk turlar atlanir: asama numarasi (0 ceyrek, 1 yari, 2 final) ayni kalir */
+const tOff=()=>3-Math.round(Math.log2(TOUR.slots.length));
 function tRand(seed){let a=h32(String(seed))>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
 function tShuffle(arr,seed){const r=tRand(seed),a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 const TBOT_NAMES=()=>[T('Bot Kolay'),T('Bot Normal'),T('Bot Zor')];
@@ -27,15 +29,17 @@ function trPeer(peer){const tr=NET.tr;return tr&&tr.peers.find(p=>p.peer===peer)
 
 /* ---- agac ---- */
 function buildTour(kind,id,humans,seed){
-  const mem=humans.slice(0,TOUR_SIZE).map(h=>({peer:h.peer,by:h.by||null,nm:String(h.nm||'Oyuncu').slice(0,15),rt:typeof h.rt==='number'?h.rt:null}));
-  let b=0;while(mem.length<TOUR_SIZE){mem.push({bot:true,nm:TBOT_NAMES()[Math.min(2,b%3)],diff:STAGE_BOT[Math.min(2,b%3)]});b++}
+  const size=kind==='pub'?PUB_SIZE:TOUR_SIZE,mem=humans.slice(0,size).map(h=>({peer:h.peer,by:h.by||null,nm:String(h.nm||'Oyuncu').slice(0,15),rt:typeof h.rt==='number'?h.rt:null}));
+  let b=0;while(mem.length<size){mem.push({bot:true,nm:TBOT_NAMES()[Math.min(2,b%3)],diff:STAGE_BOT[Math.min(2,b%3)]});b++}
   const slots=tShuffle(mem,seed);
   const t=newTour(true);Object.assign(t,{kind,id,slots,seed,slot:slots.findIndex(m=>m.peer===NET.peer),logged:false,t0:Date.now()});
+  t.stage=3-Math.round(Math.log2(size));t.res=Array(t.stage).fill('-');
   return t;
 }
 /* bir uyenin round turundaki sonucu: benim icin TOUR.res, digerleri icin turnuva odasindaki kayit */
 function memRes(m,round){
   if(m.bot)return null;
+  round+=tOff();
   if(m.peer===NET.peer)return TOUR.res[round]||null;
   const p=trPeer(m.peer),res=p&&p.presence&&p.presence.res;return Array.isArray(res)?res[round]||null:null;
 }
@@ -61,7 +65,7 @@ const tourRoomName=r=>'tm-'+TOUR.id+'-'+r+'-'+(TOUR.slot>>(r+1));
 function isOnlineTour(){return!!(TOUR&&TOUR.id)}
 function tourNext(){
   if(!isOnlineTour())return;
-  const r=TOUR.stage;TOUR.wait={since:Date.now(),r,joined:false};
+  const r=TOUR.stage-tOff();finalOpen();TOUR.wait={since:Date.now(),r,joined:false};
   G={screen:'twait'};stopTimer();render();tourResolve();
 }
 function tourResolve(){
@@ -112,33 +116,36 @@ function tourAfterMatch(){
   trPresence({res:TOUR.res.slice()});
   if(TOUR.over&&TOUR.rank&&!TOUR.rank.done){
     const R=TOUR.rank;R.done=true;const champ=TOUR.res[STAGES.length-1]==='won';
-    const nr=Math.round(champ?R.r0+4*R.K*(1-R.E):R.r0-1.5*R.K*R.E);R.r1=nr;R.d=nr-Math.round(R.r0);
-    if(NET.acct)NET.acct.setRating(nr,R.n0+1);lobbyPresence();
+    const gain=Math.round(4*R.K*(1-R.E)),nr=Math.max(0,Math.round(R.r0)+(champ?gain:-R.loss));R.r1=nr;R.d=nr-Math.round(R.r0);
+    if(NET.acct&&R.open)NET.acct.rankClose(finalMid(),champ?finalSide():other(finalSide()),champ?R.loss+gain:0);lobbyPresence();
   }
 }
+/* dereceli turnuva finali: mac kaydini finale cikar cikmaz ac (rakip gelmezse de galibiyet onaylanabilsin) */
+const finalMid=()=>'t'+TOUR.id,finalSide=()=>TOUR.slot<TOUR.slots.length/2?'A':'B';
+function finalOpen(){if(TOUR.kind==='pub'&&TOUR.rank&&TOUR.stage===2&&!TOUR.rank.open&&NET.acct){TOUR.rank.open=true;NET.acct.rankOpen(finalMid(),finalSide(),'f')}}
 function leaveTour(){leaveGame();leaveTourRoom();TOUR=null}
 
 /* ---- herkese acik: kuyruk ---- */
 function startPubTour(){
   if(NET.st!=='on'){toast(window.FIREBASE_CONFIG?T('Online sunucuya bağlanılamadı'):T('Online oyun için football-draft-xi.web.app adresini aç'));return}
   leaveGame();leaveTourRoom();TOUR=null;
-  NET.lob={kind:'t8',q:'t8',since:Date.now(),t0:Date.now()};NET.inv=null;
+  NET.lob={kind:'t8',q:'t4',since:Date.now(),t0:Date.now()};NET.inv=null;
   stopTimer();G={screen:'lobby'};lobbyPresence();render();
 }
 function pubQueue(){
   const now=Date.now();
-  return NET.peers.filter(p=>p.kind==='viewer'&&p.presence&&p.presence.st==='q'&&p.presence.q==='t8'&&!Array.isArray(p.presence.tm)&&!(NET.skip[p.peer]>now))
+  return NET.peers.filter(p=>p.kind==='viewer'&&p.presence&&p.presence.st==='q'&&p.presence.q==='t4'&&!Array.isArray(p.presence.tm)&&!(NET.skip[p.peer]>now))
     .slice().sort((a,b)=>((a.presence.since||0)-(b.presence.since||0))||(a.peer<b.peer?-1:1));
 }
 function pubTick(){
   const L=NET.lob;if(!L||L.kind!=='t8'||!NET.peer||L.tm)return;
   // baskasi beni de iceren bir turnuva kurduysa ona katil (herkes kuyrugu ayni anda gormeyebilir)
-  const host=NET.peers.find(p=>p.presence&&p.presence.q==='t8'&&Array.isArray(p.presence.tm)&&p.presence.tm.some(m=>m&&m.peer===NET.peer));
-  let mem=host?host.presence.tm.filter(m=>m&&typeof m.peer==='string').slice(0,TOUR_SIZE):null;
+  const host=NET.peers.find(p=>p.presence&&p.presence.q==='t4'&&Array.isArray(p.presence.tm)&&p.presence.tm.some(m=>m&&m.peer===NET.peer));
+  let mem=host?host.presence.tm.filter(m=>m&&typeof m.peer==='string').slice(0,PUB_SIZE):null;
   if(!mem){
     const q=pubQueue(),i=q.findIndex(p=>p.sameTab);
-    if(q.length<TOUR_SIZE||i<0||i>=TOUR_SIZE)return;
-    mem=q.slice(0,TOUR_SIZE).map(p=>({peer:p.peer,by:p.by||null,nm:peerName(p),rt:typeof p.presence.rt==='number'?p.presence.rt:null}));
+    if(q.length<PUB_SIZE||i<0||i>=PUB_SIZE)return;
+    mem=q.slice(0,PUB_SIZE).map(p=>({peer:p.peer,by:p.by||null,nm:peerName(p),rt:typeof p.presence.rt==='number'?p.presence.rt:null}));
   }
   const id='u'+h36(mem.map(m=>m.peer).join('|'));
   // listeyi bir sure lobide yayinla ki gec goren uyeler de ayni turnuvaya girsin
@@ -149,7 +156,7 @@ function pubTick(){
   if(me&&NET.acct){
     const opp=TOUR.slots.filter(m=>!m.bot&&m.peer!==NET.peer).map(m=>typeof m.rt==='number'?m.rt:1000);
     const avg=opp.length?opp.reduce((a,b)=>a+b,0)/opp.length:1000,E=1/(1+Math.pow(10,(avg-me.r)/400)),K=me.n<10?40:24;
-    TOUR.rank={r0:me.r,n0:me.n,E,K};NET.acct.setRating(me.r-1.5*K*E,me.n+1);
+    const loss=Math.round(1.5*K*E);TOUR.rank={r0:me.r,n0:me.n,E,K,loss};NET.acct.rankLoss(loss);
   }
   joinTourRoom('tp-'+id).then(()=>{trPresence({res:[]});tourNext()});
 }
@@ -180,25 +187,25 @@ function invitePrivTour(peer){const L=NET.lob;if(!L||L.kind!=='ptour')return;L.i
 /* ---- ekranlar ---- */
 function bracketHTML(){
   if(!isOnlineTour())return'';
-  const S=TOUR.slots,cols=[];
-  for(let r=0;r<=3;r++){
+  const S=TOUR.slots,cols=[],N=S.length,o=tOff();
+  for(let r=0;r<=3-o;r++){
     const size=1<<r,cells=[];
-    for(let s=0;s<TOUR_SIZE;s+=size){
+    for(let s=0;s<N;s+=size){
       const w=r===0?S[s]:groupWinner(s,size);
-      const me=w&&w.peer===NET.peer,out=w&&r<3&&(()=>{const nx=groupWinner(s-(s%(size*2)),size*2);return nx&&nx!==w})();
+      const me=w&&w.peer===NET.peer,out=w&&r<3-o&&(()=>{const nx=groupWinner(s-(s%(size*2)),size*2);return nx&&nx!==w})();
       cells.push(`<span class="bc ${me?'me':''} ${out?'out':''} ${w&&w.bot?'bot':''}">${w?esc(w.nm):'—'}</span>`);
     }
-    cols.push(`<div class="bcol"><span class="label">${[T('Çeyrek final'),T('Yarı final'),T('Final'),T('Şampiyon')][r]}</span><div class="bcells">${cells.join('')}</div></div>`);
+    cols.push(`<div class="bcol"><span class="label">${[T('Çeyrek final'),T('Yarı final'),T('Final'),T('Şampiyon')][r+o]}</span><div class="bcells">${cells.join('')}</div></div>`);
   }
   return`<div class="tbracket">${cols.join('')}</div>`;
 }
 function renderTourWait(){
   if(!isOnlineTour()){G.screen='menu';return renderMenu()}
-  const W=TOUR.wait||{},r=TOUR.stage,opp=W.opp;
+  const W=TOUR.wait||{},r=TOUR.stage-tOff(),opp=W.opp;
   const msg=opp?T('Rakibin {n} bekleniyor',{n:esc(opp.nm)}):T('Rakibin belli olmasını bekliyorsun: diğer maç sürüyor');
   return`${topbarHTML()}<div class="lobby"><div class="lbox panel tourwait">
-    <span class="label">${TOUR.kind==='pub'?T('Herkese açık turnuva · dereceli'):T('Özel turnuva')} · ${STAGES[r]}</span>
-    <h2>${STAGES[r]}</h2>
+    <span class="label">${TOUR.kind==='pub'?T('Herkese açık turnuva · dereceli'):T('Özel turnuva')} · ${STAGES[TOUR.stage]}</span>
+    <h2>${STAGES[TOUR.stage]}</h2>
     ${bracketHTML()}
     <div class="wait"><span class="spin"></span><span>${msg} · <b id="twt">${fmtT(Date.now()-(W.since||Date.now()))}</b></span></div>
     <p class="small">${T('Rakibin {m} dakika içinde gelmezse bu turu bota karşı oynarsın.',{m:Math.round(TWAIT_MS[Math.min(2,r)]/60000)})}</p>
@@ -208,12 +215,12 @@ function renderTourWait(){
 function renderTourLobby(L){
   const el=fmtT(Date.now()-L.t0);
   if(L.kind==='t8'){
-    const q=pubQueue(),n=Math.min(q.length,TOUR_SIZE);
+    const q=pubQueue(),n=Math.min(q.length,PUB_SIZE);
     return`${topbarHTML()}<div class="lobby"><div class="lbox panel">
       <span class="label">${T('Herkese açık turnuva · dereceli')}</span><h2>${T('Oyuncular bekleniyor')}</h2>
-      <div class="tfill"><b>${n}</b>/${TOUR_SIZE}</div>
-      <ul class="tmem">${q.slice(0,TOUR_SIZE).map(p=>`<li>${esc(peerName(p))}${p.sameTab?` <span class="small">(${T('sen')})</span>`:''} ${rankBadge(p.presence.rt,true)}</li>`).join('')}</ul>
-      <div class="wait"><span class="spin"></span><span>${T('8 kişi olunca turnuva başlar')} · <b id="lbt">${el}</b></span></div>
+      <div class="tfill"><b>${n}</b>/${PUB_SIZE}</div>
+      <ul class="tmem">${q.slice(0,PUB_SIZE).map(p=>`<li>${esc(peerName(p))}${p.sameTab?` <span class="small">(${T('sen')})</span>`:''} ${rankBadge(p.presence.rt,true)}</li>`).join('')}</ul>
+      <div class="wait"><span class="spin"></span><span>${T('4 kişi olunca yarı finaller başlar')} · <b id="lbt">${el}</b></span></div>
       <p class="small">${T('Şampiyon olursan normal hızlı maç galibiyetinin 4 katı puan kazanırsın; kazanamazsan normal mağlubiyetin 1,5 katı puan kaybedersin.')}</p>
       <div class="actions"><button class="ghost" data-act="lcancel">${T('Sıradan çık')}</button></div></div></div>`;
   }

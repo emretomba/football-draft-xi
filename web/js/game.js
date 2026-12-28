@@ -18,9 +18,9 @@ const BACKLINE=new Set(['GK','CB','RB','LB','RBW','LBW']);
 const TABLE=[[0,[[1,1],[2,2],[1,1],[0,0]]],[0.5,[[1,0],[2,1]]],[1,[[1,0],[2,1],[1,0]]],[2,[[2,0],[2,1],[3,1]]],
              [3,[[3,0],[3,1],[2,0]]],[4.5,[[4,1],[3,0],[4,0]]],[99,[[5,1],[4,0],[5,0]]]];
 const UPSET=[[1,0],[2,1],[1,0],[2,1],[3,2],[1,1],[0,0],[2,2]];
-const WP_STEP=10,WP_MIN=2;   // her 0.25 puan fark %2.5; gosterilen ve oynanan yuzde tam sayi, 50'ye dogru yuvarlanir; en az %2
+const WP_K=3,WP_MIN=2;   // yumusak egri: 1 puan fark %58, 2 %66, 3 %73, 5 %84, 7 %91; gosterilen ve oynanan yuzde tam sayi, 50'ye dogru yuvarlanir; en az %2
 function winEdge(TA,TB){return TA.total-TB.total}   // sadece puan farki (yildiz + kimya)
-function winProb(TA,TB){const z=winEdge(TA,TB),fav=Math.min(100-WP_MIN,Math.floor(50+WP_STEP*Math.abs(z)+1e-9))/100;return z>0?fav:z<0?1-fav:.5}
+function winProb(TA,TB){const z=winEdge(TA,TB),fav=Math.min(100-WP_MIN,Math.floor(100/(1+Math.exp(-Math.abs(z)/WP_K))+1e-6))/100;return z>0?fav:z<0?1-fav:.5}
 
 const LGFAM = {english_first:'premier'}; // 80'lerin First Division'i Premier League ile ayni lig sayilir
 const fam = lg=>LGFAM[lg]||lg;
@@ -433,7 +433,11 @@ function autoFor(kind,t){
 function act(t,kind,ctx={}){
   G.turn=t;
   const idle=v=>{if(G.ui&&G.ui.kind==='ai'&&G.ui.t===t)G.ui={kind:'wait'};return v};
-  if(G.remote&&G.remote[t]){G.ui={kind:'ai',t,what:kind};render();return remoteNext(t,kind,ctx).then(idle)}
+  if(G.remote&&G.remote[t]){G.ui={kind:'ai',t,what:kind};if(!G.replay)render();return remoteNext(t,kind,ctx).then(idle)}
+  if(G.replay){ // yeniden baglanma: kendi eski girdilerimi sirayla uygula
+    if(NET.redo&&NET.redo.length){const v=decIn(t,kind,NET.redo.shift());if(v)return Promise.resolve(v);NET.redo=null;endReplay();partnerGone(T('Senkron bozuldu — rakibin yerini yapay zekâ aldı'))}
+    else endReplay();
+  }
   if(!G.human[t]){G.ui={kind:'ai',t,what:kind};render();return pause(G.aiDelay).then(()=>aiAct(t,kind,ctx)).then(idle)}
   return new Promise(res=>{
     let fired=false;
@@ -714,12 +718,14 @@ async function arrangePhase(){
   G.ready={A:!G.human.A,B:!G.human.B};G.asel={A:null,B:null};
   if(G.online){
     const me=G.me,rem=other(me);
-    if(G.human[me])await new Promise(res=>{
+    const old=G.replay&&NET.redo&&NET.redo.length?decIn(me,'arrange',NET.redo.shift()):null;
+    if(old){if(old.lu)G.lineup[me]=old.lu;G.ready[me]=true}else endReplay();
+    if(!old&&G.human[me])await new Promise(res=>{
       const done=()=>{stopTimer();G.ready[me]=true;G.ui={kind:'wait'};res()};
       G.turn=me;G.ui={kind:'arrange',t:me,ctx:{},resolve:done};render();
       startTimer(TIMES.arrange*(G.tut?3:1),()=>{toast(T('Süre doldu — diziliş kilitlendi'));done()});
     });
-    sendIn({k:'arrange',lu:G.lineup[me].map(c=>G.sq[me].indexOf(c))});
+    if(!old)sendIn({k:'arrange',lu:G.lineup[me].map(c=>G.sq[me].indexOf(c))});
     if(G.remote[rem]){
       G.turn=rem;G.ui={kind:'ai',t:rem,what:'arrange'};render();
       const v=await remoteNext(rem,'arrange',{});
@@ -745,6 +751,7 @@ function minutes(n){
 }
 function weighted(lu,tab){return pickW(lu,lu.map(([c,s])=>(tab[s]||1)*Math.pow(c.stars/3,1.6)))}
 async function finish(){
+  if(G.replay)endReplay();
   const TA=totals('A'),TB=totals('B');
   const slotsA=DB.fms[G.fm.A],slotsB=DB.fms[G.fm.B];
   const LA=G.lineup.A.map((c,i)=>[c,slotsA[i]]),LB=G.lineup.B.map((c,i)=>[c,slotsB[i]]);
@@ -1096,7 +1103,7 @@ function boardHTML(){
   return`<div class="board">${teamHTML(L,'L')}<div class="mid"><span class="rd">${rd}</span>${combo}<span class="tag">${esc(tag)}</span>${tools}</div>${teamHTML(Rr,'R')}</div>`;
 }
 function soundTools(){
-  return`<span class="mtools"><button class="mt ${PROFILE.sfx?'':'off'}" data-act="sfx" aria-pressed="${PROFILE.sfx}" aria-label="${T('Efekt sesleri')}" title="${T('Efekt sesleri')}">${PROFILE.sfx?ICON.sound:ICON.mute}</button><button class="mt ${PROFILE.music?'':'off'}" data-act="music" aria-pressed="${PROFILE.music}" aria-label="${T('Müzik')}" title="${T('Müzik')}">${PROFILE.music?ICON.music:ICON.musicoff}</button></span>`;
+  return`<span class="mtools"><button class="mt ${PROFILE.sfx?'':'off'}" data-act="sfx" aria-pressed="${PROFILE.sfx}" aria-label="${T('Efekt sesleri')}" title="${T('Efekt sesleri')}">${PROFILE.sfx?ICON.sound:ICON.mute}</button><button class="mt ${PROFILE.music?'':'off'}" data-act="music" aria-pressed="${PROFILE.music}" aria-label="${T('Müzik')}" title="${T('Müzik')}">${PROFILE.music?ICON.music:ICON.musicoff}</button>${emoteBtn()}</span>`;
 }
 function promptHTML(){
   const u=G.ui,t=u.t||G.turn;const nm=esc(G.names[t]||'');
@@ -1333,8 +1340,8 @@ function peerName(p){const pr=(p&&p.presence)||{};return String(pr.nm||(p&&p.by&
 function others(){return NET.peers.filter(p=>p.kind==='viewer'&&!p.sameTab)}
 function idName(id){const p=others().find(x=>x.by===id);return p?peerName(p):(NET.names[id]||T('Arkadaş'))}
 /* ---- rank (Elo): yalnizca online hizli maclar sayilir ----
-   Mac basinda kayip varsayilip yazilir (yarida birakan puan kaybeder), mac bitince gercek sonuc yazilir.
-   Sunucu olmadigi icin puani her oyuncu kendi hesabina yazar. */
+   Mac basinda kayip pesin yazilir (yarida birakan puan kaybeder). Galibiyet puani, iki oyuncu da ayni
+   sonucu bildirince veritabani kurallarinca kabul edilir (net-firebase.js rank bolumu, database.rules.json). */
 const RANK_TIERS=[[0,'bronze','Bronz','#a0643a'],[900,'silver','Gümüş','#8c96a3'],[1100,'gold','Altın','#d4a017'],[1300,'plat','Platin','#3fa3a0'],[1500,'diamond','Elmas','#5b6cff']];
 function rankTier(r){let t=RANK_TIERS[0];for(const x of RANK_TIERS)if(r>=x[0])t=x;return{k:t[1],n:T(t[2]),c:t[3]}}
 function myRating(){try{if(NET.acct&&NET.acct.rating)return NET.acct.rating()}catch(e){}return null}
@@ -1343,13 +1350,14 @@ function rankStart(prt){
   const me=myRating();if(!me||!NET.acct)return null;
   const opp=typeof prt==='number'?prt:1000,E=1/(1+Math.pow(10,(opp-me.r)/400)),K=me.n<10?40:24;
   const R={r0:me.r,n0:me.n,opp,E,K};
-  NET.acct.setRating(me.r+K*(0-E),me.n+1);
+  const loss=Math.round(K*E);R.loss=loss;R.mid='q'+h36(G.cfg.seed)+h36([...G.cfg.seed].reverse().join(''));
+  NET.acct.rankOpen(R.mid,G.me,'q');NET.acct.rankLoss(loss);
   return R;
 }
 function rankFinish(out){
   const R=G.rank;if(!R||R.done||!NET.acct)return;R.done=true;
-  const S=out==='w'?1:out==='d'?.5:0,nr=Math.round(R.r0+R.K*(S-R.E));R.r1=nr;R.d=nr-Math.round(R.r0);
-  NET.acct.setRating(nr,R.n0+1);
+  const won=out==='w',gain=Math.round(R.K*(1-R.E)),nr=Math.max(0,Math.round(R.r0)+(won?gain:-R.loss));R.r1=nr;R.d=nr-Math.round(R.r0);
+  NET.acct.rankClose(R.mid,won?G.me:other(G.me),won?R.loss+gain:0);
   const g=NET.game;if(g&&g.nr&&!g.gone)g.nr.presence({rt:nr}).catch(()=>{});lobbyPresence();
 }
 function fmtT(ms){const s=Math.max(0,Math.floor(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
@@ -1365,7 +1373,8 @@ async function netInit(){
   try{if(NET.user){NET.uid=await NET.user.id();const me=await NET.user.me();NET.myName=(me&&me.name||'').split(' ')[0]}}catch(e){}
   try{NET.db=await c.use('db')}catch(e){}
   NET.st='on';
-  syncPub().then(()=>{if(isGuest())pushPub();render()}).catch(()=>{});
+  if(NET.acct&&NET.acct.live)resumeLive(NET.acct.live).catch(e=>{report(e&&e.message,e&&e.stack,'resume');NET.acct.liveClear();G={screen:'menu'};render()});
+  syncPub().then(()=>{if(isGuest())pushPub();if(G.screen!=='game')render()}).catch(()=>{});
   room.onPeers(ch=>{
     NET.peers=ch.peers;const me=ch.peers.find(p=>p.sameTab);if(me)NET.peer=me.peer;
     resolveNames(ch.peers.map(p=>p.by));checkInvites();lobbyTick(true);
@@ -1409,7 +1418,17 @@ function netRender(force){
 }
 function lobbyTick(fromPeers){
   const L=NET.lob,g=NET.game,now=Date.now();
-  if(g&&g.started&&!g.gone&&g.missAt&&now-g.missAt>8000)partnerGone();
+  if(g&&g.started&&!g.gone){
+    // kopan bensem (baglantim uzun sure yoktu ya da uygulama arka planda dondu) galibiyet yazilmaz
+    const off=NET.room&&NET.room.connected&&!NET.room.connected();
+    if(off){g.offAt=g.offAt||now;if(now-g.offAt>GRACE)g.fault=true}else g.offAt=0;
+    if(NET.tickAt&&now-NET.tickAt>GRACE)g.fault=true;
+    // rakip bagli gorunup hic oynamiyorsa (uygulamasi donmus) sonsuza dek bekleme
+    const w=NET.waiter;if(w&&!off&&!g.missAt&&now-w.at>((TIMES[w.kind]||20)+60)*1000)g.missAt=now-GRACE-1;
+    if(!off&&g.missAt&&now-g.missAt>GRACE)partnerGone();
+    else if(!fromPeers&&G.online&&G.screen==='game')liveSave();
+  }
+  if(!fromPeers){NET.tickAt=now;netBar();if(isOnlineTour()&&!(g&&g.started&&!g.gone))liveSave()}
   if(g&&!g.started&&g.deadline&&now>g.deadline){const p=g.partner;if(p)NET.skip[p]=now+30000;leaveGame()}
   if(L&&(L.kind==='quick'||L.kind==='tour')&&!NET.game&&NET.peer){
     const arr=NET.peers.filter(p=>p.kind==='viewer'&&p.presence&&p.presence.st==='q'&&p.presence.q===L.q&&!(NET.skip[p.peer]>now))
@@ -1461,9 +1480,10 @@ function onGamePeers(g,ch){
   }
   if(g.gone)return;
   const p=ps.find(x=>x.peer===g.partner);
-  if(!p){if(!g.missAt)g.missAt=Date.now();return}
-  g.missAt=0;
+  if(!p){if(!g.missAt)g.missAt=Date.now();netBar();return}
+  if(g.missAt){g.missAt=0;netBar()}
   const pr=p.presence||{};g.prm=+pr.rm||0;if(typeof pr.rt==='number')g.prt=pr.rt;
+  emoteIn(g,pr.em);
   if(pr.ep===g.ep&&Array.isArray(pr.in)){NET.rin=pr.in;pumpRemote()}
   if(G.screen==='result'){if(g.rm&&(g.prm===g.rm||pr.ep===g.rm))startRematch();else netRender()}
 }
@@ -1489,9 +1509,12 @@ function askRematch(){const g=NET.game;if(!g||g.gone||!g.started)return;g.rm=g.e
   const p=g.nr.peers().find(x=>x.peer===g.partner),pr=(p&&p.presence)||{};
   if(+pr.rm===g.rm||pr.ep===g.rm)startRematch();else render()}
 function startRematch(){const g=NET.game;g.ep=g.rm;g.rm=0;startOnlineMatch(g)}
-function leaveGame(){const g=NET.game;NET.game=null;NET.waiter=null;if(g){try{g.unsub&&g.unsub()}catch(e){}try{g.nr&&g.nr.leave().catch(()=>{})}catch(e){}}lobbyPresence()}
+function leaveGame(){const g=NET.game;if(g&&g.started&&!g.gone&&G.screen==='game'&&G.rank&&!G.rank.done)rankFinish('l');NET.game=null;NET.waiter=null;if(g){try{g.unsub&&g.unsub()}catch(e){}try{g.nr&&g.nr.leave().catch(()=>{})}catch(e){}}lobbyPresence()}
 function partnerGone(msg){
-  const g=NET.game;if(!g||g.gone)return;g.gone=true;
+  const g=NET.game;if(!g||g.gone)return;g.gone=true;netBar();if(NET.liveOn&&!isOnlineTour()){NET.liveOn=false;NET.acct.liveClear()}
+  if(G.replay)endReplay();
+  // dereceli macta cikan taraf kaybeder: kalan oyuncu hukmen kazanir, mac gosteri olarak bota karsi surer
+  if(G.online&&G.screen==='game'&&G.rank&&!G.rank.done){rankFinish(g.fault?'l':'w');if(!g.fault)msg=T('Rakip ayrıldı — dereceli galibiyet senin; maçı bota karşı bitirebilirsin')}
   try{g.unsub&&g.unsub()}catch(e){}try{g.nr&&g.nr.leave().catch(()=>{})}catch(e){}
   lobbyPresence();
   if(G.online&&G.screen==='game'){
@@ -1514,8 +1537,8 @@ function decIn(t,kind,o){
   if(v.fm&&!DB.fms[v.fm])return null;
   return v;
 }
-function sendIn(o){NET.myIn.push(o);const g=NET.game;if(g&&g.nr&&!g.gone)g.nr.presence({ep:g.ep,in:NET.myIn}).catch(()=>{})}
-function remoteNext(t,kind,ctx){return new Promise(res=>{NET.waiter={res,t,kind,ctx};pumpRemote()})}
+function sendIn(o){NET.myIn.push(o);const g=NET.game;if(g&&g.nr&&!g.gone)g.nr.presence({ep:g.ep,in:NET.myIn}).catch(()=>{});liveSave()}
+function remoteNext(t,kind,ctx){return new Promise(res=>{const w=NET.waiter={res,t,kind,ctx,at:Date.now()};pumpRemote();if(NET.waiter===w&&G.replay){endReplay();render()}})}
 function aiFallback(t,kind,ctx){
   if(kind==='pshot'||kind==='pdive')return{z:urnd(6)};
   if(kind==='rps')return{z:urnd(3)};
@@ -1575,7 +1598,7 @@ function readMenu(){
 }
 const newTour=online=>({stage:0,res:[],over:false,stats:{g:{},a:{},cs:{},cap:{},m:{},flag:{}},online});
 function startFromMenu(){
-  readMenu();const M=MENU;
+  readMenu();const M=MENU;track('start_'+(M.mode==='tour'?'tour_'+M.tmode:M.mode==='friend'?'friend_'+M.fmode:M.mode));
   if(M.mode==='quick'){TOUR=null;startQueue('quick');return}
   if(M.mode==='tour'){if(M.tmode==='priv'){createPrivTour();return}if(M.tmode!=='bot'){startPubTour();return}TOUR=newTour(false);return startTourMatch()}
   TOUR=null;
@@ -1602,6 +1625,12 @@ document.addEventListener('click',e=>{
   const a=el.dataset.act,u=G.ui||{};
   if(el.tagName==='A'&&el.getAttribute('href')==='#')e.preventDefault();
   if(el.disabled)return;
+  if(a!=='emo'&&a!=='emos'&&a!=='emom')document.getElementById('emopop')?.remove();
+  if(a==='emo'){emoteMenu();return}
+  if(a==='emos'){sendEmote(+el.dataset.k);return}
+  if(a==='emom'){NET.emMute=!NET.emMute;document.getElementById('emopop')?.remove();toast(NET.emMute?T('Rakibin tepkileri kapatıldı'):T('Rakibin tepkileri açıldı'));return}
+  if(a==='nowait'){const g=NET.game;if(g&&g.missAt)partnerGone();return}
+  if(a==='board'){openBoard();return}
   if(a==='sfx'){toggleSfx();return}
   if(a==='music'){toggleMusic();return}
   if(a==='lang'){setLang(LANG==='tr'?'en':'tr');return}

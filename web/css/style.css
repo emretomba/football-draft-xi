@@ -1178,3 +1178,28 @@ input:disabled{opacity:.7;cursor:not-allowed}
   .ms-wp{gap:2px}.ms-wp .label{font-size:9.5px}.ms-wp .bar{height:20px;font-size:11px}
   .ms-time .ms-line{height:7px}.ms-time .ms-line .mk{top:-3px;height:13px}.ms-ticks,.ms-ticks.et{font-size:9.5px;margin-top:1px;line-height:1.1;height:auto;min-height:11px}
 }
+
+/* ======== baglanti bandi, tepkiler, siralama ======== */
+#netbar{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:70;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 24px);padding:7px 14px;border-radius:10px;border:2px solid var(--ink);background:var(--mustard);color:#1d2a4d;font-family:var(--f-ui);font-weight:600;font-size:14px;box-shadow:3px 3px 0 var(--sh)}
+#netbar .ghost{background:#fbf6ea;color:#1d2a4d;border-color:#1d2a4d;white-space:nowrap}
+.mt.emo{font-size:15px;line-height:1}
+#emopop{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:65;display:grid;gap:8px;justify-items:center;padding:12px;border-radius:12px;border:2px solid var(--ink);background:var(--paper2);color:var(--ink);box-shadow:4px 4px 0 var(--sh)}
+#emopop .eg{display:grid;grid-template-columns:repeat(4,86px);gap:6px}
+#emopop .eg button{display:grid;justify-items:center;gap:2px;padding:7px 4px;border-radius:9px;border:2px solid var(--line2);background:var(--paper);cursor:pointer;font-family:var(--f-ui);font-size:11.5px;font-weight:600}
+#emopop .eg b{font-size:24px;line-height:1.1}
+@keyframes emoIn{0%{transform:scale(.5);opacity:0}12%{transform:scale(1.08);opacity:1}20%,85%{transform:none;opacity:1}100%{opacity:0}}
+.emob{position:fixed;top:24%;z-index:64;display:flex;align-items:center;gap:8px;padding:6px 14px 6px 10px;border-radius:14px;border:2px solid #1d2a4d;background:#fbf6ea;color:#1d2a4d;font-family:var(--f-ui);font-weight:700;font-size:15px;box-shadow:3px 3px 0 rgba(0,0,0,.35);pointer-events:none;animation:emoIn 3.2s both}
+.emob b{font-size:28px;line-height:1}.emob small{display:block;font-size:10.5px;font-weight:600;opacity:.7}
+.emob.op{right:6%}.emob.me{left:6%}
+.board50{max-width:640px;margin:0 auto;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.board50 .bh{display:flex;align-items:center;gap:12px}.board50 h2{margin:0;font-size:24px}.board50 .mine{margin-left:auto;font-family:var(--f-ui);font-weight:600;font-size:13px}
+.board50 ol{list-style:none;margin:0;padding:0;display:grid;gap:4px;max-height:calc(100dvh - 210px);overflow:auto}
+.board50 li{display:grid;grid-template-columns:34px minmax(0,auto) auto auto 1fr 62px;align-items:center;gap:8px;padding:5px 10px;border-radius:8px;background:var(--paper);font-family:var(--f-ui);font-size:14px}
+.board50 li>*{grid-row:1}.board50 li .lnk{grid-column:2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.board50 li .dot{grid-column:3;width:9px;height:9px;border-radius:50%;background:var(--ok)}.board50 li .rank{grid-column:4}
+.board50 li .pt{grid-column:5;justify-self:end;font-family:var(--f-num,var(--f-ui));font-weight:800;font-size:16px}.board50 li small{grid-column:6;justify-self:end;color:var(--muted)}
+.board50 li.me{outline:2px solid var(--mustard)}.board50 .ps{text-align:center}.board50 .p1{color:#d4a017}.board50 .p2{color:#8c96a3}.board50 .p3{color:#a0643a}
+@media (orientation:landscape) and (max-height:540px){
+  .board50{padding:7px 12px;gap:6px;height:calc(var(--appH,100dvh) - 62px);max-width:760px}.board50 h2{font-size:18px}.board50 ol{max-height:none;flex:1 1 0;min-height:0}.board50 li{padding:2px 10px;font-size:13px}
+  #emopop .eg b{font-size:20px}#emopop .eg button{padding:4px}#netbar{bottom:6px;font-size:12.5px;padding:4px 12px}.emob{top:20%}
+}
+.board50 li .lnk{background:none;border:0;padding:2px 0;color:var(--ink);font-weight:600;font-size:inherit;text-align:left;cursor:pointer}

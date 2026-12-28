@@ -6,7 +6,7 @@
   "scripts": {
     "serve": "npx --yes http-server web -p 8080 -c-1",
     "configure": "node scripts/configure.mjs",
-    "test": "node tests/e2e.mjs",
+    "test": "node tests/rules.mjs && node tests/e2e.mjs",
     "deploy": "npx --yes firebase-tools deploy",
     "deploy:rules": "npx --yes firebase-tools deploy --only database",
     "sync": "npx cap sync",
@@ -18,13 +18,14 @@
   "dependencies": {
     "@capacitor/android": "^6.1.2",
     "@capacitor/core": "^6.1.2",
+    "@capacitor/haptics": "^6.0.2",
     "@capacitor/ios": "^6.1.2",
-    "@capacitor/share": "^6.0.3",
-    "@capacitor/haptics": "^6.0.2"
+    "@capacitor/share": "^6.0.3"
   },
   "devDependencies": {
     "@capacitor/cli": "^6.1.2",
-    "playwright": "^1.49.1"
+    "playwright": "^1.49.1",
+    "targaryen": "^3.1.0"
   },
   "license": "SEE LICENSE IN LICENSE"
 }
