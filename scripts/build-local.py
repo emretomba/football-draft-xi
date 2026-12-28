@@ -13,7 +13,7 @@ sounds={f[:-4]:'data:audio/ogg;base64,'+b64('sounds/'+f) for f in sorted(os.list
 sounds['music']='data:audio/mpeg;base64,'+b64('sounds/music.mp3')
 flags={f[:-4]:'data:image/svg+xml;base64,'+b64('flags/'+f) for f in sorted(os.listdir('flags')) if f.endswith('.svg')}
 js=[]
-for f in ['diag','data','profile','i18n','audio','game','match2d','ui','tour','live','tutorial','main']:
+for f in ['diag','data','profile','i18n','tasks','audio','game','match2d','ui','tour','live','tutorial','main']:
     s=open(f'js/{f}.js').read()
     if f=='game':
         a='const flag=iso=>iso?`<img class="flag" src="flags/${String(iso).toLowerCase()}.svg" alt="" decoding="async">`:\'\';'

@@ -3,14 +3,19 @@
    Profil cihazda saklanir (localStorage). Online oynarken arma rakibe oda bilgisiyle gider. */
 const ARM_COLORS=[
   ['green','#1d6b45'],['yellow','#f1c232'],['red','#c8322b'],['navy','#1d2a4d'],['sky','#7fb5e6'],
-  ['purple','#6b2fb3'],['orange','#e2762b'],['black','#1b1b1b'],['white','#fbf6ea'],['maroon','#7a1f2b']];
-const ARM_SHAPES=['shield','round','classic','diamond'];
+  ['purple','#6b2fb3'],['orange','#e2762b'],['black','#1b1b1b'],['white','#fbf6ea'],['maroon','#7a1f2b'],
+  ['teal','#1f8a8a'],['pink','#e46a9c'],['gold','#c99a1c'],['silver','#b4bcc6']];
+const ARM_SHAPES=['shield','round','classic','diamond','hexagon','banner','crown','star'];
 const ARM_PATTERNS=['plain','split','stripes','hoops','sash'];
 const SHAPE_PATH={
   shield:'M2 2H38V27L20 46L2 27Z',
   round:'M20 5A19 19 0 1 0 20.01 5Z',
   classic:'M2 2H38V27Q38 46 20 46Q2 46 2 27Z',
-  diamond:'M20 1L39 24L20 47L1 24Z'};
+  diamond:'M20 1L39 24L20 47L1 24Z',
+  hexagon:'M20 2L38 13V35L20 46L2 35V13Z',
+  banner:'M3 2H37V46L20 36L3 46Z',
+  crown:'M2 9L11 2L20 9L29 2L38 9V28Q37 40 20 46Q3 40 2 28Z',
+  star:'M20.0 2.6L27.4 13.9L39.5 18.1L31.9 29.3L32.0 43.2L20.0 38.8L8.0 43.2L8.1 29.3L0.5 18.1L12.6 13.9Z'};
 let ARM_UID=0;
 function armaSVG(arm,size=40,title=''){
   const a=normArm(arm),id='ac'+(++ARM_UID),c1=a.c1,c2=a.c2,h=Math.round(size*1.2);
@@ -26,7 +31,7 @@ function armaSVG(arm,size=40,title=''){
     <defs><clipPath id="${id}"><path d="${SHAPE_PATH[a.s]}"/></clipPath></defs>
     <g clip-path="url(#${id})">${P}</g>
     <path d="${SHAPE_PATH[a.s]}" fill="none" stroke="#1d2a4d" stroke-width="2.6" stroke-linejoin="round"/>
-    ${ini?`<text x="20" y="${a.s==='diamond'?28:26}" text-anchor="middle" font-family="Alfa Slab One,Georgia,serif" font-size="${fs}" fill="#fbf6ea" stroke="#1d2a4d" stroke-width="3" paint-order="stroke" letter-spacing=".5">${ini}</text>`:''}
+    ${ini?`<text x="20" y="${{diamond:28,crown:29,star:30,hexagon:28,banner:23}[a.s]||26}" text-anchor="middle" font-family="Alfa Slab One,Georgia,serif" font-size="${fs}" fill="#fbf6ea" stroke="#1d2a4d" stroke-width="3" paint-order="stroke" letter-spacing=".5">${ini}</text>`:''}
   </svg>`;
 }
 function normArm(a){
@@ -58,7 +63,7 @@ function loadProfile(){
     stats:Object.assign({w:0,d:0,l:0},p.stats||{}),games:Array.isArray(p.games)?p.games.slice(0,10):[],
     picks:p.picks&&typeof p.picks==='object'?p.picks:{},fms:p.fms&&typeof p.fms==='object'?p.fms:{},
     tut:!!p.tut,lang:p.lang||null,sfx:p.sfx!==false,music:p.music!==false,v:p.v|0,
-    tw:p.tw|0,tp:p.tp|0,ts:+p.ts||0,welcomed:!!p.welcomed,a2hs:!!p.a2hs};
+    tw:p.tw|0,tp:p.tp|0,ts:+p.ts||0,welcomed:!!p.welcomed,a2hs:!!p.a2hs,x:p.x||null};
 }
 let PROFILE=loadProfile();
 (function migrate(){
@@ -77,12 +82,13 @@ function pushPub(){
   if(!NET.acct||!NET.acct.savePub)return;
   const S=PROFILE.stats;
   const fav=topOf(PROFILE.picks),ffm=topOf(PROFILE.fms);
-  NET.acct.savePub({arm:myArm(),w:S.w|0,l:S.l|0,tw:PROFILE.tw|0,tp:PROFILE.tp|0,g:PROFILE.games.slice(0,10),fav:fav?[fav[0],fav[1]]:null,ffm:ffm?ffm[0]:null});
+  NET.acct.savePub({arm:myArm(),w:S.w|0,l:S.l|0,tw:PROFILE.tw|0,tp:PROFILE.tp|0,g:PROFILE.games.slice(0,10),fav:fav?[fav[0],fav[1]]:null,ffm:ffm?ffm[0]:null,x:{...taskState()}});
 }
 /* baska cihazda Google ile girilince: sunucudaki ilerleme daha yeniyse onu al */
 async function syncPub(){
   if(!NET.acct||!NET.acct.getPub||isGuest())return;
-  const p=await NET.acct.getPub();if(!p||!p.ts)return;
+  const p=await NET.acct.getPub();if(!p)return;if(!p.ts){pushPub();return}
+  mergeX(p.x);saveProfile();
   if(p.ts>PROFILE.ts+5000){
     PROFILE.stats={w:p.w|0,d:0,l:p.l|0};PROFILE.tw=p.tw|0;PROFILE.tp=p.tp|0;
     if(Array.isArray(p.g))PROFILE.games=p.g.slice(0,10);if(p.arm)PROFILE.arm=normArm(p.arm);
@@ -114,7 +120,8 @@ function recordMatch(){
   PROFILE.games=PROFILE.games.slice(0,10);
   (G.sq[me]||[]).forEach(c=>{PROFILE.picks[c.name]=(PROFILE.picks[c.name]||0)+1});
   if(G.fm[me])PROFILE.fms[G.fm[me]]=(PROFILE.fms[G.fm[me]]||0)+1;
-  saveProfile(pub);if(pub)pushPub();
+  const got=taskMatch();rewardPop(got);
+  saveProfile(pub);if(pub||(!isGuest()&&NET.acct))pushPub();
 }
 const topOf=o=>{const e=Object.entries(o||{}).sort((a,b)=>b[1]-a[1])[0];return e||null};
 /* ---- profil ekrani ---- */
@@ -138,9 +145,9 @@ function renderProfile(){
   if(PVIEW)return renderPeerProfile();
   const P=PROFILE,g=isGuest(),a0=PEDIT||{...PROFILE.arm||myArm()},a=g?normArm({...a0,...GUEST_ARM}):a0;
   const S=P.stats,fav=topOf(P.picks),ffm=topOf(P.fms);
-  const shp=ARM_SHAPES.map(s=>`<button class="optb" data-act="arm" data-k="s" data-v="${s}" aria-pressed="${a.s===s}" aria-label="${T('arm_'+s)}">${armaSVG({...a,s,p:'plain',i:''},30)}</button>`).join('');
+  const shp=ARM_SHAPES.map(s=>{const lk=!unlocked('s:'+s);return`<button class="optb ${lk?'locked':''}" data-act="${lk?'armlock':'arm'}" data-k="s" data-v="${s}" data-u="s:${s}" aria-pressed="${a.s===s}" aria-label="${T('arm_'+s)}" title="${lk?esc(unlockHint('s:'+s)):''}">${armaSVG({...a,s,p:'plain',i:''},30)}${lk?LOCK:''}</button>`}).join('');
   const pat=ARM_PATTERNS.map(p=>{const lk=g&&p!=='plain';return`<button class="optb ${lk?'locked':''}" data-act="arm" data-k="p" data-v="${p}" aria-pressed="${a.p===p}" aria-label="${T('pat_'+p)}" ${lk?'disabled':''}>${armaSVG({...a,s:'shield',p,c2:lk?'#fbf6ea':a.c2,i:''},30)}${lk?LOCK:''}</button>`}).join('');
-  const sw=k=>ARM_COLORS.map(([n,c])=>{const lk=g&&k==='c2';return`<button class="swatch ${lk?'locked':''}" style="background:${c}" data-act="arm" data-k="${k}" data-v="${c}" aria-pressed="${a[k]===c}" aria-label="${T('col_'+n)}" ${lk?'disabled':''}></button>`}).join('');
+  const sw=k=>ARM_COLORS.map(([n,c])=>{const lk=g&&k==='c2',nl=!lk&&!unlocked('c:'+n);return`<button class="swatch ${lk||nl?'locked':''}" style="background:${c}" data-act="${nl?'armlock':'arm'}" data-k="${k}" data-v="${c}" data-u="c:${n}" aria-pressed="${a[k]===c}" aria-label="${T('col_'+n)}" title="${nl?esc(unlockHint('c:'+n)):''}" ${lk?'disabled':''}>${nl?LOCK:''}</button>`}).join('');
   const mr=myRating();
   const lockNote=g?`<div class="locknote">${LOCK}<span>${T('Misafirsin: ad, kısaltma, desenler ve ikinci renk kilitli. Google ile giriş yapınca açılır, ilerlemen aynen kalır.')}</span>${NATIVE?'':`<button class="ghost sm" data-act="glink">${T('Google ile giriş yap')}</button>`}</div>`:'';
   return`${topbarHTML()}<div class="prof">
@@ -153,7 +160,7 @@ function renderProfile(){
       ${wlHTML(S.w,S.l,P.tw)}
     </div>
     <div class="col panel">
-      <h2>${T('Armanı tasarla')}</h2>
+      <h2>${T('Armanı tasarla')} <button class="linkbtn" data-act="tasks">🎯 ${T('Kilitleri görevlerle aç')}</button></h2>
       ${lockNote}
       <div class="field"><span class="label">${T('Şekil')}</span><div class="opts">${shp}</div></div>
       <div class="field"><span class="label">${T('Desen')}</span><div class="opts">${pat}</div></div>
@@ -200,6 +207,7 @@ function profileClick(a,el){
   if(a==='pview'){openPeerProfile(el.dataset.u);return true}
   if(a==='pback'){const p=PVIEW&&PVIEW.prev;if(p){PVIEW=p;render()}else openProfile();return true}
   if(a==='arm'){if(el.disabled)return true;PEDIT=PEDIT||{...(PROFILE.arm||myArm())};readProfileInputs();PEDIT[el.dataset.k]=el.dataset.v;render();sfx('tick');return true}
+  if(a==='armlock'){toast(uname(el.dataset.u)+' · '+unlockHint(el.dataset.u));return true}
   if(a==='armsave'){readProfileInputs();PROFILE.arm=normArm(PEDIT);saveProfile(true);MENU.n1=PROFILE.name;lobbyPresence();if(NET.acct&&PROFILE.name&&!isGuest())NET.acct.setName(PROFILE.name);pushPub();toast(T('Profil kaydedildi'));sfx('select');PEDIT=null;G={screen:'menu'};render();return true}
   return false;
 }

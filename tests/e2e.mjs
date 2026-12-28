@@ -54,11 +54,9 @@ async function open(ctx,base,errs){
   const pg=await ctx.newPage();
   pg.on('pageerror',e=>errs.push(String(e)));
   await pg.goto(base);await pg.waitForFunction("NET.st!=='wait'",null,{timeout:20000});
-  if(!welcomeChecked&&await pg.evaluate("NET.st==='on'")){welcomeChecked=true;ok(await pg.evaluate("!!document.querySelector('.welcome [data-act=glink]')&&!!document.querySelector('.welcome [data-act=wskip]')"),'ilk açılışta Google ile giriş / girmeden devam seçenekleri');}
   await pg.evaluate("PROFILE.welcomed=true;saveProfile();render()");
   await pg.evaluate(FAST);return pg;
 }
-let welcomeChecked=false;
 async function play(pages,errs,until='result',max=5000){
   for(let i=0;i<max;i++){
     const st=await Promise.all(pages.map(p=>p.evaluate('G.screen')));
@@ -106,7 +104,18 @@ try{
       ok(await pg.evaluate("NET.st")==='off','online kapalı görünüyor');
       await pg.evaluate(setup+";render();document.querySelector('[data-act=start]').click()");
       const r=await play([pg],errs);ok(r[0]==='result'&&!errs.length,`${mode} maçı bitti ${errs[0]||''}`);
-      if(mode.startsWith('bot'))ok((await pg.evaluate("PROFILE.stats.w+PROFILE.stats.d+PROFILE.stats.l"))===0,'bot maçı profil sayaçlarına yazılmadı');
+      if(mode.startsWith('bot')){
+        const sc=await pg.evaluate("(()=>{const r=[G.result.TA,G.result.TB];return r.map(x=>[x.avg,x.chem,x.total,x.links])})()");
+        ok(sc.every(x=>x.every(Number.isInteger)&&x[0]+x[1]===x[2]&&x[0]>=60&&x[0]<=99),`takım puanı = tam sayı ortalama + kimya (${sc.map(x=>x.slice(0,3).join('/')).join(' · ')})`);
+        ok(await pg.evaluate("PROFILE.x.ach.m25===1&&PROFILE.x.day===dayKey()"),'bot maçı görevlere sayıldı');
+        const tk=await pg.evaluate(`(()=>{const o=JSON.stringify(PROFILE),r=[];PROFILE.arm=null;PROFILE.x=null;r.push(!unlocked('s:classic'),!unlocked('c:gold'),unlocked('s:round'));
+          const X=taskState();X.xp=35;const D=dayTasks(X.day);X.p=D.map(t=>t.n-0);X.p[0]=D[0].n-1;const f=D[0].f;D[0].f=()=>1;const g=taskMatch();D[0].f=f;r.push(X.xp>=55,unlocked('c:yellow'),g.un.includes('c:yellow'));
+          mergeX({xp:130,un:['c:gold'],ach:{on10:4}});r.push(X.xp>=130,unlocked('s:classic'),unlocked('c:gold'),X.ach.on10===4);
+          openProfile();const b=document.querySelector('[data-act=armlock][data-u="s:star"]');r.push(!!b);b.click();r.push(PEDIT.s!=='star');
+          document.querySelector('[data-act=arm][data-u="s:classic"]').click();r.push(PEDIT.s==='classic');Object.assign(PROFILE,JSON.parse(o));saveProfile();return r})()`);
+        ok(tk.every(Boolean),`görev puanı, kilit açma ve birleştirme (${tk})`);
+        await pg.evaluate("G={screen:'result0'};document.getElementById('rwpop')?.remove()");
+        ok((await pg.evaluate("PROFILE.stats.w+PROFILE.stats.d+PROFILE.stats.l"))===0,'bot maçı profil sayaçlarına yazılmadı');}
       await pg.close();
     }
     await ctx.close();srv.close();
@@ -118,9 +127,23 @@ try{
     console.log('Online');
     let p1=await open(ctx,base,errs),p2=await open(ctx,base,errs);
     ok(await p1.evaluate("NET.st")==='on','bağlandı');
-    const nm=await Promise.all([p1,p2].map(p=>p.evaluate("NET.myName")));
-    ok(nm.every(n=>/^unknown\d{8}$/.test(n))&&nm[0]!==nm[1],`misafirlere sıralı ad (${nm.join(', ')})`);
-    ok(await p1.evaluate("isGuest()&&myArm().p==='plain'&&myArm().i==='UNK'"),'misafir arması kilitli (desensiz, UNK)');
+    {
+      // misafir: online kapali, giris penceresi; giris yapinca davet edildigi odaya girer
+      const gc=await browser.newContext();await gc.addInitScript("if(!sessionStorage.fk){sessionStorage.fk=1;sessionStorage.fakeguest=1}");
+      const g=await gc.newPage();g.on('pageerror',e=>errs.push(String(e)));await g.goto(base);await g.waitForFunction("NET.st==='guest'",null,{timeout:20000});
+      ok(await g.evaluate("!!document.querySelector('.welcome [data-act=glink]')&&!!document.querySelector('.welcome [data-act=wskip]')"),'ilk açılışta Google ile giriş / girmeden devam seçenekleri');
+      ok(await g.evaluate("isGuest()&&myArm().p==='plain'&&myArm().i==='UNK'&&/^unknown\\d{8}$/.test(NET.myName)&&MENU.mode==='bot'"),'misafir: sıralı ad, kilitli arma, bot modu açık');
+      await g.evaluate("document.querySelector('[data-act=wskip]').click()");
+      const bl=[];for(const f of["startQueue('quick')","joinFriendRoom('abcde')","joinPrivTour('abcde')","startPubTour()"])bl.push(await g.evaluate(`(()=>{MODAL=null;${f};return MODAL==='login'&&G.screen==='menu'&&!NET.lob})()`));
+      ok(bl.every(Boolean),'misafir online modlara giremiyor, giriş penceresi çıkıyor');
+      const bd=await g.evaluate("(()=>{MODAL=null;const r=[];for(const s of [\"MENU.mode='quick'\",\"MENU.mode='tour';MENU.tmode='pub'\",\"MENU.mode='friend';MENU.fmode='online'\"]){eval(s);render();r.push(!!document.querySelector('.mbody [data-act=glink]')&&!document.querySelector('.mbody [data-act=start]'))}return r})()");
+      ok(bd.every(Boolean),'online modlarda misafire yalnızca giriş düğmesi görünüyor');
+      await g.goto(base+'#oda-k7m2p');await g.reload();await g.waitForFunction("NET.st==='guest'");
+      ok(await g.evaluate("MODAL==='login'&&!!document.querySelector('.welcome [data-act=glink]')"),'davet linki misafire giriş penceresi açıyor');
+      await g.evaluate("document.querySelector('.welcome [data-act=glink]').click()");
+      const jn=await g.waitForFunction("typeof NET!=='undefined'&&NET.st==='on'&&NET.lob&&NET.lob.code==='k7m2p'",null,{timeout:15000}).then(()=>true,()=>false);
+      ok(jn,'girişten sonra davet edildiği odaya katıldı');await gc.close();
+    }
     for(const p of[p1,p2])await p.evaluate("MENU.mode='quick';render();document.querySelector('[data-act=start]').click()");
     // draft ortasinda: rakibin sahadaki yerlesimi iki ekranda ayni
     for(let i=0;i<3000;i++){const r=await Promise.all([p1,p2].map(p=>p.evaluate('G.screen==="game"&&G.phase==="draft"&&G.round>=7')));if(r.every(Boolean)||errs.length)break;await Promise.all([p1,p2].map(p=>p.evaluate(STEP)));await sleep(25)}

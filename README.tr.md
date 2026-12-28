@@ -16,14 +16,17 @@
 - **297 kart, 27 dönem-lig XI'i, 28 teknik direktör, 12 formasyon.** Her kart o dönemdeki o ligdeki performansına göre ayrı puanlanır.
 - **Draft:** taş-kağıt-makasla başlayan ABAB seçim sırası, formasyon ve teknik direktör seçimi, üç zar (dönem/lig değiştir, formasyon/direktör seçeneklerini yenile, masayı karıştır; karıştırma dışındakiler tekrar kullanılabilir), mevki uyumu ve kimya (uyruk, lig, era, kaptan, teknik direktör).
 - **Maç:** puan farkına göre kazanma olasılığı, ~15 saniyelik 2D maç görünümü (22 oyuncu ve top sahada; online iki oyuncu da aynı maçı görür), gol dakikaları ve asistlerle maç raporu; 90 dakika berabere biterse 120. dakikaya kadar uzatma, yine eşitse 5'er atışlık canlı penaltı serisi.
-- **Denge:** formasyon ve direktör teklifleri eşit olasılıklı; kanat orta sahalı dört formasyon +0.5 bonus alır (60.000 maçlık simülasyonla ayarlandı).
+- **Denge:** formasyon ve direktör teklifleri eşit olasılıklı; kanat orta sahalı dört formasyon +2 bağ alır (60.000 maçlık simülasyonla ayarlandı).
 - **Yeniden bağlanma:** sayfa kapanır ya da internet giderse 45 saniye içinde aynı maça kaldığın yerden dönersin.
 - **Rank ve sıralama:** galibiyet puanı ancak iki oyuncu da aynı sonucu bildirince veritabanı kurallarınca kabul edilir; ilk 50 oyuncu 🏆 ekranında. Hatalar ve günlük sayaçlar veritabanında `logs` ve `stats` altındadır.
 - **Modlar:** hızlı maç (online eşleşme), bota karşı (Kolay / Normal / Zor), turnuva (4 kişilik herkese açık dereceli turnuva, davetle özel turnuva — boş yerler botla dolar — ya da tur tur sertleşen botlar), arkadaşla oyna (oda linki, kod, çevrimiçi listeden davet, aynı ekran).
 - **Sosyal:** takma adla anında oyna, Google ile bağlayınca arkadaş listesi her cihazda gelir. Maç sonunda rövanş ve arkadaş ekleme.
 - **Dayanıklı online:** rakip çıkarsa yerini yapay zekâ alır; bağlantı koparsa kayıt sunucudan kendiliğinden silinir.
 - **Retro çıkartma albümü tasarımı:** krem kâğıt, lacivert mürekkep, kırmızı ve hardal. Cihaz ayarına göre açık/koyu tema.
-- **Kart kademeleri:** 3.0 nane · 3.5 mercan (taramalı) · 4.0 hardal (noktalı) · 4.5 lacivert yaldız · 5.0 kırmızı çizgili efsane (parıltı efekti). Renk körlüğünde de ayrışsın diye desenli; yarım yıldızlar, bayraklı lig etiketleri.
+- **Kart reytingleri (80–99):** oyuncunun o lig ve dönemdeki ünü ve kalitesi, takımdaki rolü ve bireysel ödülleri; çok yüksek bir zirve ek puan getirir, zayıf lig biraz düşürür. Kademeler: 80–82 nane · 83–86 mercan · 87–90 hardal · 91–94 lacivert yaldız · 95+ efsane.
+- **Takım puanı:** reyting ortalaması + kimya, ikisi de tam sayı. Yakın mevki −10, uzak mevki −20. Her 5 bağ +1 kimya.
+- **Görevler:** günde 3 görev ve kalıcı başarımlar arma şekilleri ile renkleri açar; maça etkisi yoktur.
+- **Misafirler** bot, bot turnuvası ve aynı ekran oynar; online modlar Google ile giriş ister.
 - **Animasyon ve ses:** kartlar masaya dağıtılır, ~15 saniyelik canlı skor akışı, gol/kurtarış efektleri, konfeti. Efekt sesleri Kenney'nin CC0 ses paketlerinden, kısık sesle döngüde çalan bir oyun müziği; düdük ve gol sesi tarayıcıda üretilir; telefonda titreşim. Hepsi üst çubuktan tek dokunuşla kapanır.
 - **Profil:** takma ad, kendi armanı tasarla (şekil, desen, iki renk, kısaltma), galibiyet/beraberlik/mağlubiyet, son maçlar, favori oyuncu ve formasyon. Maçta takım armanın renkleriyle görünür; rakiple çakışırsa ikinci renk.
 - **Öğretici ilk maç:** bota karşı, her aşamada ipucu veren etkileşimli maç.
@@ -96,6 +99,7 @@ web/js/data.js          kartlar, XI'ler, direktörler, formasyonlar
 web/js/game.js          oyun mantığı, bot, online senkron, oyun ekranları
 web/js/ui.js            menü, lobi, üst çubuk, pencereler, döndürme ekranı
 web/js/profile.js       profil, arma çizimi, istatistikler
+web/js/tasks.js         günlük görevler, başarımlar, arma kilitleri
 web/js/i18n.js          Türkçe / İngilizce metinler
 web/js/audio.js         ses efektleri, müzik, titreşim
 web/js/tutorial.js      öğretici maç

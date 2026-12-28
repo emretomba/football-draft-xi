@@ -10,11 +10,11 @@ const TUT_STEPS=[
   {id:'pick',when:()=>G.ui.kind==='pick'&&G.human[G.ui.t]&&!G.pickSel,sel:'.tablecol',
     h:'Masadan bir kart seç',p:'Her turda bir dönem-lig on birinden 6 kart gelir. Kartın altındaki yeşil etiket sahanda boş bir mevkiye tam uyduğunu, +kimya ise ek puanı gösterir.'},
   {id:'place',when:()=>G.ui.kind==='pick'&&G.pickSel,sel:()=>'#side'+G.ui.t+' .pitch',
-    h:'Sahaya koy',p:'Parlayan yerlere dokun. Yeşil tam yıldız, turuncu 1 yıldız eksik, kırmızı 2 yıldız eksik demek.'},
+    h:'Sahaya koy',p:'Parlayan yerlere dokun. Yeşil tam reyting, turuncu 10 eksik, kırmızı 20 eksik demek.'},
   {id:'dice',when:()=>G.ui.kind==='pick'&&G.human[G.ui.t]&&G.round>=2&&!G.pickSel,sel:'.wheels',
     h:'Zarların var',p:'Masayı beğenmezsen dönemi ya da ligi değiştirebilir, masayı bir kez karıştırabilirsin. Toplam 3 zarın var, idareli kullan.'},
   {id:'mgr',when:()=>G.ui.kind==='manager'&&G.human[G.ui.t],sel:'.choices',
-    h:'Teknik direktör',p:'Direktör, kendi uyruğundan ve liginden her oyuncu için +0.25 kimya getirir. Kartın altında ne kadar katacağı yazar.'},
+    h:'Teknik direktör',p:'Direktör, kendi uyruğundan ve liginden her oyuncu için +1 bağ getirir; her 5 bağ +1 kimyadır. Kartın altında ne kadar katacağı yazar.'},
   {id:'arr',when:()=>G.ui.kind==='arrange'&&G.human[G.ui.t||G.me],sel:()=>'#side'+(G.me||'A')+' .pitch',
     h:'Dizilişi kur',p:'İki oyuncuya dokunarak yerlerini değiştir. "En iyi diziliş" puanı en yüksek yerleşimi kurar. Bitince Hazırım de.'}];
 function startTutorial(){

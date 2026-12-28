@@ -14,7 +14,8 @@ function topbarHTML(){
     <div class="tools">
       <button class="iconbtn ${PROFILE.sfx?'':'off'}" data-act="sfx" aria-pressed="${PROFILE.sfx}" aria-label="${T('Efekt sesleri')}" title="${T('Efekt sesleri')}">${PROFILE.sfx?ICON.sound:ICON.mute}</button>
       <button class="iconbtn ${PROFILE.music?'':'off'}" data-act="music" aria-pressed="${PROFILE.music}" aria-label="${T('Müzik')}" title="${T('Müzik')}">${PROFILE.music?ICON.music:ICON.musicoff}</button>
-      ${NET.st==='on'?`<button class="iconbtn" data-act="board" aria-label="${T('Sıralama')}" title="${T('Sıralama')}">🏆</button>`:''}
+      <button class="iconbtn" data-act="tasks" aria-label="${T('Görevler')}" title="${T('Görevler')}">🎯</button>
+      ${NET.st==='on'||NET.st==='guest'?`<button class="iconbtn" data-act="board" aria-label="${T('Sıralama')}" title="${T('Sıralama')}">🏆</button>`:''}
       <button class="iconbtn" data-act="lang" aria-label="${LANG==='tr'?'Switch to English':'Türkçeye geç'}" style="font-family:var(--f-ui);font-weight:700;font-size:13px">${LANG==='tr'?'EN':'TR'}</button>
       <button class="chip" data-act="profile" aria-label="${T('Profil ve arma')}">${armaSVG(myArm(),26)}<span>${esc(nm)}</span></button>
     </div></div>`;
@@ -32,19 +33,29 @@ function modalHTML(){
       <p class="small">© 2026 Emre Tomba. ${T('Tüm hakları saklıdır. Kod, tasarım ve kart verileri izinsiz kopyalanamaz ve yayınlanamaz.')} · ${T('Sürüm')} ${APP_VERSION}</p>
     </div></div>`;
   }
+  if(MODAL==='login'){
+    const inv=NET.hash||NET.thash;
+    return`<div class="veil welcome" data-act="aboutx"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="lgt">
+      <h3 id="lgt">${inv?T('Bir maça davet edildin'):T('Online oynamak için giriş yap')}</h3>
+      <p>${NATIVE?T('Google ile giriş şimdilik yalnızca web sürümünde: football-draft-xi.web.app'):inv?T('Google ile giriş yapınca arkadaşının odasına kendiliğinden katılırsın.'):T('Online maçlar, turnuvalar ve arkadaş odaları Google hesabıyla oynanır. İlerlemen aynen kalır.')}</p>
+      <div class="wbtns">${NATIVE?'':`<button class="cta" data-act="glink">${T('Google ile giriş yap')}</button>`}<button class="ghost" data-act="aboutx">${T('Şimdi değil')}</button></div>
+      <p class="small">${T('Giriş yapmadan botlara karşı, bot turnuvasında ve aynı ekranda oynayabilirsin.')}</p>
+    </div></div>`;
+  }
   if(MODAL==='rules'){
     const R=[
       [T('Modlar'),T('Hızlı maç online rakip arar. Bota karşı zorluğu sen seçersin. Turnuvada online oyuncularla ya da tur tur sertleşen botlarla oynarsın. Arkadaşla oyna: oda linki, davet ya da aynı ekran.')],
       [T('Süre'),T('Oyuncu seçimi 20 sn, diziliş 30 sn, formasyon, direktör ve taş-kağıt-makas 12 sn. Süre dolarsa en iyi seçenek otomatik seçilir.')],
       [T('Taş · Kağıt · Makas'),T('Kimin başlayacağını taş-kağıt-makas belirler; berabere biterse tekrar oynanır (en çok 5 tur). Kazanan formasyonu ilk seçer ve 1, 3, 5, 7, 9, 11. turlarda ilk seçer; rakibi 2, 4, 6, 8, 10. turlarda ve teknik direktörde ilk seçer.')],
-      [T('Formasyon'),T('12 formasyondan dört seçenek gelir. Seçilen masadan kalkar. Kanat orta sahalı dört formasyon (4-4-2, 4-5-1, 4-4-1-1, 4-1-2-1-2 geniş) +0.5 puan bonus alır.')],
+      [T('Formasyon'),T('12 formasyondan dört seçenek gelir. Seçilen masadan kalkar. Kanat orta sahalı dört formasyon (4-4-2, 4-5-1, 4-4-1-1, 4-1-2-1-2 geniş) +2 bağ alır.')],
       [T('11 tur'),T('Her tur rastgele bir dönem-lig XI\'inden 6 kart gelir. İlk seçen bir kart alır, ikinci kalan beşten alır. Aynı dönem-lig bir maçta bir kez gelir; zarla atlanıp kart alınmayan XI sonraki turlarda tekrar gelebilir. Zar için gelmemiş dönem ya da lig kalmadıysa daha önce çıkan birine dönülür.')],
-      [T('Kaptan'),T('İlk aldığın oyuncu kaptanın. Onunla aynı uyruktaki, aynı ligdeki ve aynı eradaki her oyuncu ayrıca +0.25 kimya getirir.')],
-      [T('Kimya'),T('Aynı uyruktan, aynı ligden ve aynı eradan her ek oyuncu +0.5. Teknik direktör: uyruğundan her oyuncu +0.25, liginden her oyuncu +0.25. Puan = yıldız + kimya.')],
-      [T('Mevki'),T('Kendi mevkisinde tam yıldız, yakın mevkide 1 yıldız eksik, uzak mevkide 2 yıldız. Kaleye geçen saha oyuncusu 1.5 yıldız.')],
+      [T('Kaptan'),T('İlk aldığın oyuncu kaptanın. Onunla aynı uyruktaki, aynı ligdeki ve aynı eradaki her oyuncu ayrıca +1 bağ getirir.')],
+      [T('Kimya'),T('Aynı uyruktan, ligden ve eradan her ek oyuncu +2 bağ. Teknik direktör: uyruğundan ve liginden her oyuncu +1 bağ. Her 5 bağ takıma +1 kimya. Takım puanı = 11 oyuncunun reyting ortalaması + kimya.')],
+      [T('Mevki'),T('Kendi mevkisinde tam reyting, yakın mevkide 10 eksik, uzak mevkide 20 eksik. Kaleye geçen saha oyuncusu 35 eksik.')],
       [T('3 zar'),T('Kendi seçiminde dönemi ya da ligi değiştirebilir, formasyon ve direktör seçeneklerini yenileyebilirsin; bunları zarın oldukça tekrar kullanabilirsin. Aynı XI\'i ise bir kez karıştırabilirsin. Zarlar herkese açık.')],
-      [T('Kart renkleri'),T('3.0 nane, 3.5 mercan (tarama), 4.0 hardal (nokta), 4.5 lacivert yaldız, 5.0 kırmızı çizgili efsane.')],
-      [T('Kazanan'),T('Puanı yüksek olanın şansı büyüktür ama garanti değildir. 1 puan fark yaklaşık %58, 3 puan %73, 5 puan %84 kazanma şansı demektir. 90 dakika berabere biterse 120. dakikaya kadar uzatma oynanır, yine eşitse penaltılara gidilir.')]];
+      [T('Kart renkleri'),T('80–82 nane, 83–86 mercan (tarama), 87–90 hardal (nokta), 91–94 lacivert yaldız, 95+ kırmızı çizgili efsane. Reyting, oyuncunun o lig ve dönemdeki ününü, takımdaki rolünü ve ödüllerini ölçer; çok yüksek bir zirve ek puan getirir.')],
+      [T('Görevler'),T('Her gün 3 görev ve kalıcı başarımlar arma şekilleri ve renkleri açar. Oyun gücü vermez.')],
+      [T('Kazanan'),T('Puanı yüksek olanın şansı büyüktür ama garanti değildir. 1 puan fark yaklaşık %59, 3 puan %76, 5 puan %87 kazanma şansı demektir. 90 dakika berabere biterse 120. dakikaya kadar uzatma oynanır, yine eşitse penaltılara gidilir.')]];
     return`<div class="veil sheetwrap" data-act="aboutx"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="rlt">
       <div class="sheethead"><h3 id="rlt">${T('Nasıl oynanır')}</h3><button class="ghost sm" data-act="aboutx">${T('Kapat')}</button></div>
       <ul>${R.map(([a,b])=>`<li><b>${a}:</b> ${b}</li>`).join('')}</ul>
@@ -56,13 +67,13 @@ function modalHTML(){
 function aboutHTML(){return modalHTML()}
 /* ilk acilis: Google ile giris ya da girmeden devam */
 function welcomeHTML(){
-  if(G.screen!=='menu'||NET.st!=='on'||PROFILE.welcomed||NATIVE||!isGuest())return'';
+  if(G.screen!=='menu'||NET.st!=='guest'||PROFILE.welcomed||NATIVE||MODAL==='login')return'';
   return`<div class="veil welcome"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="wlc">
     <div class="wlogo">${armaSVG({s:'round',p:'plain',c1:'#c8322b',c2:'#fbf6ea',i:'XI'},64)}</div>
     <h3 id="wlc">${T('Football Draft XI’e hoş geldin')}</h3>
-    <p>${T('Google ile giriş yaparsan adın, arman ve ilerlemen her cihazda seninle gelir; ad, kısaltma, desen ve ikinci renk seçimleri açılır.')}</p>
+    <p>${T('Google ile giriş yapınca online maçlar, turnuvalar ve sıralama açılır; adın, arman ve ilerlemen her cihazda seninle gelir.')}</p>
     <div class="wbtns"><button class="cta" data-act="glink">${T('Google ile giriş yap')}</button><button class="ghost" data-act="wskip">${T('Giriş yapmadan devam et')}</button></div>
-    <p class="small">${T('Giriş yapmadan da her modu oynayabilirsin; sonradan Google ile giriş yaparsan ilerlemen aynen kalır.')}</p>
+    <p class="small">${T('Giriş yapmadan botlara karşı ve aynı ekranda oynayabilirsin; sonradan giriş yaparsan ilerlemen aynen kalır.')}</p>
   </div></div>`;
 }
 function acctHTML(){
@@ -72,6 +83,7 @@ function acctHTML(){
 }
 function netNoteHTML(){
   if(NET.st==='wait')return`<div class="netnote"><span class="spin s"></span> ${T('Online bağlantı kuruluyor…')}</div>`;
+  if(NET.st==='guest')return`<div class="netnote gst"><span>${NATIVE?T('Google ile giriş şimdilik yalnızca web sürümünde: football-draft-xi.web.app'):T('Online oynamak için Google ile giriş yap. İlerlemen aynen kalır.')}</span></div>`;
   if(NET.st==='off'&&!window.FIREBASE_CONFIG)return`<div class="netnote">${T('Bu çevrimdışı sürümde online modlar yok. Online oynamak için:')} <a href="https://football-draft-xi.web.app/" target="_blank" rel="noopener">football-draft-xi.web.app</a></div>`;
   if(NET.st==='off')return`<div class="netnote">${T('Online sunucuya bağlanılamadı. İnternet bağlantını kontrol et; botlara karşı ve aynı ekranda yine oynayabilirsin.')}</div>`;
   const n=others().length;return`<div class="netnote on"><i class="dotg"></i>${T('Çevrimiçi: {n} oyuncu',{n:n+1})}${n?'':' · '+T('şu an yalnızsın, arkadaşını davet et')}</div>${acctHTML()}`;
@@ -133,14 +145,16 @@ function renderMenu(){
   const modes=[['quick',T('Hızlı maç'),T('Online rakip ara')],['bot',T('Bota karşı'),T('Kolay · Normal · Zor')],['tour',T('Turnuva'),T('Online ya da botlarla')],['friend',T('Arkadaşla oyna'),T('Link, davet, aynı ekran')]];
   const net=NET.st==='on';
   const seg=(act,cur,opts)=>`<div class="seg">${opts.map(([k,l])=>`<button data-act="${act}" data-v="${k}" aria-pressed="${cur===k}">${l}</button>`).join('')}</div>`;
-  let body='';
-  if(M.mode==='quick')body=`${netNoteHTML()}<button class="cta" data-act="start" ${net?'':'disabled'}>${T('Rakip ara')}</button>
+  let body='';const gst=NET.st==='guest',lgn=NATIVE?'':`<button class="cta" data-act="glink">${T('Google ile giriş yap')}</button>`;
+  if(gst&&M.mode==='quick')body=netNoteHTML()+lgn;
+  else if(M.mode==='quick')body=`${netNoteHTML()}<button class="cta" data-act="start" ${net?'':'disabled'}>${T('Rakip ara')}</button>
     <p class="small">${T('Aynı anda maç arayan biriyle eşleşirsin. Beklemek istemezsen aramadan bota geçebilirsin.')}</p>`;
   else if(M.mode==='bot')body=`<div class="field"><span class="label">${T('Zorluk')}</span>${seg('diff',M.diff,Object.entries(AIP).map(([k,v])=>[k,v.label]))}</div><button class="cta" data-act="start">${T('Maça başla')}</button>`;
   else if(M.mode==='tour'){
     const tm=['pub','priv','bot'].includes(M.tmode)?M.tmode:'pub';
     const sg=`<div class="field"><span class="label">${T('Turnuva türü')}</span>${seg('tmode',tm,[['pub',T('Herkese açık')],['priv',T('Özel · davetle')],['bot',T('Botlarla')]])}</div>`;
-    if(tm==='pub')body=`${sg}<p class="small">${T('4 kişi dolunca yarı finalden başlar. Dereceli: şampiyon olursan hızlı maç galibiyetinin 4 katı puan kazanırsın, kazanamazsan mağlubiyetin 1,5 katını kaybedersin.')}</p>
+    if(gst&&tm!=='bot')body=sg+netNoteHTML()+lgn;
+    else if(tm==='pub')body=`${sg}<p class="small">${T('4 kişi dolunca yarı finalden başlar. Dereceli: şampiyon olursan hızlı maç galibiyetinin 4 katı puan kazanırsın, kazanamazsan mağlubiyetin 1,5 katını kaybedersin.')}</p>
       ${netNoteHTML()}<button class="cta" data-act="start" ${net?'':'disabled'}>${T('Turnuva sırasına gir')}</button>`;
     else if(tm==='priv')body=`${sg}<p class="small">${T('Turnuvayı kur, arkadaşlarını davet et ve hazır olunca başlat. Boş yerler botlarla dolar. Derecesizdir.')}</p>
       ${netNoteHTML()}<button class="cta" data-act="start" ${net?'':'disabled'}>${T('Turnuva kur · link al')}</button>
@@ -150,6 +164,7 @@ function renderMenu(){
   else if(M.fmode==='hot')body=`<div class="field"><span class="label">${T('Nasıl')}</span>${seg('fmode',M.fmode,[['online',T('Online · link / davet')],['hot',T('Aynı ekranda')]])}</div>
     <div class="row2"><div class="field"><label class="label" for="n1">${T('1. oyuncu')}</label><input type="text" id="n1" maxlength="15" placeholder="${T('Oyuncu 1')}" value="${esc(M.n1)}"></div><div class="field"><label class="label" for="n2">${T('2. oyuncu')}</label><input type="text" id="n2" maxlength="15" placeholder="${T('Oyuncu 2')}" value="${esc(M.n2)}"></div></div>
     <button class="cta" data-act="start">${T('Maça başla')}</button>`;
+  else if(gst)body=`<div class="field"><span class="label">${T('Nasıl')}</span>${seg('fmode',M.fmode,[['online',T('Online · link / davet')],['hot',T('Aynı ekranda')]])}</div>${netNoteHTML()}${lgn}`;
   else body=`<div class="field"><span class="label">${T('Nasıl')}</span>${seg('fmode',M.fmode,[['online',T('Online · link / davet')],['hot',T('Aynı ekranda')]])}</div>
     ${netNoteHTML()}
     <button class="cta" data-act="start" ${net?'':'disabled'}>${T('Oda kur · link al')}</button>
@@ -209,6 +224,7 @@ function render(){
   else if(sc==='twait')h=renderTourWait();
   else if(sc==='resume')h=renderResume();
   else if(sc==='board')h=renderBoard();
+  else if(sc==='tasks')h=renderTasks();
   else h=renderMenu();
   if(sc!=='game')h+=inviteHTML()+modalHTML()+welcomeHTML();
   app.innerHTML=h;

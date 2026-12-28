@@ -119,7 +119,8 @@ async function start(){
   onValue(ref(db,'.info/connected'),s=>{online=!!s.val();if(online)for(const r of rooms.values())r._arm()});
   // kalp atisi: kaydi 30 sn'de bir tazele; 2 dk tazelenmeyen kayit listede gorunmez
   setInterval(()=>{if(online)for(const r of rooms.values())r._beat()},30000);
-  const lobby=makeRoom('lobby');
+  // misafirler online oynamaz: lobiye yalnizca oda istenince (Google hesabi) girilir
+  let lobby=null;
 
   // ---- kullanici
   const names={};
@@ -197,5 +198,5 @@ async function start(){
   // hata kaydi ve gunluk sayaclar (js/diag.js)
   const day=()=>new Date(Date.now()+skew).toISOString().slice(0,10);
   if(window.diagReady)window.diagReady((t,x)=>{(t==='log'?set(push(ref(db,'logs/'+day())),{...x,t:serverTimestamp()}):set(ref(db,'stats/'+day()+'/'+x),increment(1))).catch(()=>{})});
-  finish({use:async n=>n==='room'?lobby:n==='user'?user:n==='db'?store:null,account});
+  finish({use:async n=>n==='room'?(google()?lobby||(lobby=makeRoom('lobby')):null):n==='user'?user:n==='db'?store:null,account});
 }

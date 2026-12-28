@@ -2,7 +2,7 @@
 /* ================== SABITLER ================== */
 // A = penaltiyi kazanan. Formasyonu ve kaptan turunu once A, teknik direktoru once B secer.
 const SEQ = {1:'A',2:'B',3:'A',4:'B',5:'A',6:'B',7:'A',8:'B',9:'A',10:'B',11:'A'};
-const HIDDEN_ROUND = -1, ROUNDS = 11, DICE = 3, MGR_OFFER = 4, WEAK = 4.35;
+const HIDDEN_ROUND = -1, ROUNDS = 11, DICE = 3, MGR_OFFER = 4, WEAK = 90;
 const POSG = {GK:'GK',RB:'DEF',CB:'DEF',LB:'DEF',RBW:'DEF',LBW:'DEF',CDM:'MID',RM:'MID',CM:'MID',LM:'MID',CAM:'MID',RW:'ATT',ST:'ATT',LW:'ATT'};
 const ERA = Object.fromEntries(['80s','90s','00s','10s','20s'].map(e=>[e,T('era_'+e)]));
 const ERA_UP = Object.fromEntries(['80s','90s','00s','10s','20s'].map(e=>[e,T('eras_'+e)]));
@@ -15,20 +15,20 @@ const AIP = {
 const SCORER={ST:10,RW:7,LW:7,CAM:6,RM:3.5,LM:3.5,CM:3,CDM:1.2,RBW:1.2,LBW:1.2,RB:.8,LB:.8,CB:1,GK:.02};
 const ASSIST={CAM:8,RW:7,LW:7,RM:6,LM:6,CM:5,ST:4,RBW:4.5,LBW:4.5,RB:3,LB:3,CDM:2,CB:1,GK:.3};
 const BACKLINE=new Set(['GK','CB','RB','LB','RBW','LBW']);
-const TABLE=[[0,[[1,1],[2,2],[1,1],[0,0]]],[0.5,[[1,0],[2,1]]],[1,[[1,0],[2,1],[1,0]]],[2,[[2,0],[2,1],[3,1]]],
-             [3,[[3,0],[3,1],[2,0]]],[4.5,[[4,1],[3,0],[4,0]]],[99,[[5,1],[4,0],[5,0]]]];
+const TABLE=[[0,[[1,1],[2,1],[1,0],[2,2]]],[1,[[1,0],[2,1],[1,0]]],[2,[[2,0],[2,1],[3,1]]],
+             [3,[[3,0],[3,1],[2,0]]],[4,[[4,1],[3,0],[4,0]]],[99,[[5,1],[4,0],[5,0]]]];
 const UPSET=[[1,0],[2,1],[1,0],[2,1],[3,2],[1,1],[0,0],[2,2]];
-const WP_K=3,WP_MIN=2;   // yumusak egri: 1 puan fark %58, 2 %66, 3 %73, 5 %84, 7 %91; gosterilen ve oynanan yuzde tam sayi, 50'ye dogru yuvarlanir; en az %2
-function winEdge(TA,TB){return TA.total-TB.total}   // sadece puan farki (yildiz + kimya)
+const WP_K=2.6,WP_MIN=2;   // yumusak egri: 1 puan fark %59, 2 %68, 3 %76, 5 %87, 7 %93; gosterilen ve oynanan yuzde tam sayi, 50'ye dogru yuvarlanir; en az %2
+function winEdge(TA,TB){return TA.total-TB.total}   // sadece puan farki (ortalama + kimya)
 function winProb(TA,TB){const z=winEdge(TA,TB),fav=Math.min(100-WP_MIN,Math.floor(100/(1+Math.exp(-Math.abs(z)/WP_K))+1e-6))/100;return z>0?fav:z<0?1-fav:.5}
 
 const LGFAM = {english_first:'premier'}; // 80'lerin First Division'i Premier League ile ayni lig sayilir
 const fam = lg=>LGFAM[lg]||lg;
-const XI = DB.xis.map(([era,lg,cs],x)=>cs.map(([id,rid,name,nat,stars,hid,pos])=>({id,rid,name,nat,stars,hid,pos,era,lg:fam(lg),x})));
+const XI = DB.xis.map(([era,lg,cs],x)=>cs.map(([id,rid,name,nat,r,pos])=>({id,rid,name,nat,r,pos,era,lg:fam(lg),x})));
 const XIM = DB.xis.map(([era,lg])=>({era,lg:fam(lg),orig:lg}));
 const MGR_EN={michels:"Architect of Total Football — 1971 European Cup, 1988 European champion",cruyff:"Barcelona Dream Team, 1992 European Cup",vangaal:"1995 Champions League with Ajax",hiddink:"1988 European Cup with PSV",klopp:"2019 Champions League with Liverpool",tuchel:"2021 Champions League with Chelsea",heynckes:"2013 treble with Bayern, 1998 Champions League",hitzfeld:"Champions League with two clubs — Dortmund 1997, Bayern 2001",zidane:"3 Champions Leagues in a row with Real Madrid",deschamps:"2018 World Cup with France",wenger:"Arsenal's unbeaten 2004 season, 3 Premier Leagues",mourinho:"Champions League with Porto and Inter",fsantos:"Euro 2016 with Portugal",jjesus:"2019 Libertadores with Flamengo",scolari:"2002 World Cup with Brazil",ancelotti:"5 Champions Leagues — Milan and Real Madrid",sacchi:"Back-to-back European Cups with Milan, 1989-90",conte:"6 league titles in 3 countries",guardiola:"3 Champions Leagues with Barcelona and City",delbosque:"Spain: 2010 World Cup and Euro 2012",luisenrique:"Trebles with Barcelona 2015 and PSG 2025",simeone:"2 La Liga titles and 2 Europa Leagues with Atlético",bilardo:"1986 World Cup with Argentina",lippi:"1996 Champions League with Juventus, 2006 World Cup with Italy",benitez:"2005 Champions League with Liverpool, 2 La Liga titles with Valencia",bobbyrobson:"1997 Cup Winners' Cup with Barcelona, doubles at PSV and Porto",avb:"2011 Europa League and an unbeaten league season with Porto",parreira:"1994 World Cup with Brazil"};
 const MGRS = DB.mgr.map(([id,name,nat,leagues,prid,cred])=>({id,name,nat,leagues:[...new Set(leagues.map(fam))].filter(l=>DB.leagues[l]),prid,cred:LANG==='en'&&MGR_EN[id]?MGR_EN[id]:cred}));
-const FM_BONUS={'4-4-2':.5,'4-5-1':.5,'4-4-1-1':.5,'4-1-2-1-2 (geniş)':.5};   // kanat orta sahali dortlu savunmalar havuzda zayif kaldigi icin denge bonusu
+const FM_BONUS={'4-4-2':2,'4-5-1':2,'4-4-1-1':2,'4-1-2-1-2 (geniş)':2};   // kanat orta sahali dortlu savunmalar havuzda zayif kaldigi icin denge bonusu
 const fmBonus=f=>FM_BONUS[f]||0;
 const fmDraw=(excl=[])=>sample(DB.order.filter(f=>!excl.includes(f)),4);   // 12 formasyondan esit olasilikla 4; zar atilinca dordu de degisir
 const BYNAT = {}; MGRS.forEach(m=>(BYNAT[m.nat]=BYNAT[m.nat]||[]).push(m));
@@ -77,7 +77,7 @@ async function deal(n){
   if(G.fast)return;
   G.dealFresh=true;render();G.dealFresh=false;
   for(let i=0;i<n;i++)setTimeout(()=>sfx('deal'),i*DEAL_GAP+60);
-  const li=G.table.findIndex(c=>c.stars>=5);
+  const li=G.table.findIndex(c=>c.r>=95);
   if(li>=0&&!REDUCED)setTimeout(()=>{sfx('legend');haptic('medium');burstAt(document.querySelector('.rc.legend-in'))},li*DEAL_GAP+650);
   await awaitable(n*DEAL_GAP+DEAL_DUR+120);
 }
@@ -87,7 +87,7 @@ function overlay(html,cls,ms,onShow){
   return awaitable(ms).then(()=>{d.classList.add('out');return sleep(REDUCED?0:260)}).then(()=>d.remove());
 }
 function banner(kind){
-  const B={captain:[T('Kaptan seçimi'),T('Bu turun oyuncusu kaptan olur · aynı uyruk, lig ve eradan her oyuncu +0.25 kimya'),'C'],
+  const B={captain:[T('Kaptan seçimi'),T('Bu turun oyuncusu kaptan olur · aynı uyruk, lig ve eradan her oyuncu +1 bağ'),'C'],
            hidden:[T('Gizli tur'),T('Aynı anda gizli seçim'),'?'],
            formation:[T('Formasyon'),T('4 seçenek · alınan masadan kalkar'),'4'],
            manager:[T('Teknik direktör'),T('Alınan aday masadan kalkar'),T('TD')]}[kind];
@@ -95,7 +95,7 @@ function banner(kind){
 }
 function captainPop(t,c){
   setTimeout(()=>sfx('stamp'),200);
-  return overlay(`<div class="cpop t${t}"><span class="arm">C</span><div><span class="label">${esc(G.names[t])} · ${T('kaptan')}</span><b>${esc(c.name)}</b><span class="nat">${flag(c.nat)} ${esc(natName(c.nat))} · ${fmtS(c.stars)}★</span></div></div>`,'pop',1250);
+  return overlay(`<div class="cpop t${t}"><span class="arm">C</span><div><span class="label">${esc(G.names[t])} · ${T('kaptan')}</span><b>${esc(c.name)}</b><span class="nat">${flag(c.nat)} ${esc(natName(c.nat))} · ${c.r}</span></div></div>`,'pop',1250);
 }
 const KIND_TXT={
   formation:{what:T('formasyonu'),rest:T('kalan üç formasyondan'),title:T('Formasyon seçimleri açıldı')},
@@ -104,7 +104,7 @@ const KIND_TXT={
 function itemLabel(kind,x){
   if(kind==='formation')return`<b>${x}</b>`;
   if(kind==='manager')return`${flag(x.nat)} <b>${esc(x.name)}</b>`;
-  return`${flag(x.nat)} <b>${esc(x.name)}</b> <span class="mini-st">${fmtS(x.stars)}★</span>`;
+  return`${flag(x.nat)} <b>${esc(x.name)}</b> <span class="mini-st">${x.r}</span>`;
 }
 function coinOverlay(kind,x,win){
   const lo=other(win),K=KIND_TXT[kind],it=itemLabel(kind,x);
@@ -129,7 +129,7 @@ function rerollOverlay(kind,both,who){
   return overlay(`<div class="rr"><span class="sig no">✕</span><h3>${T('Yenileme olmadı')}</h3><p>${T('{a} yenileme istedi ama {b} istemedi. Yenileme için ikinizin de istemesi gerekir. Kimsenin zarı harcanmadı, seçimleriniz geçerli.',{a:`<b class="t${who}">${esc(G.names[who])}</b>`,b:`<b class="t${o}">${esc(G.names[o])}</b>`})}</p></div>`,'rr-ovl',3000);
 }
 function hiddenReveal(a,b,clash){
-  const side=(t,c)=>`<div class="hcard t${t}"><span class="label">${esc(G.names[t])}</span><div class="flipper"><div class="back">?</div><div class="front" style="${tierStyle(c.stars)}"><span class="badge"><span class="num">${fmtS(c.stars)}</span>${starsHTML(c.stars)}</span><b>${esc(c.name)}</b><span>${flag(c.nat)} ${c.pos[0]}</span></div></div></div>`;
+  const side=(t,c)=>`<div class="hcard t${t}"><span class="label">${esc(G.names[t])}</span><div class="flipper"><div class="back">?</div><div class="front" ><span class="badge"><span class="num">${c.r}</span></span><b>${esc(c.name)}</b><span>${flag(c.nat)} ${c.pos[0]}</span></div></div></div>`;
   return overlay(`<div class="hrev"><span class="label">${T('Gizli tur · seçimler açılıyor')}</span><div class="hrow">${side('A',a)}${side('B',b)}</div>${clash?`<p class="clash">${T('Aynı kart!')}</p>`:''}</div>`,'reveal-ovl',clash?2300:2000);
 }
 function reelHTML(id,label,items,target,cls){
@@ -154,8 +154,7 @@ const other=t=>t==='A'?'B':'A';
 const isGK=c=>c.pos.includes('GK');
 const hasGK=sq=>sq.some(isGK);
 const grp=c=>POSG[c.pos[0]];
-const fmt=v=>{const s=(Math.round(v*100)/100).toFixed(2);return s.endsWith('0')?s.slice(0,-1):s};
-const fmtS=v=>Number.isInteger(v)?v.toFixed(1):fmt(v);
+const fmt=v=>String(Math.round(v));
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const FM_EN={dar:'narrow','geniş':'wide','hücum':'attack',savunma:'defensive'};
 const fmN=f=>!f?'':LANG==='en'?String(f).replace(/\((\S+)\)/,(m,w)=>'('+(FM_EN[w]||w)+')'):f;
@@ -188,17 +187,21 @@ function hungarian(a){
   const res=Array(n);for(let j=1;j<=m;j++)if(p[j])res[p[j]-1]=j-1;return res;
 }
 
-/* ================== PUANLAMA ================== */
+/* ================== PUANLAMA ==================
+   Kart reytingi 80-99. Takim puani = ilk 11'in reyting ortalamasi (tam sayi) + kimya (tam sayi).
+   Kimya "bag" ile sayilir: ortak uyruk/lig/era +2, kaptan ve direktor +1, kanatli formasyon +2; her LINKS_PER bag = +1 kimya. */
+const NEAR_OFF=10,FAR_OFF=20,GK_OFF=35,LINKS_PER=5,LINK_VAL=11/LINKS_PER;   // LINK_VAL: 1 bagin reyting toplami karsiligi (yapay zeka kart kiyasi)
+const chemPts=l=>Math.floor(l/LINKS_PER+.5);
 const NEAR={};
 [['ST','CAM'],['ST','LW'],['ST','RW'],['LW','LM'],['RW','RM'],['CAM','CM'],['CM','CDM'],['CM','LM'],['CM','RM'],
  ['CDM','CB'],['LB','CB'],['RB','CB']]
  .forEach(([a,b])=>{(NEAR[a]=NEAR[a]||new Set()).add(b);(NEAR[b]=NEAR[b]||new Set()).add(a)});
 function nearPos(c,s){return!isGK(c)&&s!=='GK'&&!c.pos.includes(s)&&c.pos.some(p=>NEAR[p]&&NEAR[p].has(s))}
 function eff(c,s){
-  if(s==='GK')return isGK(c)?[c.stars,0]:[1.5,0];   // kaleye gecen saha oyuncusu
-  if(c.pos.includes(s))return[c.stars,0];            // kendi mevkisi
-  if(nearPos(c,s))return[c.stars-1,0];             // yakin mevki: -1 yildiz
-  return[2,0];                                            // uzak mevki (ikinci deger eskiden gizli ratingdi, artik kullanilmiyor)
+  if(s==='GK')return isGK(c)?[c.r,0]:[c.r-GK_OFF,0];   // kaleye gecen saha oyuncusu
+  if(c.pos.includes(s))return[c.r,0];            // kendi mevkisi
+  if(nearPos(c,s))return[c.r-NEAR_OFF,0];             // yakin mevki
+  return[c.r-FAR_OFF,0];                                            // uzak mevki
 }
 const MEMO=new Map();
 function best(sq,fm){
@@ -211,8 +214,8 @@ function best(sq,fm){
   sq.forEach((c,i)=>{const[a,b]=eff(c,slots[asg[i]]);s+=a;h+=b;slotOf[c.id]=asg[i]});
   const r={s,h,slotOf};if(MEMO.size>60000)MEMO.clear();MEMO.set(key,r);return r;
 }
-const CHEM=.5,CAP_CHEM=.25,MGR_CHEM=.25,ASSIST_P=.7;
-// kimya: uyruk, lig, era (her ek oyuncu +0.5); kaptan: uyrugundan, liginden ve erasindan her ek oyuncu ayrica +0.25
+const CHEM=2,CAP_CHEM=1,MGR_CHEM=1,ASSIST_P=.7;
+// kimya: uyruk, lig, era (her ek oyuncu +2 bag); kaptan: uyrugundan, liginden ve erasindan her ek oyuncu ayrica +1
 function chemParts(sq,capNat,capEra,capLg){
   const n=countBy(sq,'nat'),l=countBy(sq,'lg'),e=countBy(sq,'era');let nat=0,lg=0,era=0,cap=0;
   for(const k in n)if(n[k]>1)nat+=CHEM*(n[k]-1);
@@ -238,16 +241,17 @@ function lineupOf(t){ // slot index -> card
 }
 function totals(t){
   const sq=G.sq[t],fm=G.fm[t];
-  let stars=0,hid=0;
+  let sum=0;
   if(fm&&sq.length){
-    if(G.lineup[t]){const slots=DB.fms[fm];G.lineup[t].forEach((c,i)=>{if(c){const[a,b]=eff(c,slots[i]);stars+=a;hid+=b}})}
-    else{const b=best(sq,fm);stars=b.s;hid=b.h}
+    if(G.lineup[t]){const slots=DB.fms[fm];G.lineup[t].forEach((c,i)=>{if(c)sum+=eff(c,slots[i])[0]})}
+    else sum=best(sq,fm).s
   }
   const ch=chemParts(sq,G.capNat[t],G.capEra&&G.capEra[t],G.capLg&&G.capLg[t]);
   const mv=G.mgr[t]?mgrValue(G.mgr[t],sq):null;
   const mg=mv?mv.total:0;
   const fb=fm?fmBonus(fm):0;
-  return{stars,hid,nat:ch.nat,lg:ch.lg,era:ch.era,cap:ch.cap,mgr:mg,chem:ch.total+mg,fb,total:stars+ch.total+mg+fb};
+  const avg=sq.length?Math.floor(sum/sq.length+.5):0,links=ch.total+mg+fb,chem=chemPts(links);
+  return{avg,nat:ch.nat,lg:ch.lg,era:ch.era,cap:ch.cap,mgr:mg,fb,links,chem,total:avg+chem};
 }
 function evalCard(t,c){
   const sq=G.sq[t],fm=G.fm[t];
@@ -257,7 +261,7 @@ function evalCard(t,c){
   else{const b0=best(sq,fm),b1=best([...sq,c],fm);slot=DB.fms[fm][b1.slotOf[c.id]];gain=b1.s-b0.s}
   const capNat=G.capNat[t]||(sq.length===0?c.nat:null),capEra=(G.capEra&&G.capEra[t])||(sq.length===0?c.era:null),capLg=(G.capLg&&G.capLg[t])||(sq.length===0?c.lg:null);
   const c0=chemParts(sq,G.capNat[t],G.capEra&&G.capEra[t],G.capLg&&G.capLg[t]),c1=chemParts([...sq,c],capNat,capEra,capLg);
-  return{gain,slot,near:nearPos(c,slot),fits:Math.abs(gain-c.stars)<1e-9,nat:c1.nat-c0.nat,lg:c1.lg-c0.lg,era:c1.era-c0.era,cap:c1.cap-c0.cap,chem:c1.total-c0.total};
+  return{gain,slot,near:nearPos(c,slot),fits:Math.abs(gain-c.r)<1e-9,nat:c1.nat-c0.nat,lg:c1.lg-c0.lg,era:c1.era-c0.era,cap:c1.cap-c0.cap,chem:c1.total-c0.total};
 }
 
 /* ================== OYUN DURUMU ================== */
@@ -328,7 +332,7 @@ function autoSlot(t,c){
 }
 function placeOpts(t,c){
   const slots=DB.fms[G.fm[t]],fr=freeSlots(t);
-  return c.pos.map(p=>{const i=fr.find(k=>slots[k]===p);return{p,i:i===undefined?-1:i,inFm:slots.includes(p),val:c.stars}});
+  return c.pos.map(p=>{const i=fr.find(k=>slots[k]===p);return{p,i:i===undefined?-1:i,inFm:slots.includes(p),val:c.r}});
 }
 function reshuffleTable(){
   const live=liveTable(),keep=live.filter(isGK),n=live.length-keep.length;
@@ -369,7 +373,7 @@ function mgrGain(t,c){ // gorunen direktor adaylarindan beklenen ek bonus
 }
 function rankFor(t,cards){
   const P=G.ai[t]||AIP.normal;
-  return cards.filter(c=>!disabledFor(t,c)).map(c=>{const e=evalCard(t,c)||{gain:0,chem:0};return{c,e,score:e.gain+P.wchem*e.chem+(P.mgrw?P.mgrw*mgrGain(t,c):0)}}).sort((a,b)=>b.score-a.score);
+  return cards.filter(c=>!disabledFor(t,c)).map(c=>{const e=evalCard(t,c)||{gain:0,chem:0};return{c,e,score:e.gain+LINK_VAL*(P.wchem*e.chem+(P.mgrw?P.mgrw*mgrGain(t,c):0))}}).sort((a,b)=>b.score-a.score);
 }
 function bestCard(t,cards,noise,deny){
   let r=rankFor(t,cards);if(!r.length)return cards.find(c=>!G.taken.some(x=>x.card===c));
@@ -382,7 +386,7 @@ function bestCard(t,cards,noise,deny){
 }
 function aiDie(t){
   const P=G.ai[t];if(!P.dice||G.dice[t]<=0)return null;
-  const r=rankFor(t,liveTable());const top=r.length?r[0].e.gain+r[0].e.chem:0;
+  const r=rankFor(t,liveTable());const top=r.length?r[0].e.gain+LINK_VAL*r[0].e.chem:0;
   if(top>=WEAK)return null;
   const o=diceOptions();
   if(P.steer){const l=countBy(G.sq[t],'lg');if((l[XIM[G.j].lg]||0)>=2&&o.era.length)return'era'}
@@ -396,7 +400,7 @@ function aiAct(t,kind,ctx){
   if(kind==='declare'){if(!ctx.used){const d=aiDie(t);if(d)return{dice:d}}return{go:true}}
   if(kind==='hidden')return{card:bestCard(t,liveTable().filter(c=>c!==G.excl),P.noise)};
   if(kind==='mdeclare'){
-    if(P.dice&&G.dice[t]>0&&!ctx.used){const v=Math.max(...G.mgrOffer.map(m=>(mgrValue(m,G.sq[t])||{total:-1}).total));if(v<.5)return{dice:'manager'}}
+    if(P.dice&&G.dice[t]>0&&!ctx.used){const v=Math.max(...G.mgrOffer.map(m=>(mgrValue(m,G.sq[t])||{total:-1}).total));if(v<2)return{dice:'manager'}}
     return{go:true};
   }
   if(kind==='manager'){
@@ -557,7 +561,7 @@ async function orderedRound(rd){
       const r=await act(t,'pick',{k,used});
       if(r.dice){if(r.dice==='shuffle')used.add('shuffle:'+G.j);applyDice(t,r.dice,k);used.add('any');
         if(r.dice!=='shuffle')await revealCombo(G.j,r.dice);await deal(liveTable().length);continue}
-      take(t,r.card,r.slot);G.ui={kind:'wait'};G.turn=other(first);feed(t,`<b>${esc(r.card.name)}</b> ${fmtS(r.card.stars)}★${rd===1?' · kaptan':''}`);render();await pause(G.human[t]?450:900);
+      take(t,r.card,r.slot);G.ui={kind:'wait'};G.turn=other(first);feed(t,`<b>${esc(r.card.name)}</b> ${r.card.r}${rd===1?' · kaptan':''}`);render();await pause(G.human[t]?450:900);
       if(rd===1){render();await captainPop(t,r.card)}
       break;
     }
@@ -584,8 +588,8 @@ async function doReroll(t,kind,out){
 }
 function aiWantsReroll(t,kind){
   const P=G.ai[t];if(!P.dice||G.hrr||!canReroll(t))return false;   // bot asamada en fazla bir kez
-  if(kind==='hidden'){const r=rankFor(t,liveTable());return(r.length?r[0].e.gain+r[0].e.chem:0)<WEAK}
-  if(kind==='manager')return Math.max(...G.mgrOffer.map(m=>(mgrValue(m,G.sq[t])||{total:-1}).total))<.5;
+  if(kind==='hidden'){const r=rankFor(t,liveTable());return(r.length?r[0].e.gain+LINK_VAL*r[0].e.chem:0)<WEAK}
+  if(kind==='manager')return Math.max(...G.mgrOffer.map(m=>(mgrValue(m,G.sq[t])||{total:-1}).total))<2;
   return false;
 }
 async function simulSelect(kind,msg){
@@ -625,8 +629,8 @@ function aiSecret(t,kind,canReq){
     const spare=G.dice[t]>=2;
     if(!P.dice)req=RNG()<.4; // kolay: zari planli kullanmaz, gonullu katilir
     else if(kind==='formation')req=spare&&RNG()<.45;
-    else if(kind==='hidden'){const r=rankFor(t,liveTable());const top=r.length?r[0].e.gain+r[0].e.chem:0;req=top<4.6||(spare&&RNG()<.3)}
-    else if(kind==='manager'){const v=Math.max(...G.mgrOffer.map(m=>(mgrValue(m,G.sq[t])||{total:-1}).total));req=v<.75||(spare&&RNG()<.3)}
+    else if(kind==='hidden'){const r=rankFor(t,liveTable());const top=r.length?r[0].e.gain+LINK_VAL*r[0].e.chem:0;req=top<WEAK+2||(spare&&RNG()<.3)}
+    else if(kind==='manager'){const v=Math.max(...G.mgrOffer.map(m=>(mgrValue(m,G.sq[t])||{total:-1}).total));req=v<3||(spare&&RNG()<.3)}
   }
   return Object.assign({},aiAct(t,kind,{}),{req});
 }
@@ -660,7 +664,7 @@ async function hiddenRound(){
     await picksOverlay('hidden',a,b,T('Yazı-turadan sonra son durum.'));
   }
   take('A',a,sa);take('B',b,sb);
-  feed('A',`${T('gizli turda')} <b>${esc(a.name)}</b> ${fmtS(a.stars)}★`);feed('B',`${T('gizli turda')} <b>${esc(b.name)}</b> ${fmtS(b.stars)}★`);
+  feed('A',`${T('gizli turda')} <b>${esc(a.name)}</b> ${a.r}`);feed('B',`${T('gizli turda')} <b>${esc(b.name)}</b> ${b.r}`);
   G.phase='draft';G.locked={};render();await pause(1100);
 }
 function rerollNote(t,what){
@@ -749,7 +753,7 @@ function minutes(n){
   if(out[out.length-1]>=88&&RNG()<.35)out[out.length-1]=90+1+rnd(5);
   return out;
 }
-function weighted(lu,tab){return pickW(lu,lu.map(([c,s])=>(tab[s]||1)*Math.pow(c.stars/3,1.6)))}
+function weighted(lu,tab){return pickW(lu,lu.map(([c,s])=>(tab[s]||1)*Math.pow((c.r-52)/28,1.6)))}
 async function finish(){
   if(G.replay)endReplay();
   const TA=totals('A'),TB=totals('B');
@@ -924,15 +928,8 @@ function tourRecord(){
 }
 
 /* ================== CIZIM ================== */
-// kirmizi (1-1.5), turuncu (2-2.5), beyaz (3-3.5), mavi (4), mor (4.5), sari (5)
-function tierCls(v){return v>=5-1e-9?'t50':v>=4.5-1e-9?'t45':v>=4-1e-9?'t40':v>=3.5-1e-9?'t35':v>=3-1e-9?'t30':'tlo'}
-function tierStyle(){return''}
-function starsHTML(st){
-  const f=Math.floor(st+1e-9),h=st-f>=.5-1e-9;let o='';
-  for(let k=0;k<5;k++)o+=k<f?'<i class="f">★</i>':k===f&&h?'<i class="h">★</i>':'<i>★</i>';
-  return`<span class="stars" aria-label="${T('{n} yıldız',{n:fmtS(st)})}">${o}</span>`;
-}
-function meter(st){return starsHTML(st)}
+// reyting kademeleri: 95+ efsane, 91-94, 87-90, 83-86, 80-82; altinda mevki disi
+function tierCls(v){return v>=95?'t50':v>=91?'t45':v>=87?'t40':v>=83?'t35':v>=80?'t30':'tlo'}
 function posChips(c,cls=''){
   const n=c.pos.length;
   return`<div class="poss n${n} ${cls}">${c.pos.map((p,k)=>`<span class="${k===0?'main':''}">${p}</span>`).join('')}</div>`;
@@ -954,13 +951,13 @@ function nameFit(n){
   if(ready)NF_CACHE[k]=v;return v;
 }
 function rcHTML(c,o={}){
-  const tc=tierCls(c.stars),nm=c.name.length>20?cardName(c.name):c.name;
+  const tc=tierCls(c.r),nm=c.name.length>20?cardName(c.name):c.name;
   const tag=o.tag||'div';
   return`<${tag} class="rc ${o.size||'m'} ${tc} ${o.cls||''}" ${o.attrs||''} style="${o.style||''}" title="${esc(c.name)} · ${esc(natName(c.nat))} · ${esc(lgName(c.lg))} ${ERA[c.era]}">
     <div class="rc-in">
       <div class="rc-band"><span>${ERA_UP[c.era]}</span><i class="sp"></i>${lgFlag(c.lg)}<span>${lgAbbr(c.lg)}</span></div>
       <div class="rc-body">
-        <div class="rc-top"><div class="rc-val"><span class="rc-num ol">${fmtS(c.stars)}</span>${starsHTML(c.stars)}</div>
+        <div class="rc-top"><div class="rc-val"><span class="rc-num ol">${c.r}</span></div>
           <div class="rc-pos">${c.pos.map((p,i)=>`<span class="${i?'':'p1'}">${p}</span>`).join('')}</div></div>
         <div class="rc-nm ol" style="--nf:${nameFit(nm)}">${esc(nm)}</div>
       </div>
@@ -973,16 +970,16 @@ function rowHTML(c,o={}){
   const tk=o.taken,dis=o.disabled||!!tk,sel=o.sel,e=o.eval;
   let fit='';
   if(e){
-    if(e.fits)fit=`<span class="ok">✓ ${e.slot} +${fmtS(e.gain)}</span>`;
-    else if(e.near)fit=`<span class="nr">≈ ${e.slot} +${fmtS(e.gain)} −1★</span>`;
-    else if(e.slot==='GK')fit=`<span class="h">${T('Kalede')} +${fmtS(e.gain)}</span>`;
-    else fit=`<span class="h">✕ ${e.slot} +${fmtS(e.gain)}</span>`;
+    if(e.fits)fit=`<span class="ok">✓ ${e.slot} ${e.gain}</span>`;
+    else if(e.near)fit=`<span class="nr">≈ ${e.slot} ${e.gain} (−${NEAR_OFF})</span>`;
+    else if(e.slot==='GK')fit=`<span class="h">${T('Kalede')} ${e.gain}</span>`;
+    else fit=`<span class="h">✕ ${e.slot} ${e.gain}</span>`;
     const cht=[e.nat>0?T('uyruk')+' +'+fmt(e.nat):'',e.cap>0?T('kaptan')+' +'+fmt(e.cap):'',e.lg>0?T('lig')+' +'+fmt(e.lg):'',e.era>0?T('era')+' +'+fmt(e.era):''].filter(Boolean).join(' · ');
-    if(e.chem>0)fit+=`<span class="k" title="${cht}">+${fmt(e.chem)} ${T('kimya')}</span>`;
+    if(e.chem>0)fit+=`<span class="k" title="${cht}">+${e.chem} ${T('bağ')}</span>`;
   }else if(o.offMsg)fit=`<span class="w">${o.offMsg}</span>`;
   const stamp=tk?`<span class="stamp">${T('ALINDI')}<small>${esc(shortName(G.names[tk]))}</small></span>`:'';
   const cap=o.cap?`<span class="capb" title="${T('Kaptan adayı')}">C</span>`:'';
-  const cls=[o.deal>=0?'deal':'',o.deal>=0&&c.stars>=5?'legend-in':'',dis?'dis':'',tk?'taken':'',o.off?'off':'',sel?'sel':''].join(' ');
+  const cls=[o.deal>=0?'deal':'',o.deal>=0&&c.r>=95?'legend-in':'',dis?'dis':'',tk?'taken':'',o.off?'off':'',sel?'sel':''].join(' ');
   const attrs=`role="button" tabindex="${dis?-1:0}" aria-disabled="${dis}" aria-pressed="${!!sel}" data-act="card" data-id="${c.id}"`;
   return`<div class="tile ${o.taken?'gone':o.off?'off':''}">${rcHTML(c,{size:'m',cls,attrs,style:o.deal>=0?`--i:${o.deal}`:'',extra:stamp+cap})}<div class="fitln">${fit}</div></div>`;
 }
@@ -1030,16 +1027,16 @@ function pitchListHTML(t,mode){
     if(!c){
       if(pickC){
         const good=natural(pickC,s),nr=nearPos(pickC,s),[v]=eff(pickC,s),armed=G.oopArm==='s'+i;
-        const cls=good?'good':nr?'near':'bad',lbl=good?T('Buraya koy'):nr?T('yakın')+' · −1★':(armed?T('Emin misin?'):(s==='GK'?T('kale'):T('uzak'))+' · +'+fmtS(v));
-        return`<button class="pl-row empty tgt ${cls} ${armed?'armed':''}" data-act="put" data-i="${i}"><span class="pl-pos">${s}</span><span class="pl-tg">${good||nr?'+'+fmtS(v)+' · ':''}${lbl}</span></button>`;
+        const cls=good?'good':nr?'near':'bad',lbl=good?T('Buraya koy'):nr?T('yakın')+' · −'+NEAR_OFF:(armed?T('Emin misin?'):(s==='GK'?T('kale'):T('uzak'))+' · '+v);
+        return`<button class="pl-row empty tgt ${cls} ${armed?'armed':''}" data-act="put" data-i="${i}"><span class="pl-pos">${s}</span><span class="pl-tg">${good||nr?v+' · ':''}${lbl}</span></button>`;
       }
       return`<div class="pl-row empty"><span class="pl-pos">${s}</span><span class="pl-nm muted">—</span></div>`;
     }
-    const[ev]=eff(c,s),half=ev<c.stars,tag=mode==='arrange'?'button':'div';
+    const[ev]=eff(c,s),half=ev<c.r,tag=mode==='arrange'?'button':'div';
     const can=selC&&i!==asel&&natural(selC,s),cnr=selC&&i!==asel&&!can&&nearPos(selC,s);
     const act=mode==='arrange'?`data-act="slot" data-t="${t}" data-i="${i}"`:`data-act="peek" data-id="${c.id}" data-ev="${ev}" data-s="${s}"`;
     const nm=lastName(c.name);
-    return`<${tag} class="pl-row full ${tierCls(ev)} ${half?'hv':''} ${asel===i?'sel':''} ${can?'canplay':''} ${cnr?'cannear':''}" ${act}><span class="pl-pos">${s}</span>${flag(c.nat)}<span class="pl-nm ol" style="--k:${nmKL(nm)}">${esc(nm)}</span>${c.id===G.capId[t]?'<b class="pl-c">C</b>':''}<span class="pl-el">${lgFlag(c.lg)}${lgAbbr(c.lg)} ${ERA_SHORT[c.era]}</span>${starsHTML(ev)}</${tag}>`;
+    return`<${tag} class="pl-row full ${tierCls(ev)} ${half?'hv':''} ${asel===i?'sel':''} ${can?'canplay':''} ${cnr?'cannear':''}" ${act}><span class="pl-pos">${s}</span>${flag(c.nat)}<span class="pl-nm ol" style="--k:${nmKL(nm)}">${esc(nm)}</span>${c.id===G.capId[t]?'<b class="pl-c">C</b>':''}<span class="pl-el">${lgFlag(c.lg)}${lgAbbr(c.lg)} ${ERA_SHORT[c.era]}</span></${tag}>`;
   }).join('')}</div>`;
 }
 function pitchHTML(t,{size='',mode=''}={}){
@@ -1053,25 +1050,25 @@ function pitchHTML(t,{size='',mode=''}={}){
     if(!c){
       if(pickC){
         const good=natural(pickC,s),nr=nearPos(pickC,s),[v]=eff(pickC,s),armed=G.oopArm==='s'+i;
-        const cls=good?'good':nr?'near':'bad',lbl=good?'+'+fmtS(v):nr?'+'+fmtS(v):(armed?T('Emin<br>misin?'):(s==='GK'?T('kale'):T('uzak')));
+        const cls=good?'good':nr?'near':'bad',lbl=good?v:nr?v:(armed?T('Emin<br>misin?'):(s==='GK'?T('kale'):T('uzak')));
         return`<button class="slot empty tgt ${cls} ${armed?'armed':''}" style="${pos}" data-act="put" data-i="${i}" title="${esc(pickC.name)} → ${s}">
-          <span class="sp">${s}${good?'':nr?' · '+T('yakın'):' · +'+fmtS(v)}</span><span class="disc">${lbl}</span></button>`;
+          <span class="sp">${s}${good?'':nr?' · '+T('yakın'):' · '+v}</span><span class="disc">${lbl}</span></button>`;
       }
       return`<div class="slot empty" style="${pos}"><span class="disc">${s}</span></div>`;
     }
-    const[ev]=eff(c,s);const half=ev<c.stars;
+    const[ev]=eff(c,s);const half=ev<c.r;
     const tag=mode==='arrange'?'button':'div';
     const can=selC&&i!==asel&&natural(selC,s),cnr=selC&&i!==asel&&!can&&nearPos(selC,s);
     const fresh=G.lastPut&&G.lastPut.id===c.id&&performance.now()-G.lastPut.at<1300;
     return`<${tag} class="slot ${fresh?'pop':''} ${c.id===G.capId[t]?'capt':''} ${asel===i?'sel':''} ${can?'canplay':''} ${cnr?'cannear':''}" style="${pos}" ${mode==='arrange'?`data-act="slot" data-t="${t}" data-i="${i}"`:`data-act="peek" data-id="${c.id}" data-ev="${ev}" data-s="${s}"`} title="${esc(c.name)} — ${s}">
-      <span class="sp">${s}</span><span class="disc ${tierCls(ev)} ${half?'hv':''}"><span class="v">${fmtS(ev)}</span>${starsHTML(ev)}${c.id===G.capId[t]?'<span class="cb" title="Kaptan">C</span>':''}</span><span class="sn"><span class="nm" style="--k:${nmK(lastName(c.name))}">${flag(c.nat)} ${esc(lastName(c.name))}</span><em>${lgAbbr(c.lg)} ${ERA_SHORT[c.era]}</em></span></${tag}>`;
+      <span class="sp">${s}</span><span class="disc ${tierCls(ev)} ${half?'hv':''}"><span class="v">${ev}</span>${c.id===G.capId[t]?'<span class="cb" title="Kaptan">C</span>':''}</span><span class="sn"><span class="nm" style="--k:${nmK(lastName(c.name))}">${flag(c.nat)} ${esc(lastName(c.name))}</span><em>${lgAbbr(c.lg)} ${ERA_SHORT[c.era]}</em></span></${tag}>`;
   }).join('')}</div>`;
 }
 function peekCard(el){
   const c=XI.flat().find(x=>x.id===el.dataset.id);if(!c)return;
   document.querySelectorAll('.peek').forEach(x=>x.remove());
   const ev=+el.dataset.ev,s=el.dataset.s,d=document.createElement('div');d.className='peek';
-  d.innerHTML=`<div class="pk">${rcHTML(c,{size:'l',cls:'static'})}<span class="lbl">${s} · ${fmtS(ev)}★${ev<c.stars?` (−${fmtS(c.stars-ev)}★)`:''}</span></div>`;
+  d.innerHTML=`<div class="pk">${rcHTML(c,{size:'l',cls:'static'})}<span class="lbl">${s} · ${ev}${ev<c.r?` (−${c.r-ev})`:''}</span></div>`;
   document.body.appendChild(d);sfx('tick');
 }
 function miniPitch(fm){
@@ -1084,9 +1081,9 @@ function teamHTML(t,pos='L'){
   const cap=G.capNat[t]?`<span title="${T('Kaptanın uyruğu, ligi ve erası')}">C ${flag(G.capNat[t])} ${G.capLg&&G.capLg[t]?lgAbbr(G.capLg[t])+' ':''}${G.capEra&&G.capEra[t]?ERA_SHORT[G.capEra[t]]:''}</span>`:'';
   return`<div class="team ${pos} t${t} ${on?'on':''}">
     ${armaSVG(G.arms&&G.arms[t],30,G.names[t])}
-    <span class="tot" title="${T('Puan = yıldız + kimya')}">${fmt(TT.total)}</span>
+    <span class="tot" title="${T('Puan = ortalama + kimya')}">${fmt(TT.total)}</span>
     <div class="who"><span class="nm">${esc(G.names[t])}${G.human[t]&&!(G.human.A&&G.human.B)?` <small>(${T('sen')})</small>`:''}</span>
-    <span class="sub"><span class="pips" title="${T('Kalan zar')}">${pips}</span><span class="fmn">${fmN(G.fm[t])||T('formasyon yok')}</span><span>${G.sq[t].length}/11</span>${cap}</span><span class="split"><b>${fmt(TT.stars)}</b> ${T('yıldız')} + <b class="k">${fmt(TT.chem)}</b> ${T('kimya')}</span></div>
+    <span class="sub"><span class="pips" title="${T('Kalan zar')}">${pips}</span><span class="fmn">${fmN(G.fm[t])||T('formasyon yok')}</span><span>${G.sq[t].length}/11</span>${cap}</span><span class="split"><b>${TT.avg}</b> ${T('ortalama')} + <b class="k">${fmt(TT.chem)}</b> ${T('kimya')}</span></div>
   </div>`;
 }
 function roundTag(){return G.round===1?T('Kaptan turu'):G.round===HIDDEN_ROUND?T('Gizli tur'):G.round===ROUNDS?T('Son tur'):T('İlk: {n}',{n:shortName(G.names[SEQ[G.round]]||'')})}
@@ -1110,7 +1107,7 @@ function promptHTML(){
   let txt='';
   if(u.kind==='ai')txt=`<span class="think">${T('{n} düşünüyor…',{n:nm})}</span>`;
   else if(u.kind==='pick'||u.kind==='hidden'){
-    txt=G.pickSel?`${T('{n}: sahada yerine dokun',{n:nm})}<span class="lg"><i class="g">${T('Yeşil tam')}</i><i class="o">${T('Turuncu −1★')}</i><i class="r">${T('Kırmızı 2★')}</i></span>`:T('{n}: kart seç → sahaya koy',{n:nm});
+    txt=G.pickSel?`${T('{n}: sahada yerine dokun',{n:nm})}<span class="lg"><i class="g">${T('Yeşil tam')}</i><i class="o">${T('Turuncu −10')}</i><i class="r">${T('Kırmızı −20')}</i></span>`:T('{n}: kart seç → sahaya koy',{n:nm});
   }
   else if(u.kind==='formation')txt=u.ctx.second?T('{n}: {x} gitti, kalandan seç',{n:nm,x:`<b>${esc(G.fexcl||'')}</b>`}):T('{n}: formasyonunu seç',{n:nm});
   else if(u.kind==='manager')txt=u.ctx.second?T('{n}: {x} gitti, kalandan seç',{n:nm,x:`<b>${esc(G.mexcl?G.mexcl.name:'')}</b>`}):T('{n}: teknik direktörünü seç',{n:nm});
@@ -1188,7 +1185,7 @@ function midHTML(){
     return`${promptHTML()}<div class="choices fms">${G.fmOffer.map((f,k)=>{
       const ex=G.fexcl===f;
       return`<button class="choice ${G.dealFresh?'deal':''}" style="--i:${k}" data-act="fm" data-fm="${f}" ${humanTurn&&u.kind==='formation'&&!ex?'':'disabled'}>
-        <h3>${fmN(f)}</h3>${miniPitch(f)}${fmBonus(f)?`<span class="fbb">${T('+{n} puan bonus',{n:fmt(fmBonus(f))})}</span>`:''}${ex?`<span class="val z">${esc(T('{n} aldı',{n:shortName(G.names.A)}))}</span>`:''}</button>`}).join('')}</div>
+        <h3>${fmN(f)}</h3>${miniPitch(f)}${fmBonus(f)?`<span class="fbb">${T('+{n} bağ',{n:fmt(fmBonus(f))})}</span>`:''}${ex?`<span class="val z">${esc(T('{n} aldı',{n:shortName(G.names.A)}))}</span>`:''}</button>`}).join('')}</div>
       ${humanTurn&&u.kind==='formation'?reqBar(T('Formasyonları yenile · 1 zar')):''}${mstrip()}`;
   }
   if(G.phase==='manager'){
@@ -1199,7 +1196,7 @@ function midHTML(){
       return`<button class="choice ${G.dealFresh?'deal':''}" style="--i:${k}" data-act="mgr" data-id="${m.id}" ${can?'':'disabled'}>
         <span class="mn">${flag(m.nat)}${esc(m.name)}</span><p>${esc(m.cred)}</p>
         <span class="lgs">${m.leagues.map(l=>lgChip(l)).join('')}</span>
-        ${v&&G.human[t]?`<span class="val ${v.total?'':'z'}">+${fmt(v.total)} ${T('kimya')} <small>${T('uyruk')} +${fmt(v.nat)} · ${T('lig')} +${fmt(v.lg)}</small></span>`:''}
+        ${v&&G.human[t]?`<span class="val ${v.total?'':'z'}">+${fmt(v.total)} ${T('bağ')} <small>${T('uyruk')} +${fmt(v.nat)} · ${T('lig')} +${fmt(v.lg)}</small></span>`:''}
         ${blocked?`<span class="val z">${own===t?T('Kadronda oyuncu olarak var'):T('Rakibin kadrosunda oyuncu')}</span>`:''}${ex?`<span class="val z">${esc(T('{n} aldı',{n:shortName(G.names.B)}))}</span>`:''}
       </button>`}).join('')}</div>
       ${humanTurn&&u.kind==='manager'?reqBar(T('Adayları yenile · 1 zar')):''}${feedHTML()}`;
@@ -1242,11 +1239,13 @@ function sideHTML(t,opt={}){
   const spips=opt.static?'':`<span class="spips" title="${T('Kalan zar')}">${Array.from({length:DICE},(_,i)=>`<span class="pip ${i<G.dice[t]?'full':''}"></span>`).join('')}</span>`;
   return`<div class="sqd t${t} ${mode?'active':''} ${turn?'turn':''}" id="side${t}"><header><span class="tn">${armaSVG(G.arms&&G.arms[t],20,G.names[t])}<span>${esc(G.names[t])}</span></span>${spips}<span class="label">${fmN(G.fm[t])}${G.mgr[t]?' · '+esc(G.mgr[t].name):''}</span></header>
     ${G.fm[t]?pitchHTML(t,{mode}):'<div class="pitch"><span class="hw"></span><span class="circ"></span></div>'}${pitchListHTML(t,mode)}
-    <div class="sumrow"><div class="st"><span>${T('Yıldız')}</span><b>${fmt(TT.stars)}</b></div><i>+</i><div class="st k" title="${T('Uyruk')} +${fmt(TT.nat)} · ${T('Kaptan')} +${fmt(TT.cap)} · ${T('Lig')} +${fmt(TT.lg)} · ${T('Era')} +${fmt(TT.era)}${G.mgr[t]?' · '+T('Direktör')+' +'+fmt(TT.mgr):''}"><span>${T('Kimya')}</span><b>${fmt(TT.chem)}</b></div>${TT.fb?`<i>+</i><div class="st f" title="${T('Formasyon bonusu')}"><span>${T('Formasyon')}</span><b>${fmt(TT.fb)}</b></div>`:''}<i>=</i><div class="st t"><span>${T('Puan')}</span><b>${fmt(TT.total)}</b></div></div>
-    ${opt.static?`<div class="chemln">${T('Kimya')}: ${T('uyruk')} +${fmt(TT.nat)} · ${T('kaptan')} +${fmt(TT.cap)} · ${T('lig')} +${fmt(TT.lg)} · ${T('era')} +${fmt(TT.era)}${G.mgr[t]?' · '+T('direktör')+' +'+fmt(TT.mgr):''}</div>`:''}
+    <div class="sumrow"><div class="st"><span>${T('Ortalama')}</span><b>${TT.avg}</b></div><i>+</i><div class="st k" title="${linkTxt(TT,t)}"><span>${T('Kimya')}</span><b>${TT.chem}</b></div><i>=</i><div class="st t"><span>${T('Puan')}</span><b>${fmt(TT.total)}</b></div></div>
+    ${opt.static?`<div class="chemln">${linkTxt(TT,t)}</div>`:''}
     ${arr?`<div class="arrbar">${G.ready[t]?`<span class="okc">${T('Hazır')} ✓</span>`:`<button class="ghost" data-act="reset" data-t="${t}">${T('En iyi diziliş')}</button><button class="go t${t}" data-act="arrready" data-t="${t}">${T('Hazırım')}</button>`}</div>`:''}
   </div>`;
 }
+/* kimyanin dokumu: 42 bag = +8 kimya (uyruk 12 · kaptan 6 · ...) */
+function linkTxt(TT,t){return T('{l} bağ → +{k} kimya',{l:TT.links,k:TT.chem})+': '+[['uyruk','nat'],['kaptan','cap'],['lig','lg'],['era','era'],...(G.mgr[t]?[['direktör','mgr']]:[]),...(TT.fb?[['formasyon','fb']]:[])].map(([n,k])=>T(n)+' '+TT[k]).join(' · ')}
 function squadHTML(t){return sideHTML(t,{static:true})}
 function veilHTML(){
   if(!G.veil)return'';const t=G.veil.t;
@@ -1263,7 +1262,7 @@ function renderGame(){
 function mvpOf(r){
   const sc={};r.events.forEach(e=>{sc[e.scorer.id]=(sc[e.scorer.id]||0)+3;if(e.assist)sc[e.assist.id]=(sc[e.assist.id]||0)+1});
   const all=[...r.LA,...r.LB].map(([c])=>c);
-  let best=null,bv=-1;for(const c of all){const v=(sc[c.id]||0)*10+c.stars;if(v>bv){bv=v;best=c}}
+  let best=null,bv=-1;for(const c of all){const v=(sc[c.id]||0)*100+c.r;if(v>bv){bv=v;best=c}}
   const g=r.events.filter(e=>e.scorer.id===best.id).length,a=r.events.filter(e=>e.assist&&e.assist.id===best.id).length;
   return{c:best,g,a};
 }
@@ -1316,9 +1315,9 @@ function renderResult(){
       <div class="box2"><h3>${T('Maç raporu')}</h3><div class="events">${ev}</div>${r.pens?`<p class="small" style="margin-top:10px">${T('Uzatmalar da yetmedi. Penaltılarda {n} {a}-{b} kazandı.',{n:esc(wn),a:r.pens.score[0],b:r.pens.score[1]})}</p>${pensDotsHTML(r,false)}`:r.et?`<p class="small" style="margin-top:10px">${T('90 dakika {a}-{b} bitti, {n} uzatmalarda kazandı.',{n:esc(wn),a:r.ft[0],b:r.ft[1]})}</p>`:''}</div>
       <div class="box2 mvp"><h3>${T('Maçın yıldızı')}</h3>${rcHTML(mv.c,{size:'m',cls:'static'})}<span class="small">${[mv.g?T('{n} gol',{n:mv.g}):'',mv.a?T('{n} asist',{n:mv.a}):''].filter(Boolean).join(' · ')||T('Sahanın en iyisi')}</span></div>
       <div class="box2 brkbox"><h3>${T('Puan dökümü')}</h3><table class="brk"><tr><th></th><th class="${cc(L)}">${esc(shortName(G.names[L]))}</th><th class="${cc(Rr)}">${esc(shortName(G.names[Rr]))}</th></tr>
-        ${row(T('Yıldız'),'stars')}${row(T('Kimya'),'chem','big k')}
-        <tr class="sub"><td>${T('uyruk · kaptan · lig · era · direktör')}</td><td class="${cc(L)}">${[TT[L].nat,TT[L].cap,TT[L].lg,TT[L].era,TT[L].mgr].map(fmt).join(' · ')}</td><td class="${cc(Rr)}">${[TT[Rr].nat,TT[Rr].cap,TT[Rr].lg,TT[Rr].era,TT[Rr].mgr].map(fmt).join(' · ')}</td></tr>
-        ${TT[L].fb||TT[Rr].fb?row(T('Formasyon bonusu'),'fb'):''}
+        ${row(T('Ortalama'),'avg')}${row(T('Kimya'),'chem','big k')}
+        <tr class="sub"><td>${T('bağ: uyruk · kaptan · lig · era · direktör')}</td><td class="${cc(L)}">${[TT[L].nat,TT[L].cap,TT[L].lg,TT[L].era,TT[L].mgr].map(fmt).join(' · ')}</td><td class="${cc(Rr)}">${[TT[Rr].nat,TT[Rr].cap,TT[Rr].lg,TT[Rr].era,TT[Rr].mgr].map(fmt).join(' · ')}</td></tr>
+        ${TT[L].fb||TT[Rr].fb?row(T('Formasyon bağı'),'fb'):''}
         <tr class="tot"><td>${T('Puan')}</td><td class="${cc(L)}">${fmt(TT[L].total)}</td><td class="${cc(Rr)}">${fmt(TT[Rr].total)}</td></tr></table></div>
     </div>
     <div class="squads" data-tab="s">${[L,Rr].map(squadHTML).join('')}</div>
@@ -1366,15 +1365,20 @@ async function netInit(){
   const c=await Promise.race([window.DXNET_READY||Promise.resolve(null),sleep(15000).then(()=>null)]);
   if(!c||typeof c.use!=='function'){NET.st='off';netRender(true);return}
   NET.acct=c.account||null;
-  let room=null;try{room=await c.use('room')}catch(e){}
-  if(!room){NET.st='off';netRender(true);return}
+  const gst=isGuest();   // giris yapmayan: yalnizca bot ve ayni ekran
+  let room=null;if(!gst){try{room=await c.use('room')}catch(e){}if(!room){NET.st='off';netRender(true);return}}
   NET.room=room;
   try{NET.user=await c.use('user')}catch(e){}
   try{if(NET.user){NET.uid=await NET.user.id();const me=await NET.user.me();NET.myName=(me&&me.name||'').split(' ')[0]}}catch(e){}
+  if(gst){
+    NET.st='guest';if(NET.acct.live)NET.acct.liveClear();
+    if(NET.hash||NET.thash)MODAL='login';else if(MENU.mode==='quick')MENU.mode='bot';
+    if(G.screen!=='game')render();return;
+  }
   try{NET.db=await c.use('db')}catch(e){}
   NET.st='on';
   if(NET.acct&&NET.acct.live)resumeLive(NET.acct.live).catch(e=>{report(e&&e.message,e&&e.stack,'resume');NET.acct.liveClear();G={screen:'menu'};render()});
-  syncPub().then(()=>{if(isGuest())pushPub();if(G.screen!=='game')render()}).catch(()=>{});
+  syncPub().then(()=>{if(G.screen!=='game')render()}).catch(()=>{});
   room.onPeers(ch=>{
     NET.peers=ch.peers;const me=ch.peers.find(p=>p.sameTab);if(me)NET.peer=me.peer;
     resolveNames(ch.peers.map(p=>p.by));checkInvites();lobbyTick(true);
@@ -1441,7 +1445,10 @@ function lobbyTick(fromPeers){
   const t=document.getElementById('lbt');if(t&&NET.lob)t.textContent=fmtT(now-NET.lob.t0);
   netRender();
 }
+/* online her giris noktasi: misafire Google ile giris penceresi */
+function needLogin(){if(NET.st!=='guest')return false;MODAL='login';if(G.screen!=='menu')G={screen:'menu'};render();return true}
 function startQueue(kind){
+  if(needLogin())return;
   if(NET.st!=='on'){toast(window.FIREBASE_CONFIG?T('Online sunucuya bağlanılamadı'):T('Online oyun için football-draft-xi.web.app adresini aç'));return}
   leaveGame();
   NET.lob={kind,q:kind==='tour'?'t'+TOUR.stage:'quick',since:Date.now(),t0:Date.now()};NET.inv=null;
@@ -1556,6 +1563,7 @@ function pumpRemote(){
 /* arkadas odasi + davet */
 function createFriendRoom(invite){joinFriendRoom(newCode(),invite||null)}
 function joinFriendRoom(code,invite=null){
+  if(needLogin())return;
   if(NET.st!=='on'){toast(T('Online sunucuya bağlanılamadı'));return}
   leaveGame();TOUR=null;
   NET.lob={kind:'friend',code,since:Date.now(),t0:Date.now(),invited:invite};
@@ -1631,6 +1639,7 @@ document.addEventListener('click',e=>{
   if(a==='emom'){NET.emMute=!NET.emMute;document.getElementById('emopop')?.remove();toast(NET.emMute?T('Rakibin tepkileri kapatıldı'):T('Rakibin tepkileri açıldı'));return}
   if(a==='nowait'){const g=NET.game;if(g&&g.missAt)partnerGone();return}
   if(a==='board'){openBoard();return}
+  if(a==='tasks'){openTasks();return}
   if(a==='sfx'){toggleSfx();return}
   if(a==='music'){toggleMusic();return}
   if(a==='lang'){setLang(LANG==='tr'?'en':'tr');return}

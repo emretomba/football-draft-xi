@@ -127,6 +127,7 @@ function leaveTour(){leaveGame();leaveTourRoom();TOUR=null}
 
 /* ---- herkese acik: kuyruk ---- */
 function startPubTour(){
+  if(needLogin())return;
   if(NET.st!=='on'){toast(window.FIREBASE_CONFIG?T('Online sunucuya bağlanılamadı'):T('Online oyun için football-draft-xi.web.app adresini aç'));return}
   leaveGame();leaveTourRoom();TOUR=null;
   NET.lob={kind:'t8',q:'t4',since:Date.now(),t0:Date.now()};NET.inv=null;
@@ -164,6 +165,7 @@ function pubTick(){
 /* ---- ozel: davetli oda ---- */
 function createPrivTour(){joinPrivTour(newCode(),true)}
 async function joinPrivTour(code,host=false){
+  if(needLogin())return;
   if(NET.st!=='on'){toast(T('Online sunucuya bağlanılamadı'));return}
   leaveGame();TOUR=null;
   NET.lob={kind:'ptour',code,host,since:Date.now(),t0:Date.now(),invited:null};NET.inv=null;
