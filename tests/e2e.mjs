@@ -107,8 +107,9 @@ try{
       if(mode.startsWith('bot')){
         const sc=await pg.evaluate("(()=>{const r=[G.result.TA,G.result.TB];return r.map(x=>[x.avg,x.chem,x.total,x.links])})()");
         ok(sc.every(x=>x.every(Number.isInteger)&&x[0]+x[1]===x[2]&&x[0]>=60&&x[0]<=99),`takım puanı = tam sayı ortalama + kimya (${sc.map(x=>x.slice(0,3).join('/')).join(' · ')})`);
+        ok(await pg.evaluate("(()=>{const f=(t,r)=>({total:t,raw:r}),w=(a,b)=>winProb(a,b);return w(f(95,5230),f(95,5205))>.5&&w(f(95,5205),f(95,5230))<.5&&w(f(95,5205),f(95,5205))===.5&&w(f(95,5260),f(95,5180))<=w(f(96,0),f(95,0))})()"),'eşit puanda küsurat küçük avantaj veriyor');
         ok(await pg.evaluate("PROFILE.x.ach.m25===1&&PROFILE.x.day===dayKey()"),'bot maçı görevlere sayıldı');
-        const tk=await pg.evaluate(`(()=>{const o=JSON.stringify(PROFILE),r=[];PROFILE.arm=null;PROFILE.x=null;r.push(!unlocked('s:classic'),!unlocked('c:gold'),unlocked('s:round'));
+        const tk=await pg.evaluate(`(()=>{const o=JSON.stringify(PROFILE),r=[];PROFILE.arm=null;PROFILE.x=null;r.push(!unlocked('s:classic'),!unlocked('c:gold'),unlocked('s:round')&&unlocked('p:split')&&!unlocked('p:checks'));
           const X=taskState();X.xp=35;const D=dayTasks(X.day);X.p=D.map(t=>t.n-0);X.p[0]=D[0].n-1;const f=D[0].f;D[0].f=()=>1;const g=taskMatch();D[0].f=f;r.push(X.xp>=55,unlocked('c:yellow'),g.un.includes('c:yellow'));
           mergeX({xp:130,un:['c:gold'],ach:{on10:4}});r.push(X.xp>=130,unlocked('s:classic'),unlocked('c:gold'),X.ach.on10===4);
           openProfile();const b=document.querySelector('[data-act=armlock][data-u="s:star"]');r.push(!!b);b.click();r.push(PEDIT.s!=='star');

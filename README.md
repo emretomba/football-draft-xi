@@ -21,8 +21,8 @@
 - **Draft:** rock-paper-scissors decides who picks first, then alternating picks over 11 rounds. Each round deals 6 cards from a random era-league XI.
 - **Formations and managers:** each player chooses a formation and a manager from four offers. Everything is offered with equal probability, and a die re-rolls all four.
 - **Three dice:** change the era or the league of the table, re-roll the formation or manager offers (each can be used again while you have dice left), or shuffle the table (once per XI).
-- **Scoring:** cards are rated 80–99 for fame and quality, team role and awards in that league and era, with a bonus for an exceptional peak. A nearby position costs 10, a far one 20. Team score = average rating + chemistry, both whole numbers. Shared nationality, league and era, the captain, the manager and wide-midfield formations give links; every 5 links make +1 chemistry.
-- **Tasks and rewards:** three daily tasks and permanent achievements unlock crest shapes and colours. They never affect matches.
+- **Scoring:** cards are rated 80–99 for fame and quality, team role and awards in that league and era, with a bonus for an exceptional peak; cards from the unfinished 20s are 2 lower. A nearby position costs 6, a far one 30. Team score = average rating + chemistry, both whole numbers. Shared nationality, league and era, the captain, the manager and wide-midfield formations give links; every 5 links make +1 chemistry.
+- **Tasks and rewards:** three daily tasks and permanent achievements unlock crest shapes, patterns and colours. They never affect matches.
 - **Guests** play offline modes (bots, bot tournament, same screen). Online modes need Google sign-in.
 - **Match:** the win probability follows the score gap. The result plays out in a ~15-second 2D match view: 22 players and the ball move on the pitch, goals are scored by the right player, and both online players see the same match. A draw after 90 minutes goes to extra time up to 120, then to a kick-by-kick shootout (up to five each).
 - **Reconnect:** close the page or lose connection and you have 45 seconds to return to the same match where you left off.

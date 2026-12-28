@@ -19,7 +19,8 @@ const TABLE=[[0,[[1,1],[2,1],[1,0],[2,2]]],[1,[[1,0],[2,1],[1,0]]],[2,[[2,0],[2,
              [3,[[3,0],[3,1],[2,0]]],[4,[[4,1],[3,0],[4,0]]],[99,[[5,1],[4,0],[5,0]]]];
 const UPSET=[[1,0],[2,1],[1,0],[2,1],[3,2],[1,1],[0,0],[2,2]];
 const WP_K=2.6,WP_MIN=2;   // yumusak egri: 1 puan fark %59, 2 %68, 3 %76, 5 %87, 7 %93; gosterilen ve oynanan yuzde tam sayi, 50'ye dogru yuvarlanir; en az %2
-function winEdge(TA,TB){return TA.total-TB.total}   // sadece puan farki (ortalama + kimya)
+/* puan farki (ortalama + kimya). Puanlar esitse yuvarlanmamis deger (raw: 55'te bir puan) kucuk avantaj verir, en cok 0.9 puan */
+function winEdge(TA,TB){const d=TA.total-TB.total;return d||Math.max(-.9,Math.min(.9,(TA.raw-TB.raw)/(11*LINKS_PER)))}
 function winProb(TA,TB){const z=winEdge(TA,TB),fav=Math.min(100-WP_MIN,Math.floor(100/(1+Math.exp(-Math.abs(z)/WP_K))+1e-6))/100;return z>0?fav:z<0?1-fav:.5}
 
 const LGFAM = {english_first:'premier'}; // 80'lerin First Division'i Premier League ile ayni lig sayilir
@@ -190,7 +191,7 @@ function hungarian(a){
 /* ================== PUANLAMA ==================
    Kart reytingi 80-99. Takim puani = ilk 11'in reyting ortalamasi (tam sayi) + kimya (tam sayi).
    Kimya "bag" ile sayilir: ortak uyruk/lig/era +2, kaptan ve direktor +1, kanatli formasyon +2; her LINKS_PER bag = +1 kimya. */
-const NEAR_OFF=10,FAR_OFF=20,GK_OFF=35,LINKS_PER=5,LINK_VAL=11/LINKS_PER;   // LINK_VAL: 1 bagin reyting toplami karsiligi (yapay zeka kart kiyasi)
+const NEAR_OFF=6,FAR_OFF=30,GK_OFF=40,LINKS_PER=5,LINK_VAL=11/LINKS_PER;   // LINK_VAL: 1 bagin reyting toplami karsiligi (yapay zeka kart kiyasi)
 const chemPts=l=>Math.floor(l/LINKS_PER+.5);
 const NEAR={};
 [['ST','CAM'],['ST','LW'],['ST','RW'],['LW','LM'],['RW','RM'],['CAM','CM'],['CM','CDM'],['CM','LM'],['CM','RM'],
@@ -251,7 +252,7 @@ function totals(t){
   const mg=mv?mv.total:0;
   const fb=fm?fmBonus(fm):0;
   const avg=sq.length?Math.floor(sum/sq.length+.5):0,links=ch.total+mg+fb,chem=chemPts(links);
-  return{avg,nat:ch.nat,lg:ch.lg,era:ch.era,cap:ch.cap,mgr:mg,fb,links,chem,total:avg+chem};
+  return{avg,nat:ch.nat,lg:ch.lg,era:ch.era,cap:ch.cap,mgr:mg,fb,links,chem,total:avg+chem,raw:sum*LINKS_PER+links*11};
 }
 function evalCard(t,c){
   const sq=G.sq[t],fm=G.fm[t];
@@ -753,7 +754,7 @@ function minutes(n){
   if(out[out.length-1]>=88&&RNG()<.35)out[out.length-1]=90+1+rnd(5);
   return out;
 }
-function weighted(lu,tab){return pickW(lu,lu.map(([c,s])=>(tab[s]||1)*Math.pow((c.r-52)/28,1.6)))}
+function weighted(lu,tab){return pickW(lu,lu.map(([c,s])=>(tab[s]||1)*Math.pow(Math.max(1,c.r-52)/28,1.6)))}
 async function finish(){
   if(G.replay)endReplay();
   const TA=totals('A'),TB=totals('B');
@@ -1107,7 +1108,7 @@ function promptHTML(){
   let txt='';
   if(u.kind==='ai')txt=`<span class="think">${T('{n} düşünüyor…',{n:nm})}</span>`;
   else if(u.kind==='pick'||u.kind==='hidden'){
-    txt=G.pickSel?`${T('{n}: sahada yerine dokun',{n:nm})}<span class="lg"><i class="g">${T('Yeşil tam')}</i><i class="o">${T('Turuncu −10')}</i><i class="r">${T('Kırmızı −20')}</i></span>`:T('{n}: kart seç → sahaya koy',{n:nm});
+    txt=G.pickSel?`${T('{n}: sahada yerine dokun',{n:nm})}<span class="lg"><i class="g">${T('Yeşil tam')}</i><i class="o">${T('Turuncu −6')}</i><i class="r">${T('Kırmızı −30')}</i></span>`:T('{n}: kart seç → sahaya koy',{n:nm});
   }
   else if(u.kind==='formation')txt=u.ctx.second?T('{n}: {x} gitti, kalandan seç',{n:nm,x:`<b>${esc(G.fexcl||'')}</b>`}):T('{n}: formasyonunu seç',{n:nm});
   else if(u.kind==='manager')txt=u.ctx.second?T('{n}: {x} gitti, kalandan seç',{n:nm,x:`<b>${esc(G.mexcl?G.mexcl.name:'')}</b>`}):T('{n}: teknik direktörünü seç',{n:nm});
@@ -1245,6 +1246,7 @@ function sideHTML(t,opt={}){
   </div>`;
 }
 /* kimyanin dokumu: 42 bag = +8 kimya (uyruk 12 · kaptan 6 · ...) */
+const rawTxt=x=>{const s=(x.raw/(11*LINKS_PER)).toFixed(2);return LANG==='tr'?s.replace('.',','):s};
 function linkTxt(TT,t){return T('{l} bağ → +{k} kimya',{l:TT.links,k:TT.chem})+': '+[['uyruk','nat'],['kaptan','cap'],['lig','lg'],['era','era'],...(G.mgr[t]?[['direktör','mgr']]:[]),...(TT.fb?[['formasyon','fb']]:[])].map(([n,k])=>T(n)+' '+TT[k]).join(' · ')}
 function squadHTML(t){return sideHTML(t,{static:true})}
 function veilHTML(){
@@ -1276,7 +1278,7 @@ function renderResult(){
   else stamp=T('{n} KAZANDI',{n:esc(wn).toLocaleUpperCase(LANG)});
   const [L,Rr]=LR();const PW={A:r.pA,B:1-r.pA};
   const rk=G.rank&&G.rank.r1!=null?`<p class="rankline">${T('Dereceli maç')} · ${rankBadge(G.rank.r1)} <b class="${G.rank.d>=0?'up':'dn'}">${G.rank.d>=0?'+':''}${G.rank.d}</b></p>`:'';
-  const why=(r.decided==='upset'?`<b class="upset">${T('SÜRPRİZ!')}</b> ${T('Düşük puanlı takım kazandı')} · `:'')+T('Fark {n} puan',{n:fmt(Math.abs(r.TA.total-r.TB.total))})+wpBar(PW[L],L,Rr);
+  const why=(r.decided==='upset'?`<b class="upset">${T('SÜRPRİZ!')}</b> ${T('Düşük puanlı takım kazandı')} · `:'')+(r.TA.total===r.TB.total?T('Puanlar eşit')+(r.TA.raw===r.TB.raw?'':' · '+T('küsurat {a} – {b}',{a:rawTxt(r[L==='A'?'TA':'TB']),b:rawTxt(r[Rr==='A'?'TA':'TB'])})):T('Fark {n} puan',{n:fmt(Math.abs(r.TA.total-r.TB.total))}))+wpBar(PW[L],L,Rr);
   const TT={A:r.TA,B:r.TB},cc=x=>x==='A'?'ca':'cb';
   const row=(lbl,k,cls='big')=>`<tr class="${cls}"><td>${lbl}</td><td class="${cc(L)}">${fmt(TT[L][k])}</td><td class="${cc(Rr)}">${fmt(TT[Rr][k])}</td></tr>`;
   const ev=r.events.map(e=>`<div class="ev t${e.side}"><span class="mn">${evMin(e)}</span><div><div class="who"><i class="sw"></i>${flag(e.scorer.nat)} ${esc(e.scorer.name)}</div>${e.assist?`<div class="as">${T('asist')}: ${esc(e.assist.name)}</div>`:`<div class="as">${T('bireysel')}</div>`}</div></div>`).join('')||`<p class="small">${T('Gol yok.')}</p>`;

@@ -51,11 +51,11 @@ function modalHTML(){
       [T('11 tur'),T('Her tur rastgele bir dönem-lig XI\'inden 6 kart gelir. İlk seçen bir kart alır, ikinci kalan beşten alır. Aynı dönem-lig bir maçta bir kez gelir; zarla atlanıp kart alınmayan XI sonraki turlarda tekrar gelebilir. Zar için gelmemiş dönem ya da lig kalmadıysa daha önce çıkan birine dönülür.')],
       [T('Kaptan'),T('İlk aldığın oyuncu kaptanın. Onunla aynı uyruktaki, aynı ligdeki ve aynı eradaki her oyuncu ayrıca +1 bağ getirir.')],
       [T('Kimya'),T('Aynı uyruktan, ligden ve eradan her ek oyuncu +2 bağ. Teknik direktör: uyruğundan ve liginden her oyuncu +1 bağ. Her 5 bağ takıma +1 kimya. Takım puanı = 11 oyuncunun reyting ortalaması + kimya.')],
-      [T('Mevki'),T('Kendi mevkisinde tam reyting, yakın mevkide 10 eksik, uzak mevkide 20 eksik. Kaleye geçen saha oyuncusu 35 eksik.')],
+      [T('Mevki'),T('Kendi mevkisinde tam reyting, yakın mevkide 6 eksik, uzak mevkide 30 eksik. Kaleye geçen saha oyuncusu 40 eksik.')],
       [T('3 zar'),T('Kendi seçiminde dönemi ya da ligi değiştirebilir, formasyon ve direktör seçeneklerini yenileyebilirsin; bunları zarın oldukça tekrar kullanabilirsin. Aynı XI\'i ise bir kez karıştırabilirsin. Zarlar herkese açık.')],
-      [T('Kart renkleri'),T('80–82 nane, 83–86 mercan (tarama), 87–90 hardal (nokta), 91–94 lacivert yaldız, 95+ kırmızı çizgili efsane. Reyting, oyuncunun o lig ve dönemdeki ününü, takımdaki rolünü ve ödüllerini ölçer; çok yüksek bir zirve ek puan getirir.')],
-      [T('Görevler'),T('Her gün 3 görev ve kalıcı başarımlar arma şekilleri ve renkleri açar. Oyun gücü vermez.')],
-      [T('Kazanan'),T('Puanı yüksek olanın şansı büyüktür ama garanti değildir. 1 puan fark yaklaşık %59, 3 puan %76, 5 puan %87 kazanma şansı demektir. 90 dakika berabere biterse 120. dakikaya kadar uzatma oynanır, yine eşitse penaltılara gidilir.')]];
+      [T('Kart renkleri'),T('80–82 nane, 83–86 mercan (tarama), 87–90 hardal (nokta), 91–94 lacivert yaldız, 95+ kırmızı çizgili efsane. Reyting, oyuncunun o lig ve dönemdeki ününü, takımdaki rolünü ve ödüllerini ölçer; çok yüksek bir zirve ek puan getirir. Dönem sürdüğü için 20’ler kartları 2 puan düşüktür.')],
+      [T('Görevler'),T('Her gün 3 görev ve kalıcı başarımlar arma şekilleri, desenleri ve renkleri açar. Oyun gücü vermez.')],
+      [T('Kazanan'),T('Puanı yüksek olanın şansı büyüktür ama garanti değildir. 1 puan fark yaklaşık %59, 3 puan %76, 5 puan %87 kazanma şansı demektir. Puanlar eşitse küsurata bakılır ve öndeki küçük bir avantaj alır. 90 dakika berabere biterse 120. dakikaya kadar uzatma oynanır, yine eşitse penaltılara gidilir.')]];
     return`<div class="veil sheetwrap" data-act="aboutx"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="rlt">
       <div class="sheethead"><h3 id="rlt">${T('Nasıl oynanır')}</h3><button class="ghost sm" data-act="aboutx">${T('Kapat')}</button></div>
       <ul>${R.map(([a,b])=>`<li><b>${a}:</b> ${b}</li>`).join('')}</ul>

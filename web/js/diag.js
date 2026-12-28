@@ -2,7 +2,7 @@
 /* ================== HATA KAYDI + SAYACLAR ==================
    Beklenmeyen hatalar ve gunluk toplam sayaclar veritabanina yazilir (Firebase > Realtime Database > logs / stats).
    Kisisel bilgi yok: ad, e-posta ya da kullanici kimligi gonderilmez. Oturum basina en fazla 6 hata. */
-const APP_V='29';
+const APP_V='30';
 const DIAG={q:[],seen:new Set(),n:0,send:null};
 function report(msg,stack,tag){
   msg=String(msg||'').slice(0,300);

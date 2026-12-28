@@ -6,7 +6,7 @@ const ARM_COLORS=[
   ['purple','#6b2fb3'],['orange','#e2762b'],['black','#1b1b1b'],['white','#fbf6ea'],['maroon','#7a1f2b'],
   ['teal','#1f8a8a'],['pink','#e46a9c'],['gold','#c99a1c'],['silver','#b4bcc6']];
 const ARM_SHAPES=['shield','round','classic','diamond','hexagon','banner','crown','star'];
-const ARM_PATTERNS=['plain','split','stripes','hoops','sash'];
+const ARM_PATTERNS=['plain','split','stripes','hoops','sash','band','quarters','cross','checks'];
 const SHAPE_PATH={
   shield:'M2 2H38V27L20 46L2 27Z',
   round:'M20 5A19 19 0 1 0 20.01 5Z',
@@ -24,7 +24,11 @@ function armaSVG(arm,size=40,title=''){
     split:`<rect width="20" height="48" fill="${c1}"/><rect x="20" width="20" height="48" fill="${c2}"/>`,
     stripes:`<rect width="40" height="48" fill="${c1}"/>${[5,15,25,35].map(x=>`<rect x="${x-2.5}" width="5" height="48" fill="${c2}"/>`).join('')}`,
     hoops:`<rect width="40" height="48" fill="${c1}"/>${[8,20,32,44].map(y=>`<rect y="${y-3}" width="40" height="6" fill="${c2}"/>`).join('')}`,
-    sash:`<rect width="40" height="48" fill="${c1}"/><polygon points="-0.8,-9.5 49.2,50.5 40.8,57.5 -9.2,-2.5" fill="${c2}"/>`}[a.p];
+    sash:`<rect width="40" height="48" fill="${c1}"/><polygon points="-0.8,-9.5 49.2,50.5 40.8,57.5 -9.2,-2.5" fill="${c2}"/>`,
+    band:`<rect width="40" height="48" fill="${c1}"/><rect x="13" width="14" height="48" fill="${c2}"/>`,
+    quarters:`<rect width="40" height="48" fill="${c1}"/><rect x="20" width="20" height="23" fill="${c2}"/><rect y="23" width="20" height="25" fill="${c2}"/>`,
+    cross:`<rect width="40" height="48" fill="${c1}"/><rect x="16" width="8" height="48" fill="${c2}"/><rect y="17" width="40" height="8" fill="${c2}"/>`,
+    checks:`<rect width="40" height="48" fill="${c1}"/>${[0,1,2,3,4,5].map(y=>[0,1,2,3,4].map(x=>(x+y)%2?`<rect x="${x*8}" y="${y*8}" width="8" height="8" fill="${c2}"/>`:'').join('')).join('')}`}[a.p];
   const ini=esc((a.i||'').slice(0,3).toUpperCase());
   const fs=ini.length>2?10.5:13;
   return`<svg class="armsvg" width="${size}" height="${h}" viewBox="0 0 40 48" role="img" aria-label="${esc(title||T('Arma'))}">
@@ -146,10 +150,10 @@ function renderProfile(){
   const P=PROFILE,g=isGuest(),a0=PEDIT||{...PROFILE.arm||myArm()},a=g?normArm({...a0,...GUEST_ARM}):a0;
   const S=P.stats,fav=topOf(P.picks),ffm=topOf(P.fms);
   const shp=ARM_SHAPES.map(s=>{const lk=!unlocked('s:'+s);return`<button class="optb ${lk?'locked':''}" data-act="${lk?'armlock':'arm'}" data-k="s" data-v="${s}" data-u="s:${s}" aria-pressed="${a.s===s}" aria-label="${T('arm_'+s)}" title="${lk?esc(unlockHint('s:'+s)):''}">${armaSVG({...a,s,p:'plain',i:''},30)}${lk?LOCK:''}</button>`}).join('');
-  const pat=ARM_PATTERNS.map(p=>{const lk=g&&p!=='plain';return`<button class="optb ${lk?'locked':''}" data-act="arm" data-k="p" data-v="${p}" aria-pressed="${a.p===p}" aria-label="${T('pat_'+p)}" ${lk?'disabled':''}>${armaSVG({...a,s:'shield',p,c2:lk?'#fbf6ea':a.c2,i:''},30)}${lk?LOCK:''}</button>`}).join('');
+  const pat=ARM_PATTERNS.map(p=>{const gl=g&&p!=='plain',nl=!gl&&!unlocked('p:'+p),lk=gl||nl;return`<button class="optb ${lk?'locked':''}" title="${nl?esc(unlockHint('p:'+p)):''}" data-act="${nl?'armlock':'arm'}" data-u="p:${p}" data-k="p" data-v="${p}" aria-pressed="${a.p===p}" aria-label="${T('pat_'+p)}" ${gl?'disabled':''}>${armaSVG({...a,s:'shield',p,c2:lk?'#fbf6ea':a.c2,i:''},30)}${lk?LOCK:''}</button>`}).join('');
   const sw=k=>ARM_COLORS.map(([n,c])=>{const lk=g&&k==='c2',nl=!lk&&!unlocked('c:'+n);return`<button class="swatch ${lk||nl?'locked':''}" style="background:${c}" data-act="${nl?'armlock':'arm'}" data-k="${k}" data-v="${c}" data-u="c:${n}" aria-pressed="${a[k]===c}" aria-label="${T('col_'+n)}" title="${nl?esc(unlockHint('c:'+n)):''}" ${lk?'disabled':''}>${nl?LOCK:''}</button>`}).join('');
   const mr=myRating();
-  const lockNote=g?`<div class="locknote">${LOCK}<span>${T('Misafirsin: ad, kısaltma, desenler ve ikinci renk kilitli. Google ile giriş yapınca açılır, ilerlemen aynen kalır.')}</span>${NATIVE?'':`<button class="ghost sm" data-act="glink">${T('Google ile giriş yap')}</button>`}</div>`:'';
+  const lockNote=g?`<div class="locknote">${LOCK}<span>${T('Misafirsin: ad, kısaltma, desenler ve ikinci renk için Google ile giriş yap. İlerlemen aynen kalır.')}</span>${NATIVE?'':`<button class="ghost sm" data-act="glink">${T('Google ile giriş yap')}</button>`}</div>`:'';
   return`${topbarHTML()}<div class="prof">
     <div class="col">
       <button class="ghost sm" data-act="menu" style="align-self:flex-start">← ${T('Menü')}</button>

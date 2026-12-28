@@ -10,7 +10,7 @@ const TUT_STEPS=[
   {id:'pick',when:()=>G.ui.kind==='pick'&&G.human[G.ui.t]&&!G.pickSel,sel:'.tablecol',
     h:'Masadan bir kart seç',p:'Her turda bir dönem-lig on birinden 6 kart gelir. Kartın altındaki yeşil etiket sahanda boş bir mevkiye tam uyduğunu, +kimya ise ek puanı gösterir.'},
   {id:'place',when:()=>G.ui.kind==='pick'&&G.pickSel,sel:()=>'#side'+G.ui.t+' .pitch',
-    h:'Sahaya koy',p:'Parlayan yerlere dokun. Yeşil tam reyting, turuncu 10 eksik, kırmızı 20 eksik demek.'},
+    h:'Sahaya koy',p:'Parlayan yerlere dokun. Yeşil tam reyting, turuncu 6 eksik, kırmızı 30 eksik demek.'},
   {id:'dice',when:()=>G.ui.kind==='pick'&&G.human[G.ui.t]&&G.round>=2&&!G.pickSel,sel:'.wheels',
     h:'Zarların var',p:'Masayı beğenmezsen dönemi ya da ligi değiştirebilir, masayı bir kez karıştırabilirsin. Toplam 3 zarın var, idareli kullan.'},
   {id:'mgr',when:()=>G.ui.kind==='manager'&&G.human[G.ui.t],sel:'.choices',

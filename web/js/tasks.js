@@ -2,8 +2,8 @@
 /* ================== GOREVLER · BASARIMLAR · ARMA KILITLERI ==================
    Her gun herkese ayni 3 gorev (+10 puan, ucu bitince +10). Puan yolu ve basarimlar arma sekli/rengi acar.
    Oduller yalnizca gorseldir: maca etkisi yoktur. Kayit PROFILE.x icinde, Google hesabinda profille tasinir. */
-const FREE=['s:shield','s:round','c:red','c:navy','c:white','c:green'];
-const TRACK=[[40,'c:yellow'],[80,'c:sky'],[120,'s:classic'],[180,'c:black'],[240,'c:orange'],[300,'c:purple'],[380,'s:diamond'],[460,'c:maroon'],[540,'c:teal'],[640,'s:hexagon'],[740,'c:pink'],[860,'s:banner']];
+const FREE=['s:shield','s:round','c:red','c:navy','c:white','c:green','p:plain','p:split'];
+const TRACK=[[30,'c:yellow'],[60,'p:stripes'],[90,'c:sky'],[120,'s:classic'],[160,'p:hoops'],[200,'c:black'],[250,'c:orange'],[300,'p:sash'],[360,'c:purple'],[420,'s:diamond'],[490,'p:quarters'],[560,'c:maroon'],[630,'c:teal'],[710,'p:cross'],[790,'s:hexagon'],[870,'c:pink'],[950,'p:checks'],[1040,'s:banner']];
 const TASK_XP=10,DAY_BONUS=10;
 // x: mac ozeti (matchFacts)
 const EASY=[
@@ -25,7 +25,7 @@ const ACH=[
   {id:'on10',n:10,t:'10 online maç kazan',u:'c:silver',f:x=>x.online&&x.win?1:0},
   {id:'str3',n:3,t:'Online üst üste 3 maç kazan',u:'s:crown',f:x=>!x.online?0:x.win?1:'reset'},
   {id:'g4',n:1,t:'Bir maçta 4 gol at',u:'s:star',f:x=>x.gf>=4?1:0},
-  {id:'hard',n:1,t:'Zor botu yen',xp:40,f:x=>x.hard&&x.win?1:0},
+  {id:'hard',n:1,t:'Zor botu yen',u:'p:band',f:x=>x.hard&&x.win?1:0},
   {id:'chem11',n:1,t:'Kimyada +11’e ulaş',xp:60,f:x=>x.chem>=11?1:0},
   {id:'avg93',n:1,t:'Ortalamada 93’e ulaş',xp:60,f:x=>x.avg>=93?1:0},
   {id:'m25',n:25,t:'25 maç tamamla',xp:60,f:()=>1}];
@@ -40,12 +40,12 @@ function normX(x){
   for(const a of ACH){const v=(x.ach||{})[a.id]|0;if(v>0)o.ach[a.id]=Math.min(a.n,v)}
   return o;
 }
-const armKeys=a=>['s:'+a.s,...['c1','c2'].map(k=>{const c=ARM_COLORS.find(x=>x[1]===String(a[k]).toLowerCase());return c?'c:'+c[0]:null})].filter(Boolean);
+const armKeys=a=>['s:'+a.s,'p:'+a.p,...['c1','c2'].map(k=>{const c=ARM_COLORS.find(x=>x[1]===String(a[k]).toLowerCase());return c?'c:'+c[0]:null})].filter(Boolean);
 function taskState(){
-  if(!PROFILE.x||!PROFILE.x.ok){
-    const first=!PROFILE.x;PROFILE.x=normX(PROFILE.x);PROFILE.x.ok=1;
-    if(first&&PROFILE.arm)for(const k of armKeys(PROFILE.arm))if(!FREE.includes(k)&&!PROFILE.x.un.includes(k))PROFILE.x.un.push(k);   // eskiden secilmis sekil/renk kalir
-    if(first)saveProfile();
+  if(!PROFILE.x||PROFILE.x.ok!==2){   // ok 2: desenler de odul
+    PROFILE.x=normX(PROFILE.x);PROFILE.x.ok=2;
+    if(PROFILE.arm)for(const k of armKeys(PROFILE.arm))if(!FREE.includes(k)&&!PROFILE.x.un.includes(k))PROFILE.x.un.push(k);   // eskiden secilmis sekil/renk kalir
+    trackUnlock(PROFILE.x);saveProfile();
   }
   const X=PROFILE.x,k=dayKey();if(X.day!==k){X.day=k;X.p=[0,0,0]}
   return X;
@@ -55,9 +55,10 @@ function unlockHint(k){
   const a=ACH.find(x=>x.u===k);if(a)return T('Başarım: {t}',{t:T(a.t)});
   const t=TRACK.find(x=>x[1]===k);return t?T('{n} görev puanında açılır (sende {x})',{n:t[0],x:taskState().xp}):'';
 }
-const uname=k=>k[0]==='s'?T('arm_'+k.slice(2)):T('col_'+k.slice(2));
+const uname=k=>k[0]==='s'?T('arm_'+k.slice(2)):k[0]==='p'?T('pat_'+k.slice(2)):T('col_'+k.slice(2));
 function rewardIcon(k,z=26){
   if(k[0]==='s')return armaSVG({s:k.slice(2),p:'plain',c1:'#c8322b',c2:'#fbf6ea',i:''},z);
+  if(k[0]==='p')return armaSVG({s:'shield',p:k.slice(2),c1:'#c8322b',c2:'#fbf6ea',i:''},z);
   const c=ARM_COLORS.find(x=>x[0]===k.slice(2));return`<i class="rwc" style="background:${c?c[1]:'#999'};width:${z}px;height:${z}px"></i>`;
 }
 function matchFacts(){
@@ -80,7 +81,7 @@ function taskMatch(){
   X.xp+=got.xp;got.un.push(...trackUnlock(X));
   return got;
 }
-function trackUnlock(X){const n=TRACK.filter(([p,k])=>X.xp>=p&&!X.un.includes(k)).map(t=>t[1]);X.un.push(...n);return n}
+function trackUnlock(X){const n=[...TRACK.filter(t=>X.xp>=t[0]).map(t=>t[1]),...ACH.filter(a=>a.u&&(X.ach[a.id]|0)>=a.n).map(a=>a.u)].filter(k=>!X.un.includes(k));X.un.push(...n);return n}
 /* iki cihazin ilerlemesini birlestir: hicbir kazanim kaybolmaz */
 function mergeX(o){
   if(!o)return;const X=taskState(),Y=normX(o);X.xp=Math.max(X.xp,Y.xp);X.un=[...new Set([...X.un,...Y.un])];
@@ -113,7 +114,7 @@ function renderTasks(){
       <h2>${T('Ödül yolu')} <small>${X.xp} ${T('puan')}</small></h2>
       ${next?bar(X.xp,next[0]):''}
       <div class="trk">${TRACK.map(([p,k])=>{const o=X.un.includes(k);return`<div class="${o?'ok':''} ${next&&next[1]===k?'nx':''}" title="${uname(k)}">${rewardIcon(k,26)}<b>${o?'✓':p}</b></div>`}).join('')}</div>
-      <p class="small">${T('Açılan şekil ve renkler arma ekranında seçilebilir. Oyuna etkisi yoktur.')}</p>
+      <p class="small">${T('Açılan şekil, desen ve renkler arma ekranında seçilebilir. Oyuna etkisi yoktur.')}</p>
       <button class="ghost sm" data-act="profile">${T('Armanı tasarla')}</button>
     </div>
     <div class="col panel">

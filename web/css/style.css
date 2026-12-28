@@ -1216,7 +1216,7 @@ input:disabled{opacity:.7;cursor:not-allowed}
 .dt li b{font-weight:600}.dt li span{font-weight:700}.dt .pbar{grid-column:1/-1}
 .tasks li.ok{background:color-mix(in srgb,var(--ok) 16%,var(--paper))}
 .pbar{display:block;height:7px;border-radius:4px;background:rgba(29,42,77,.16);overflow:hidden}.pbar i{display:block;height:100%;background:var(--ok);border-radius:4px}
-.trk{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.trk{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
 .trk>div{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:4px;min-height:66px;padding:7px 2px 4px;border:2px dashed rgba(29,42,77,.4);border-radius:var(--r);font-family:var(--f-ui);font-size:13px}
 .trk>div:not(.ok)>:first-child{opacity:.5}.trk .ok{border:2px solid var(--ink);background:color-mix(in srgb,var(--ok) 16%,var(--paper))}.trk .nx{border-color:var(--red)}
 .rwc{display:inline-block;border-radius:50%;border:2px solid var(--ink);box-sizing:border-box}
@@ -1236,7 +1236,7 @@ input:disabled{opacity:.7;cursor:not-allowed}
   #app .tasks ul{gap:4px}#app .tasks .small{font-size:10.5px;line-height:1.25}
   #app .tasks .ghost.sm{min-height:26px;padding:1px 10px}
   #app .dt li{padding:4px 8px;font-size:12px;gap:2px 8px}#app .pbar{height:5px}
-  #app .trk{gap:4px}#app .trk>div{min-height:42px;padding:3px 1px 1px;font-size:10.5px;gap:1px}
+  #app .trk{gap:3px}#app .trk>div{min-height:40px;padding:3px 1px 1px;font-size:10.5px;gap:1px}
   #app .trk .armsvg{width:20px;height:24px}#app .trk .rwc{width:20px!important;height:20px!important}
   #app .ach{gap:3px!important;grid-auto-rows:23px}
   #app .ach li{padding:0 7px;font-size:11.5px;line-height:1.1;grid-template-columns:32px 1fr auto;min-height:0}

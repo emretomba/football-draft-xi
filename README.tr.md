@@ -23,9 +23,9 @@
 - **Sosyal:** takma adla anında oyna, Google ile bağlayınca arkadaş listesi her cihazda gelir. Maç sonunda rövanş ve arkadaş ekleme.
 - **Dayanıklı online:** rakip çıkarsa yerini yapay zekâ alır; bağlantı koparsa kayıt sunucudan kendiliğinden silinir.
 - **Retro çıkartma albümü tasarımı:** krem kâğıt, lacivert mürekkep, kırmızı ve hardal. Cihaz ayarına göre açık/koyu tema.
-- **Kart reytingleri (80–99):** oyuncunun o lig ve dönemdeki ünü ve kalitesi, takımdaki rolü ve bireysel ödülleri; çok yüksek bir zirve ek puan getirir, zayıf lig biraz düşürür. Kademeler: 80–82 nane · 83–86 mercan · 87–90 hardal · 91–94 lacivert yaldız · 95+ efsane.
-- **Takım puanı:** reyting ortalaması + kimya, ikisi de tam sayı. Yakın mevki −10, uzak mevki −20. Her 5 bağ +1 kimya.
-- **Görevler:** günde 3 görev ve kalıcı başarımlar arma şekilleri ile renkleri açar; maça etkisi yoktur.
+- **Kart reytingleri (80–99):** oyuncunun o lig ve dönemdeki ünü ve kalitesi, takımdaki rolü ve bireysel ödülleri; çok yüksek bir zirve ek puan getirir, zayıf lig biraz düşürür, süren 20'ler 2 puan düşüktür. Kademeler: 80–82 nane · 83–86 mercan · 87–90 hardal · 91–94 lacivert yaldız · 95+ efsane.
+- **Takım puanı:** reyting ortalaması + kimya, ikisi de tam sayı. Yakın mevki −6, uzak mevki −30. Her 5 bağ +1 kimya.
+- **Görevler:** günde 3 görev ve kalıcı başarımlar arma şekilleri, desenleri ve renkleri açar; maça etkisi yoktur.
 - **Misafirler** bot, bot turnuvası ve aynı ekran oynar; online modlar Google ile giriş ister.
 - **Animasyon ve ses:** kartlar masaya dağıtılır, ~15 saniyelik canlı skor akışı, gol/kurtarış efektleri, konfeti. Efekt sesleri Kenney'nin CC0 ses paketlerinden, kısık sesle döngüde çalan bir oyun müziği; düdük ve gol sesi tarayıcıda üretilir; telefonda titreşim. Hepsi üst çubuktan tek dokunuşla kapanır.
 - **Profil:** takma ad, kendi armanı tasarla (şekil, desen, iki renk, kısaltma), galibiyet/beraberlik/mağlubiyet, son maçlar, favori oyuncu ve formasyon. Maçta takım armanın renkleriyle görünür; rakiple çakışırsa ikinci renk.
