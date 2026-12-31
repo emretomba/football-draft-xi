@@ -47,13 +47,13 @@ function modalHTML(){
       [T('Modlar'),T('Hızlı maç online rakip arar. Bota karşı zorluğu sen seçersin. Turnuvada online oyuncularla ya da tur tur sertleşen botlarla oynarsın. Arkadaşla oyna: oda linki, davet ya da aynı ekran.')],
       [T('Süre'),T('Oyuncu seçimi 20 sn, diziliş 30 sn, formasyon, direktör ve taş-kağıt-makas 12 sn. Süre dolarsa en iyi seçenek otomatik seçilir.')],
       [T('Taş · Kağıt · Makas'),T('Kimin başlayacağını taş-kağıt-makas belirler; berabere biterse tekrar oynanır (en çok 5 tur). Kazanan formasyonu ilk seçer ve 1, 3, 5, 7, 9, 11. turlarda ilk seçer; rakibi 2, 4, 6, 8, 10. turlarda ve teknik direktörde ilk seçer.')],
-      [T('Formasyon'),T('12 formasyondan dört seçenek gelir. Seçilen masadan kalkar. Kanat orta sahalı dört formasyon (4-4-2, 4-5-1, 4-4-1-1, 4-1-2-1-2 geniş) +2 bağ alır.')],
+      [T('Formasyon'),T('12 formasyondan dört seçenek gelir. Seçilen masadan kalkar.')],
       [T('11 tur'),T('Her tur rastgele bir dönem-lig XI\'inden 6 kart gelir. İlk seçen bir kart alır, ikinci kalan beşten alır. Aynı dönem-lig bir maçta bir kez gelir; zarla atlanıp kart alınmayan XI sonraki turlarda tekrar gelebilir. Zar için gelmemiş dönem ya da lig kalmadıysa daha önce çıkan birine dönülür.')],
-      [T('Kaptan'),T('İlk aldığın oyuncu kaptanın. Onunla aynı uyruktaki, aynı ligdeki ve aynı eradaki her oyuncu ayrıca +1 bağ getirir.')],
-      [T('Kimya'),T('Aynı uyruktan, ligden ve eradan her ek oyuncu +2 bağ. Teknik direktör: uyruğundan ve liginden her oyuncu +1 bağ. Her 5 bağ takıma +1 kimya. Takım puanı = 11 oyuncunun reyting ortalaması + kimya.')],
+      [T('Kaptan'),T('İlk aldığın oyuncu kaptanın. Kimya sayılırken kaptan iki kişi sayılır.')],
+      [T('Kimya'),T('Aynı uyruk, aynı lig ya da aynı dönemden 3 kişi +1, 5 kişi +2, 7 kişi +3 kimya verir. Kaptan iki kişi, teknik direktör de uyruğu ve ligi için bir kişi sayılır. Takım puanı = 11 oyuncunun reyting ortalaması + kimya.')],
       [T('Mevki'),T('Kendi mevkisinde tam reyting, yakın mevkide 6 eksik, uzak mevkide 30 eksik. Kaleye geçen saha oyuncusu 40 eksik.')],
       [T('3 zar'),T('Kendi seçiminde dönemi ya da ligi değiştirebilir, formasyon ve direktör seçeneklerini yenileyebilirsin; bunları zarın oldukça tekrar kullanabilirsin. Aynı XI\'i ise bir kez karıştırabilirsin. Zarlar herkese açık.')],
-      [T('Kart renkleri'),T('80–82 nane, 83–86 mercan (tarama), 87–90 hardal (nokta), 91–94 lacivert yaldız, 95+ kırmızı çizgili efsane. Reyting, oyuncunun o lig ve dönemdeki ününü, takımdaki rolünü ve ödüllerini ölçer; çok yüksek bir zirve ek puan getirir. Dönem sürdüğü için 20’ler kartları 2 puan düşüktür.')],
+      [T('Kart renkleri'),T('95–99 kırmızı çizgili efsane, 90–94 lacivert yaldız, 85–89 hardal (nokta), 80–84 mercan (tarama). Mevkisi dışında oynayanlar 70–79 nane, 55–69 mavi, 40–54 kahverengi görünür. Reyting; ün ve kalite, takımdaki rol, bireysel ödüller ve en iyi sezonu tek cetvelle ölçer. Dönem sürdüğü için 20’ler kartları 2 puan düşüktür.')],
       [T('Görevler'),T('Her gün 3 görev ve kalıcı başarımlar arma şekilleri, desenleri ve renkleri açar. Oyun gücü vermez.')],
       [T('Kazanan'),T('Puanı yüksek olanın şansı büyüktür ama garanti değildir. 1 puan fark yaklaşık %59, 3 puan %76, 5 puan %87 kazanma şansı demektir. Puanlar eşitse küsurata bakılır ve öndeki küçük bir avantaj alır. 90 dakika berabere biterse 120. dakikaya kadar uzatma oynanır, yine eşitse penaltılara gidilir.')]];
     return`<div class="veil sheetwrap" data-act="aboutx"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="rlt">

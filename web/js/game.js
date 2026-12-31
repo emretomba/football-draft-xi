@@ -2,7 +2,7 @@
 /* ================== SABITLER ================== */
 // A = penaltiyi kazanan. Formasyonu ve kaptan turunu once A, teknik direktoru once B secer.
 const SEQ = {1:'A',2:'B',3:'A',4:'B',5:'A',6:'B',7:'A',8:'B',9:'A',10:'B',11:'A'};
-const HIDDEN_ROUND = -1, ROUNDS = 11, DICE = 3, MGR_OFFER = 4, WEAK = 90;
+const HIDDEN_ROUND = -1, ROUNDS = 11, DICE = 3, MGR_OFFER = 4, WEAK = 91;
 const POSG = {GK:'GK',RB:'DEF',CB:'DEF',LB:'DEF',RBW:'DEF',LBW:'DEF',CDM:'MID',RM:'MID',CM:'MID',LM:'MID',CAM:'MID',RW:'ATT',ST:'ATT',LW:'ATT'};
 const ERA = Object.fromEntries(['80s','90s','00s','10s','20s'].map(e=>[e,T('era_'+e)]));
 const ERA_UP = Object.fromEntries(['80s','90s','00s','10s','20s'].map(e=>[e,T('eras_'+e)]));
@@ -19,8 +19,8 @@ const TABLE=[[0,[[1,1],[2,1],[1,0],[2,2]]],[1,[[1,0],[2,1],[1,0]]],[2,[[2,0],[2,
              [3,[[3,0],[3,1],[2,0]]],[4,[[4,1],[3,0],[4,0]]],[99,[[5,1],[4,0],[5,0]]]];
 const UPSET=[[1,0],[2,1],[1,0],[2,1],[3,2],[1,1],[0,0],[2,2]];
 const WP_K=2.6,WP_MIN=2;   // yumusak egri: 1 puan fark %59, 2 %68, 3 %76, 5 %87, 7 %93; gosterilen ve oynanan yuzde tam sayi, 50'ye dogru yuvarlanir; en az %2
-/* puan farki (ortalama + kimya). Puanlar esitse yuvarlanmamis deger (raw: 55'te bir puan) kucuk avantaj verir, en cok 0.9 puan */
-function winEdge(TA,TB){const d=TA.total-TB.total;return d||Math.max(-.9,Math.min(.9,(TA.raw-TB.raw)/(11*LINKS_PER)))}
+/* puan farki (ortalama + kimya). Puanlar esitse yuvarlanmamis deger (raw: 11'de bir puan) kucuk avantaj verir, en cok 0.9 puan */
+function winEdge(TA,TB){const d=TA.total-TB.total;return d||Math.max(-.9,Math.min(.9,(TA.raw-TB.raw)/11))}
 function winProb(TA,TB){const z=winEdge(TA,TB),fav=Math.min(100-WP_MIN,Math.floor(100/(1+Math.exp(-Math.abs(z)/WP_K))+1e-6))/100;return z>0?fav:z<0?1-fav:.5}
 
 const LGFAM = {english_first:'premier'}; // 80'lerin First Division'i Premier League ile ayni lig sayilir
@@ -29,8 +29,7 @@ const XI = DB.xis.map(([era,lg,cs],x)=>cs.map(([id,rid,name,nat,r,pos])=>({id,ri
 const XIM = DB.xis.map(([era,lg])=>({era,lg:fam(lg),orig:lg}));
 const MGR_EN={michels:"Architect of Total Football — 1971 European Cup, 1988 European champion",cruyff:"Barcelona Dream Team, 1992 European Cup",vangaal:"1995 Champions League with Ajax",hiddink:"1988 European Cup with PSV",klopp:"2019 Champions League with Liverpool",tuchel:"2021 Champions League with Chelsea",heynckes:"2013 treble with Bayern, 1998 Champions League",hitzfeld:"Champions League with two clubs — Dortmund 1997, Bayern 2001",zidane:"3 Champions Leagues in a row with Real Madrid",deschamps:"2018 World Cup with France",wenger:"Arsenal's unbeaten 2004 season, 3 Premier Leagues",mourinho:"Champions League with Porto and Inter",fsantos:"Euro 2016 with Portugal",jjesus:"2019 Libertadores with Flamengo",scolari:"2002 World Cup with Brazil",ancelotti:"5 Champions Leagues — Milan and Real Madrid",sacchi:"Back-to-back European Cups with Milan, 1989-90",conte:"6 league titles in 3 countries",guardiola:"3 Champions Leagues with Barcelona and City",delbosque:"Spain: 2010 World Cup and Euro 2012",luisenrique:"Trebles with Barcelona 2015 and PSG 2025",simeone:"2 La Liga titles and 2 Europa Leagues with Atlético",bilardo:"1986 World Cup with Argentina",lippi:"1996 Champions League with Juventus, 2006 World Cup with Italy",benitez:"2005 Champions League with Liverpool, 2 La Liga titles with Valencia",bobbyrobson:"1997 Cup Winners' Cup with Barcelona, doubles at PSV and Porto",avb:"2011 Europa League and an unbeaten league season with Porto",parreira:"1994 World Cup with Brazil"};
 const MGRS = DB.mgr.map(([id,name,nat,leagues,prid,cred])=>({id,name,nat,leagues:[...new Set(leagues.map(fam))].filter(l=>DB.leagues[l]),prid,cred:LANG==='en'&&MGR_EN[id]?MGR_EN[id]:cred}));
-const FM_BONUS={'4-4-2':2,'4-5-1':2,'4-4-1-1':2,'4-1-2-1-2 (geniş)':2};   // kanat orta sahali dortlu savunmalar havuzda zayif kaldigi icin denge bonusu
-const fmBonus=f=>FM_BONUS[f]||0;
+
 const fmDraw=(excl=[])=>sample(DB.order.filter(f=>!excl.includes(f)),4);   // 12 formasyondan esit olasilikla 4; zar atilinca dordu de degisir
 const BYNAT = {}; MGRS.forEach(m=>(BYNAT[m.nat]=BYNAT[m.nat]||[]).push(m));
 const CARD_COUNT = XI.reduce((a,x)=>a+x.length,0);
@@ -88,7 +87,7 @@ function overlay(html,cls,ms,onShow){
   return awaitable(ms).then(()=>{d.classList.add('out');return sleep(REDUCED?0:260)}).then(()=>d.remove());
 }
 function banner(kind){
-  const B={captain:[T('Kaptan seçimi'),T('Bu turun oyuncusu kaptan olur · aynı uyruk, lig ve eradan her oyuncu +1 bağ'),'C'],
+  const B={captain:[T('Kaptan seçimi'),T('Bu turun oyuncusu kaptan olur · kimyada iki kişi sayılır'),'C'],
            hidden:[T('Gizli tur'),T('Aynı anda gizli seçim'),'?'],
            formation:[T('Formasyon'),T('4 seçenek · alınan masadan kalkar'),'4'],
            manager:[T('Teknik direktör'),T('Alınan aday masadan kalkar'),T('TD')]}[kind];
@@ -190,9 +189,9 @@ function hungarian(a){
 
 /* ================== PUANLAMA ==================
    Kart reytingi 80-99. Takim puani = ilk 11'in reyting ortalamasi (tam sayi) + kimya (tam sayi).
-   Kimya "bag" ile sayilir: ortak uyruk/lig/era +2, kaptan ve direktor +1, kanatli formasyon +2; her LINKS_PER bag = +1 kimya. */
-const NEAR_OFF=6,FAR_OFF=30,GK_OFF=40,LINKS_PER=5,LINK_VAL=11/LINKS_PER;   // LINK_VAL: 1 bagin reyting toplami karsiligi (yapay zeka kart kiyasi)
-const chemPts=l=>Math.floor(l/LINKS_PER+.5);
+   Kimya: ayni uyruk / lig / donemden 3 kisi +1, 5 kisi +2, 7 kisi +3. Kaptan iki kisi sayilir, teknik direktor de bir kisi sayilir. */
+const NEAR_OFF=6,FAR_OFF=30,GK_OFF=40,CHEM_AT=[3,5,7];   // 80-99 ana mevki; uzak mevki 50-69, kalede saha oyuncusu 40-59
+const chemLvl=n=>CHEM_AT.filter(k=>n>=k).length;
 const NEAR={};
 [['ST','CAM'],['ST','LW'],['ST','RW'],['LW','LM'],['RW','RM'],['CAM','CM'],['CM','CDM'],['CM','LM'],['CM','RM'],
  ['CDM','CB'],['LB','CB'],['RB','CB']]
@@ -215,24 +214,26 @@ function best(sq,fm){
   sq.forEach((c,i)=>{const[a,b]=eff(c,slots[asg[i]]);s+=a;h+=b;slotOf[c.id]=asg[i]});
   const r={s,h,slotOf};if(MEMO.size>60000)MEMO.clear();MEMO.set(key,r);return r;
 }
-const CHEM=2,CAP_CHEM=1,MGR_CHEM=1,ASSIST_P=.7;
-// kimya: uyruk, lig, era (her ek oyuncu +2 bag); kaptan: uyrugundan, liginden ve erasindan her ek oyuncu ayrica +1
-function chemParts(sq,capNat,capEra,capLg){
-  const n=countBy(sq,'nat'),l=countBy(sq,'lg'),e=countBy(sq,'era');let nat=0,lg=0,era=0,cap=0;
-  for(const k in n)if(n[k]>1)nat+=CHEM*(n[k]-1);
-  for(const k in l)if(l[k]>1)lg+=CHEM*(l[k]-1);
-  for(const k in e)if(e[k]>1)era+=CHEM*(e[k]-1);
-  if(capNat&&n[capNat]>1)cap+=CAP_CHEM*(n[capNat]-1);
-  if(capLg&&l[capLg]>1)cap+=CAP_CHEM*(l[capLg]-1);
-  if(capEra&&e[capEra]>1)cap+=CAP_CHEM*(e[capEra]-1);
-  return{nat,lg,era,cap,total:nat+lg+era+cap};
+const ASSIST_P=.7;
+/* gruplarin sayilari: kaptan (cap:{nat,lg,era}) kendi gruplarinda, direktor uyrugunda ve liglerinden en kalabaliginda +1 kisi */
+function chemParts(sq,cap,m){
+  const g={nat:countBy(sq,'nat'),lg:countBy(sq,'lg'),era:countBy(sq,'era')},r={g,pot:0};
+  if(cap)for(const k in g)if(g[k][cap[k]])g[k][cap[k]]++;
+  if(m){
+    g.nat[m.nat]=(g.nat[m.nat]||0)+1;
+    let b=null;for(const x of m.leagues)if(g.lg[x]&&(b===null||g.lg[x]>g.lg[b]))b=x;
+    if(b!==null)g.lg[b]++;
+    r.mlg=b;
+  }
+  for(const k in g){r[k]=0;for(const x in g[k]){r[k]+=chemLvl(g[k][x]);r.pot+=Math.min(3,Math.max(0,(g[k][x]-1)/2))}}   // pot: esige yaklasmanin degeri (yalniz yapay zeka kullanir)
+  r.total=r.nat+r.lg+r.era;return r;
 }
+const capOf=t=>G.capNat[t]?{nat:G.capNat[t],era:G.capEra&&G.capEra[t],lg:G.capLg&&G.capLg[t]}:null;
 function mgrOwner(m){if(!m.prid||!G.sq)return null;for(const t of['A','B'])if((G.sq[t]||[]).some(c=>c.rid===m.prid))return t;return null}
-function mgrValue(m,sq){
+function mgrValue(m,sq,t){
   if(m.prid&&(sq.some(c=>c.rid===m.prid)||mgrOwner(m)))return null;
-  const nat=MGR_CHEM*sq.filter(c=>c.nat===m.nat).length;
-  const l=countBy(sq,'lg');const lg=MGR_CHEM*Math.max(0,...m.leagues.map(x=>l[x]||0));
-  return{nat,lg,total:nat+lg};
+  const a=chemParts(sq,capOf(t)),b=chemParts(sq,capOf(t),m);
+  return{nat:b.g.nat[m.nat],lg:b.mlg?b.g.lg[b.mlg]:0,total:b.total-a.total,val:b.total-a.total+b.pot-a.pot};
 }
 function lineupOf(t){ // slot index -> card
   const sq=G.sq[t],fm=G.fm[t];
@@ -247,12 +248,9 @@ function totals(t){
     if(G.lineup[t]){const slots=DB.fms[fm];G.lineup[t].forEach((c,i)=>{if(c)sum+=eff(c,slots[i])[0]})}
     else sum=best(sq,fm).s
   }
-  const ch=chemParts(sq,G.capNat[t],G.capEra&&G.capEra[t],G.capLg&&G.capLg[t]);
-  const mv=G.mgr[t]?mgrValue(G.mgr[t],sq):null;
-  const mg=mv?mv.total:0;
-  const fb=fm?fmBonus(fm):0;
-  const avg=sq.length?Math.floor(sum/sq.length+.5):0,links=ch.total+mg+fb,chem=chemPts(links);
-  return{avg,nat:ch.nat,lg:ch.lg,era:ch.era,cap:ch.cap,mgr:mg,fb,links,chem,total:avg+chem,raw:sum*LINKS_PER+links*11};
+  const ch=chemParts(sq,capOf(t),G.mgr[t]);
+  const avg=sq.length?Math.floor(sum/sq.length+.5):0,chem=ch.total;
+  return{avg,nat:ch.nat,lg:ch.lg,era:ch.era,g:ch.g,chem,total:avg+chem,raw:sum+chem*11};
 }
 function evalCard(t,c){
   const sq=G.sq[t],fm=G.fm[t];
@@ -260,9 +258,10 @@ function evalCard(t,c){
   let slot,gain;
   if(G.lineup[t]){const i=autoSlot(t,c);slot=DB.fms[fm][i];gain=eff(c,slot)[0]}
   else{const b0=best(sq,fm),b1=best([...sq,c],fm);slot=DB.fms[fm][b1.slotOf[c.id]];gain=b1.s-b0.s}
-  const capNat=G.capNat[t]||(sq.length===0?c.nat:null),capEra=(G.capEra&&G.capEra[t])||(sq.length===0?c.era:null),capLg=(G.capLg&&G.capLg[t])||(sq.length===0?c.lg:null);
-  const c0=chemParts(sq,G.capNat[t],G.capEra&&G.capEra[t],G.capLg&&G.capLg[t]),c1=chemParts([...sq,c],capNat,capEra,capLg);
-  return{gain,slot,near:nearPos(c,slot),fits:Math.abs(gain-c.r)<1e-9,nat:c1.nat-c0.nat,lg:c1.lg-c0.lg,era:c1.era-c0.era,cap:c1.cap-c0.cap,chem:c1.total-c0.total};
+  const cp=capOf(t)||{nat:c.nat,lg:c.lg,era:c.era},c0=chemParts(sq,capOf(t),G.mgr[t]),c1=chemParts([...sq,c],cp,G.mgr[t]);
+  // karttaki rozet: kimya artmadiysa esige en yakin grup (or. uyruk 2/3)
+  let near2=null;for(const[k,x]of[['nat',c.nat],['lg',c.lg],['era',c.era]]){const n=c1.g[k][x],to=CHEM_AT.find(q=>q>n);if(sq.length&&n>1&&to&&(!near2||to-n<near2.to-near2.n))near2={k,n,to}}
+  return{gain,slot,near:nearPos(c,slot),fits:Math.abs(gain-c.r)<1e-9,nat:c1.nat-c0.nat,lg:c1.lg-c0.lg,era:c1.era-c0.era,chem:c1.total-c0.total,pot:c1.pot-c0.pot,step:near2};
 }
 
 /* ================== OYUN DURUMU ================== */
@@ -335,12 +334,13 @@ function placeOpts(t,c){
   const slots=DB.fms[G.fm[t]],fr=freeSlots(t);
   return c.pos.map(p=>{const i=fr.find(k=>slots[k]===p);return{p,i:i===undefined?-1:i,inFm:slots.includes(p),val:c.r}});
 }
-function reshuffleTable(){
-  const live=liveTable(),keep=live.filter(isGK),n=live.length-keep.length;
-  let pool=avail(G.j).filter(c=>!live.includes(c)&&!(keep.length&&isGK(c)));
-  if(hasGK(G.sq.A)&&hasGK(G.sq.B))pool=pool.filter(c=>!isGK(c));
-  let fresh=sample(pool,n);
-  if(fresh.length<n)fresh.push(...sample(live.filter(c=>!isGK(c)),n-fresh.length));
+function reshuffleTable(){   // XI'de 12 kart var: masadaki kartlarin hepsi degisir
+  const live=liveTable(),noGK=hasGK(G.sq.A)&&hasGK(G.sq.B),lastNeed=G.round===ROUNDS&&!(noGK);
+  const keep=lastNeed?live.filter(isGK):[],n=live.length-keep.length;   // son turda kalecisi olmayan varsa kaleci masada kalir
+  const pool=avail(G.j).filter(c=>!live.includes(c)&&!((noGK||keep.length)&&isGK(c)));
+  const gk=lastNeed?pool.filter(isGK).slice(0,1):[];
+  let fresh=[...gk,...sample(pool.filter(c=>!gk.includes(c)),n-gk.length)];
+  if(fresh.length<n)fresh.push(...sample(live.filter(c=>!keep.includes(c)&&!(noGK&&isGK(c))),n-fresh.length));
   G.table=[...G.taken.map(x=>x.card),...shuffle([...keep,...fresh])];
 }
 function diceWhy(t,kind,ctx){   // zar butonu neden kapali: butonun ipucunda gorunur
@@ -369,12 +369,12 @@ function feed(t,html){G.feed.unshift({t,html});G.feed=G.feed.slice(0,5)}
 
 /* ================== YAPAY ZEKA ================== */
 function mgrGain(t,c){ // gorunen direktor adaylarindan beklenen ek bonus
-  const sq=G.sq[t],v=(m,q)=>{const x=mgrValue(m,q);return x?x.total:0};
+  const sq=G.sq[t],v=(m,q)=>{const x=mgrValue(m,q,t);return x?x.val:0};
   return Math.max(0,...G.mgrOffer.map(m=>v(m,[...sq,c])-v(m,sq)));
 }
 function rankFor(t,cards){
   const P=G.ai[t]||AIP.normal;
-  return cards.filter(c=>!disabledFor(t,c)).map(c=>{const e=evalCard(t,c)||{gain:0,chem:0};return{c,e,score:e.gain+LINK_VAL*(P.wchem*e.chem+(P.mgrw?P.mgrw*mgrGain(t,c):0))}}).sort((a,b)=>b.score-a.score);
+  return cards.filter(c=>!disabledFor(t,c)).map(c=>{const e=evalCard(t,c)||{gain:0,chem:0,pot:0};return{c,e,score:e.gain+11*(P.wchem*e.pot+(P.mgrw?P.mgrw*mgrGain(t,c):0))}}).sort((a,b)=>b.score-a.score);
 }
 function bestCard(t,cards,noise,deny){
   let r=rankFor(t,cards);if(!r.length)return cards.find(c=>!G.taken.some(x=>x.card===c));
@@ -387,7 +387,7 @@ function bestCard(t,cards,noise,deny){
 }
 function aiDie(t){
   const P=G.ai[t];if(!P.dice||G.dice[t]<=0)return null;
-  const r=rankFor(t,liveTable());const top=r.length?r[0].e.gain+LINK_VAL*r[0].e.chem:0;
+  const r=rankFor(t,liveTable());const top=r.length?r[0].e.gain+11*r[0].e.pot:0;
   if(top>=WEAK)return null;
   const o=diceOptions();
   if(P.steer){const l=countBy(G.sq[t],'lg');if((l[XIM[G.j].lg]||0)>=2&&o.era.length)return'era'}
@@ -401,12 +401,12 @@ function aiAct(t,kind,ctx){
   if(kind==='declare'){if(!ctx.used){const d=aiDie(t);if(d)return{dice:d}}return{go:true}}
   if(kind==='hidden')return{card:bestCard(t,liveTable().filter(c=>c!==G.excl),P.noise)};
   if(kind==='mdeclare'){
-    if(P.dice&&G.dice[t]>0&&!ctx.used){const v=Math.max(...G.mgrOffer.map(m=>(mgrValue(m,G.sq[t])||{total:-1}).total));if(v<2)return{dice:'manager'}}
+    if(P.dice&&G.dice[t]>0&&!ctx.used){const v=Math.max(...G.mgrOffer.map(m=>(mgrValue(m,G.sq[t],t)||{val:-1}).val));if(v<1)return{dice:'manager'}}
     return{go:true};
   }
   if(kind==='manager'){
-    const ok=G.mgrOffer.filter(m=>m!==G.mexcl&&mgrValue(m,G.sq[t]));
-    return{mgr:ok.sort((a,b)=>mgrValue(b,G.sq[t]).total-mgrValue(a,G.sq[t]).total)[0]};
+    const ok=G.mgrOffer.filter(m=>m!==G.mexcl&&mgrValue(m,G.sq[t],t));
+    return{mgr:ok.sort((a,b)=>mgrValue(b,G.sq[t],t).val-mgrValue(a,G.sq[t],t).val)[0]};
   }
   if(kind==='arrange')return{go:true};
 }
@@ -589,8 +589,8 @@ async function doReroll(t,kind,out){
 }
 function aiWantsReroll(t,kind){
   const P=G.ai[t];if(!P.dice||G.hrr||!canReroll(t))return false;   // bot asamada en fazla bir kez
-  if(kind==='hidden'){const r=rankFor(t,liveTable());return(r.length?r[0].e.gain+LINK_VAL*r[0].e.chem:0)<WEAK}
-  if(kind==='manager')return Math.max(...G.mgrOffer.map(m=>(mgrValue(m,G.sq[t])||{total:-1}).total))<2;
+  if(kind==='hidden'){const r=rankFor(t,liveTable());return(r.length?r[0].e.gain+11*r[0].e.pot:0)<WEAK}
+  if(kind==='manager')return Math.max(...G.mgrOffer.map(m=>(mgrValue(m,G.sq[t],t)||{val:-1}).val))<1;
   return false;
 }
 async function simulSelect(kind,msg){
@@ -630,8 +630,8 @@ function aiSecret(t,kind,canReq){
     const spare=G.dice[t]>=2;
     if(!P.dice)req=RNG()<.4; // kolay: zari planli kullanmaz, gonullu katilir
     else if(kind==='formation')req=spare&&RNG()<.45;
-    else if(kind==='hidden'){const r=rankFor(t,liveTable());const top=r.length?r[0].e.gain+LINK_VAL*r[0].e.chem:0;req=top<WEAK+2||(spare&&RNG()<.3)}
-    else if(kind==='manager'){const v=Math.max(...G.mgrOffer.map(m=>(mgrValue(m,G.sq[t])||{total:-1}).total));req=v<3||(spare&&RNG()<.3)}
+    else if(kind==='hidden'){const r=rankFor(t,liveTable());const top=r.length?r[0].e.gain+11*r[0].e.pot:0;req=top<WEAK+2||(spare&&RNG()<.3)}
+    else if(kind==='manager'){const v=Math.max(...G.mgrOffer.map(m=>(mgrValue(m,G.sq[t],t)||{val:-1}).val));req=v<1.5||(spare&&RNG()<.3)}
   }
   return Object.assign({},aiAct(t,kind,{}),{req});
 }
@@ -929,8 +929,8 @@ function tourRecord(){
 }
 
 /* ================== CIZIM ================== */
-// reyting kademeleri: 95+ efsane, 91-94, 87-90, 83-86, 80-82; altinda mevki disi
-function tierCls(v){return v>=95?'t50':v>=91?'t45':v>=87?'t40':v>=83?'t35':v>=80?'t30':'tlo'}
+// reyting kademeleri: 95-99, 90-94, 85-89, 80-84 (ana mevki); 70-79, 55-69, 40-54 yalniz mevki disinda
+function tierCls(v){return v>=95?'t50':v>=90?'t45':v>=85?'t40':v>=80?'t35':v>=70?'t30':v>=55?'tmd':'tlo'}
 function posChips(c,cls=''){
   const n=c.pos.length;
   return`<div class="poss n${n} ${cls}">${c.pos.map((p,k)=>`<span class="${k===0?'main':''}">${p}</span>`).join('')}</div>`;
@@ -975,8 +975,9 @@ function rowHTML(c,o={}){
     else if(e.near)fit=`<span class="nr">≈ ${e.slot} ${e.gain} (−${NEAR_OFF})</span>`;
     else if(e.slot==='GK')fit=`<span class="h">${T('Kalede')} ${e.gain}</span>`;
     else fit=`<span class="h">✕ ${e.slot} ${e.gain}</span>`;
-    const cht=[e.nat>0?T('uyruk')+' +'+fmt(e.nat):'',e.cap>0?T('kaptan')+' +'+fmt(e.cap):'',e.lg>0?T('lig')+' +'+fmt(e.lg):'',e.era>0?T('era')+' +'+fmt(e.era):''].filter(Boolean).join(' · ');
-    if(e.chem>0)fit+=`<span class="k" title="${cht}">+${e.chem} ${T('bağ')}</span>`;
+    const kn={nat:'uyruk',lg:'lig',era:'era'},cht=Object.keys(kn).filter(k=>e[k]>0).map(k=>T(kn[k])+' +'+e[k]).join(' · ');
+    if(e.chem>0)fit+=`<span class="k" title="${cht}">+${e.chem} ${T('kimya')}</span>`;
+    else if(e.step)fit+=`<span class="k st" title="${T('{n} kişi olunca +1 kimya',{n:e.step.to})}">${T(kn[e.step.k])} ${e.step.n}/${e.step.to}</span>`;
   }else if(o.offMsg)fit=`<span class="w">${o.offMsg}</span>`;
   const stamp=tk?`<span class="stamp">${T('ALINDI')}<small>${esc(shortName(G.names[tk]))}</small></span>`:'';
   const cap=o.cap?`<span class="capb" title="${T('Kaptan adayı')}">C</span>`:'';
@@ -1186,18 +1187,18 @@ function midHTML(){
     return`${promptHTML()}<div class="choices fms">${G.fmOffer.map((f,k)=>{
       const ex=G.fexcl===f;
       return`<button class="choice ${G.dealFresh?'deal':''}" style="--i:${k}" data-act="fm" data-fm="${f}" ${humanTurn&&u.kind==='formation'&&!ex?'':'disabled'}>
-        <h3>${fmN(f)}</h3>${miniPitch(f)}${fmBonus(f)?`<span class="fbb">${T('+{n} bağ',{n:fmt(fmBonus(f))})}</span>`:''}${ex?`<span class="val z">${esc(T('{n} aldı',{n:shortName(G.names.A)}))}</span>`:''}</button>`}).join('')}</div>
+        <h3>${fmN(f)}</h3>${miniPitch(f)}${ex?`<span class="val z">${esc(T('{n} aldı',{n:shortName(G.names.A)}))}</span>`:''}</button>`}).join('')}</div>
       ${humanTurn&&u.kind==='formation'?reqBar(T('Formasyonları yenile · 1 zar')):''}${mstrip()}`;
   }
   if(G.phase==='manager'){
     const sq=G.sq[t]||[];
     return`${promptHTML()}<div class="choices mgrs">${G.mgrOffer.map((m,k)=>{
-      const v=G.human[t]?mgrValue(m,sq):null;const blocked=G.human[t]&&!v;const own=mgrOwner(m);const ex=G.mexcl===m;
+      const v=G.human[t]?mgrValue(m,sq,t):null;const blocked=G.human[t]&&!v;const own=mgrOwner(m);const ex=G.mexcl===m;
       const can=humanTurn&&u.kind==='manager'&&!blocked&&!ex;
       return`<button class="choice ${G.dealFresh?'deal':''}" style="--i:${k}" data-act="mgr" data-id="${m.id}" ${can?'':'disabled'}>
         <span class="mn">${flag(m.nat)}${esc(m.name)}</span><p>${esc(m.cred)}</p>
         <span class="lgs">${m.leagues.map(l=>lgChip(l)).join('')}</span>
-        ${v&&G.human[t]?`<span class="val ${v.total?'':'z'}">+${fmt(v.total)} ${T('bağ')} <small>${T('uyruk')} +${fmt(v.nat)} · ${T('lig')} +${fmt(v.lg)}</small></span>`:''}
+        ${v&&G.human[t]?`<span class="val ${v.total?'':'z'}">+${v.total} ${T('kimya')} <small>${T('uyruk')} ${v.nat} · ${T('lig')} ${v.lg}</small></span>`:''}
         ${blocked?`<span class="val z">${own===t?T('Kadronda oyuncu olarak var'):T('Rakibin kadrosunda oyuncu')}</span>`:''}${ex?`<span class="val z">${esc(T('{n} aldı',{n:shortName(G.names.B)}))}</span>`:''}
       </button>`}).join('')}</div>
       ${humanTurn&&u.kind==='manager'?reqBar(T('Adayları yenile · 1 zar')):''}${feedHTML()}`;
@@ -1240,14 +1241,19 @@ function sideHTML(t,opt={}){
   const spips=opt.static?'':`<span class="spips" title="${T('Kalan zar')}">${Array.from({length:DICE},(_,i)=>`<span class="pip ${i<G.dice[t]?'full':''}"></span>`).join('')}</span>`;
   return`<div class="sqd t${t} ${mode?'active':''} ${turn?'turn':''}" id="side${t}"><header><span class="tn">${armaSVG(G.arms&&G.arms[t],20,G.names[t])}<span>${esc(G.names[t])}</span></span>${spips}<span class="label">${fmN(G.fm[t])}${G.mgr[t]?' · '+esc(G.mgr[t].name):''}</span></header>
     ${G.fm[t]?pitchHTML(t,{mode}):'<div class="pitch"><span class="hw"></span><span class="circ"></span></div>'}${pitchListHTML(t,mode)}
-    <div class="sumrow"><div class="st"><span>${T('Ortalama')}</span><b>${TT.avg}</b></div><i>+</i><div class="st k" title="${linkTxt(TT,t)}"><span>${T('Kimya')}</span><b>${TT.chem}</b></div><i>=</i><div class="st t"><span>${T('Puan')}</span><b>${fmt(TT.total)}</b></div></div>
-    ${opt.static?`<div class="chemln">${linkTxt(TT,t)}</div>`:''}
+    <div class="sumrow"><div class="st"><span>${T('Ortalama')}</span><b>${TT.avg}</b></div><i>+</i><div class="st k"><span>${T('Kimya')}</span><b>${TT.chem}</b></div><i>=</i><div class="st t"><span>${T('Puan')}</span><b>${fmt(TT.total)}</b></div></div>
+    ${opt.static?`<div class="chemln">${linkTxt(TT)}</div>`:''}
     ${arr?`<div class="arrbar">${G.ready[t]?`<span class="okc">${T('Hazır')} ✓</span>`:`<button class="ghost" data-act="reset" data-t="${t}">${T('En iyi diziliş')}</button><button class="go t${t}" data-act="arrready" data-t="${t}">${T('Hazırım')}</button>`}</div>`:''}
   </div>`;
 }
 /* kimyanin dokumu: 42 bag = +8 kimya (uyruk 12 · kaptan 6 · ...) */
-const rawTxt=x=>{const s=(x.raw/(11*LINKS_PER)).toFixed(2);return LANG==='tr'?s.replace('.',','):s};
-function linkTxt(TT,t){return T('{l} bağ → +{k} kimya',{l:TT.links,k:TT.chem})+': '+[['uyruk','nat'],['kaptan','cap'],['lig','lg'],['era','era'],...(G.mgr[t]?[['direktör','mgr']]:[]),...(TT.fb?[['formasyon','fb']]:[])].map(([n,k])=>T(n)+' '+TT[k]).join(' · ')}
+const rawTxt=x=>{const s=(x.raw/11).toFixed(2);return LANG==='tr'?s.replace('.',','):s};
+/* kimyanin dokumu: esigi gecen gruplar, or. "Hollanda 5 +2 · La Liga 3 +1" */
+function linkTxt(TT){
+  const nm={nat:x=>flag(x),lg:x=>lgAbbr(x),era:x=>ERA_SHORT[x]},o=[];
+  for(const k in nm)for(const x in TT.g[k]){const n=TT.g[k][x],v=chemLvl(n);if(v)o.push([v,`<span class="cg">${nm[k](x)} ${n} <b>+${v}</b></span>`])}
+  return o.length?o.sort((a,b)=>b[0]-a[0]).map(x=>x[1]).join(' '):T('Aynı uyruk, lig ya da dönemden 3 kişi +1 kimya');
+}
 function squadHTML(t){return sideHTML(t,{static:true})}
 function veilHTML(){
   if(!G.veil)return'';const t=G.veil.t;
@@ -1318,8 +1324,7 @@ function renderResult(){
       <div class="box2 mvp"><h3>${T('Maçın yıldızı')}</h3>${rcHTML(mv.c,{size:'m',cls:'static'})}<span class="small">${[mv.g?T('{n} gol',{n:mv.g}):'',mv.a?T('{n} asist',{n:mv.a}):''].filter(Boolean).join(' · ')||T('Sahanın en iyisi')}</span></div>
       <div class="box2 brkbox"><h3>${T('Puan dökümü')}</h3><table class="brk"><tr><th></th><th class="${cc(L)}">${esc(shortName(G.names[L]))}</th><th class="${cc(Rr)}">${esc(shortName(G.names[Rr]))}</th></tr>
         ${row(T('Ortalama'),'avg')}${row(T('Kimya'),'chem','big k')}
-        <tr class="sub"><td>${T('bağ: uyruk · kaptan · lig · era · direktör')}</td><td class="${cc(L)}">${[TT[L].nat,TT[L].cap,TT[L].lg,TT[L].era,TT[L].mgr].map(fmt).join(' · ')}</td><td class="${cc(Rr)}">${[TT[Rr].nat,TT[Rr].cap,TT[Rr].lg,TT[Rr].era,TT[Rr].mgr].map(fmt).join(' · ')}</td></tr>
-        ${TT[L].fb||TT[Rr].fb?row(T('Formasyon bağı'),'fb'):''}
+        <tr class="sub"><td>${T('uyruk · lig · era')}</td><td class="${cc(L)}">${[TT[L].nat,TT[L].lg,TT[L].era].join(' · ')}</td><td class="${cc(Rr)}">${[TT[Rr].nat,TT[Rr].lg,TT[Rr].era].join(' · ')}</td></tr>
         <tr class="tot"><td>${T('Puan')}</td><td class="${cc(L)}">${fmt(TT[L].total)}</td><td class="${cc(Rr)}">${fmt(TT[Rr].total)}</td></tr></table></div>
     </div>
     <div class="squads" data-tab="s">${[L,Rr].map(squadHTML).join('')}</div>
@@ -1719,7 +1724,7 @@ document.addEventListener('click',e=>{
   if(a==='pz'&&(u.kind==='pshot'||u.kind==='pdive'||u.kind==='rps')){G.penSel=+el.dataset.z;render();return}
   if(a==='plock'&&(u.kind==='pshot'||u.kind==='pdive'||u.kind==='rps')){if(G.penSel!=null){const z=G.penSel;G.penSel=null;u.resolve({z})}return}
   if(a==='fm'&&u.kind==='formation'){if(el.dataset.fm!==G.fexcl)u.resolve({fm:el.dataset.fm});return}
-  if(a==='mgr'&&u.kind==='manager'){const m=G.mgrOffer.find(x=>x.id===el.dataset.id);if(m&&m!==G.mexcl&&mgrValue(m,G.sq[u.t]))u.resolve({mgr:m});return}
+  if(a==='mgr'&&u.kind==='manager'){const m=G.mgrOffer.find(x=>x.id===el.dataset.id);if(m&&m!==G.mexcl&&mgrValue(m,G.sq[u.t],u.t))u.resolve({mgr:m});return}
   if(a==='go'&&['declare','mdeclare','fdeclare','arrange'].includes(u.kind)){u.resolve({go:true});return}
   if(u.kind==='arrange'&&['reset','slot','arrready'].includes(a)){
     const t=el.dataset.t;if(!t||!G.human[t]||G.ready[t])return;

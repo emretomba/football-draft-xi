@@ -11,7 +11,7 @@ const EASY=[
   {id:'win1',n:1,t:'1 maç kazan',f:x=>x.win?1:0},
   {id:'goal4',n:4,t:'Toplam 4 gol at',f:x=>x.gf}];
 const POOL=[
-  {id:'chem9',n:1,t:'Kimyan en az +9 olsun',f:x=>x.chem>=9?1:0},
+  {id:'chem9',n:1,t:'Kimyan en az +7 olsun',f:x=>x.chem>=7?1:0},
   {id:'avg90',n:1,t:'Ortalaman en az 90 olsun',f:x=>x.avg>=90?1:0},
   {id:'top2',n:1,t:'Kadronda reytingi 95+ iki oyuncu olsun',f:x=>x.top>=2?1:0},
   {id:'nodice',n:1,t:'Hiç zar kullanmadan maç bitir',f:x=>x.dice===0?1:0},
@@ -26,7 +26,7 @@ const ACH=[
   {id:'str3',n:3,t:'Online üst üste 3 maç kazan',u:'s:crown',f:x=>!x.online?0:x.win?1:'reset'},
   {id:'g4',n:1,t:'Bir maçta 4 gol at',u:'s:star',f:x=>x.gf>=4?1:0},
   {id:'hard',n:1,t:'Zor botu yen',u:'p:band',f:x=>x.hard&&x.win?1:0},
-  {id:'chem11',n:1,t:'Kimyada +11’e ulaş',xp:60,f:x=>x.chem>=11?1:0},
+  {id:'chem11',n:1,t:'Kimyada +10’a ulaş',xp:60,f:x=>x.chem>=10?1:0},
   {id:'avg93',n:1,t:'Ortalamada 93’e ulaş',xp:60,f:x=>x.avg>=93?1:0},
   {id:'m25',n:25,t:'25 maç tamamla',xp:60,f:()=>1}];
 const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};

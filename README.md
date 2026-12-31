@@ -17,11 +17,12 @@
 **Offline version:** [emretomba.github.io/football-draft-xi](https://emretomba.github.io/football-draft-xi/) is the same game as a single file without the online modes (vs bots, tournament vs bots, two players on one screen).
 
 ## Gameplay
-- **297 cards across 27 era-league XIs** (80s to 20s, seven leagues), 28 managers and 12 formations.
+- **324 cards across 27 era-league squads of 12** (80s to 20s, seven leagues), 28 managers and 12 formations.
 - **Draft:** rock-paper-scissors decides who picks first, then alternating picks over 11 rounds. Each round deals 6 cards from a random era-league XI.
 - **Formations and managers:** each player chooses a formation and a manager from four offers. Everything is offered with equal probability, and a die re-rolls all four.
 - **Three dice:** change the era or the league of the table, re-roll the formation or manager offers (each can be used again while you have dice left), or shuffle the table (once per XI).
-- **Scoring:** cards are rated 80–99 for fame and quality, team role and awards in that league and era, with a bonus for an exceptional peak; cards from the unfinished 20s are 2 lower. A nearby position costs 6, a far one 30. Team score = average rating + chemistry, both whole numbers. Shared nationality, league and era, the captain, the manager and wide-midfield formations give links; every 5 links make +1 chemistry.
+- **Scoring:** cards are rated 80–99 in their own positions. Fame and quality, team role, awards and best season are all measured on one scale; 20s cards are 2 lower because the era is unfinished. A nearby position costs 6, a far one 30, an outfield player in goal 40. Team score = average rating + chemistry, both whole numbers.
+- **Chemistry:** 3 people sharing a nationality, league or era give +1, 5 give +2, 7 give +3. The captain counts as two, the manager as one.
 - **Tasks and rewards:** three daily tasks and permanent achievements unlock crest shapes, patterns and colours. They never affect matches.
 - **Guests** play offline modes (bots, bot tournament, same screen). Online modes need Google sign-in.
 - **Match:** the win probability follows the score gap. The result plays out in a ~15-second 2D match view: 22 players and the ball move on the pitch, goals are scored by the right player, and both online players see the same match. A draw after 90 minutes goes to extra time up to 120, then to a kick-by-kick shootout (up to five each).

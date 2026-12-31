@@ -14,7 +14,7 @@ const TUT_STEPS=[
   {id:'dice',when:()=>G.ui.kind==='pick'&&G.human[G.ui.t]&&G.round>=2&&!G.pickSel,sel:'.wheels',
     h:'Zarların var',p:'Masayı beğenmezsen dönemi ya da ligi değiştirebilir, masayı bir kez karıştırabilirsin. Toplam 3 zarın var, idareli kullan.'},
   {id:'mgr',when:()=>G.ui.kind==='manager'&&G.human[G.ui.t],sel:'.choices',
-    h:'Teknik direktör',p:'Direktör, kendi uyruğundan ve liginden her oyuncu için +1 bağ getirir; her 5 bağ +1 kimyadır. Kartın altında ne kadar katacağı yazar.'},
+    h:'Teknik direktör',p:'Direktör, kendi uyruğu ve ligi için bir kişi sayılır. 3 kişi +1, 5 kişi +2, 7 kişi +3 kimya eder. Kartın altında ne kadar katacağı yazar.'},
   {id:'arr',when:()=>G.ui.kind==='arrange'&&G.human[G.ui.t||G.me],sel:()=>'#side'+(G.me||'A')+' .pitch',
     h:'Dizilişi kur',p:'İki oyuncuya dokunarak yerlerini değiştir. "En iyi diziliş" puanı en yüksek yerleşimi kurar. Bitince Hazırım de.'}];
 function startTutorial(){
